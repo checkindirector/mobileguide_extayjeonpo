@@ -203,6 +203,7 @@
   function home(){
     const quick=[['checkin','checkIn','16:00'],['checkin','checkOut','11:00'],['transport','transport',text(L('부전역 도보 5–8분','Bujeon · 5–8 min walk','釜田駅 徒歩5–8分','釜田站步行5–8分钟','釜田站步行5–8分鐘'))],['wifi','wifi','5G · 2.4G']];
     const localTeaser=(destination,place,label)=>{const photo=D.localPhotos[place.id];return `<a class="atelier-local-card" href="#${destination}"><img src="${esc(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${text(place.title)}" loading="lazy" decoding="async"><small>${label}</small><span>${tr(destination)}<i aria-hidden="true">↗</i></span></a>`;};
+    const roomPhoto=(id,number,wide=false)=>`<a href="#gallery"${wide?' class="atelier-room-wide"':''} aria-label="${text(D.captions[id])}">${img(id,'loading="lazy"')}<span aria-hidden="true">${String(number).padStart(2,'0')}</span></a>`;
     return `
     <section class="cover atelier-cover" aria-label="${text(L('익스테이 전포의 첫 장면','Your first look at EXTAY JEONPO','EXTAY JEONPOの最初の風景','EXTAY JEONPO的第一印象','EXTAY JEONPO的第一印象'))}">
       ${homePhotoCarousel('hero')}
@@ -211,20 +212,29 @@
     </section>
     <section class="essentials section" id="stay-essentials"><div class="section-heading"><div><p class="eyebrow">STAY ESSENTIALS</p><h2>${text(L('도착부터 퇴실까지.','From arrival to departure.','到着からチェックアウトまで。','从抵达到离开。','從抵達到離開。'))}</h2></div></div><div class="essential-grid">${quick.map(([r,k,v])=>`<a href="#${r}">${icon(r)}<span>${tr(k)}</span><strong>${v}</strong><i aria-hidden="true">↗</i></a>`).join('')}</div><a href="#transport" class="arrival-note"><strong>${tr('stairs')} · ${tr('noParking')}</strong><span>${text(D.home.floorBody)}</span><span aria-hidden="true">↗</span></a></section>
     <section class="intro section" id="introduction"><p class="eyebrow">THE JEONPO STAY</p><h2>${lines(L('부산 전포의 풍경을,\n우리만의 속도로.','A view of Jeonpo.\nA pace of your own.','釜山・全浦の風景を、\n自分たちのペースで。','以自己的节奏，\n看釜山田浦的风景。','以自己的節奏，\n看釜山田浦的風景。'))}</h2><div class="intro-copy"><p>${text(D.home.introBody)}</p>${stats()}</div></section>
-    <section class="atelier-spaces section"><div class="section-heading"><div><p class="eyebrow">ROOMS & LITTLE DETAILS</p><h2>${text(L('거실부터 테라스까지.','From living room to terrace.','リビングからテラスまで。','从客厅到露台。','從客廳到露台。'))}</h2></div></div><a href="#gallery" class="atelier-room-wide" aria-label="${text(D.captions[15])}">${img(15,'loading="lazy"')}<span aria-hidden="true">01</span></a><div class="atelier-room-pair">${[2,29].map((id,i)=>`<a href="#gallery" aria-label="${text(D.captions[id])}">${img(id,'loading="lazy"')}<span aria-hidden="true">0${i+2}</span></a>`).join('')}</div>${link('gallery',tr('viewAll'),'outline-button atelier-view-all')}</section>
+    <section class="atelier-spaces section"><div class="section-heading"><div><p class="eyebrow">ROOMS & LITTLE DETAILS</p><h2>${text(L('거실부터 테라스까지.','From living room to terrace.','リビングからテラスまで。','从客厅到露台。','從客廳到露台。'))}</h2></div></div>${roomPhoto(3,1,true)}<div class="atelier-room-pair">${roomPhoto(6,2)}${roomPhoto(25,3)}</div>${roomPhoto(22,4,true)}<div class="atelier-room-pair">${roomPhoto(16,5)}${roomPhoto(29,6)}</div>${link('gallery',tr('viewAll'),'outline-button atelier-view-all')}</section>
     <section class="atelier-local section"><p class="eyebrow">OUT IN JEONPO</p><h2>${text(L('골목의 커피, 부산의 바다.','Coffee in the lanes. Sea air in Busan.','路地のコーヒー、釜山の海。','巷里的咖啡，釜山的海。','巷裡的咖啡，釜山的海。'))}</h2><p>${text(L('가까운 전포의 맛집부터 부산의 풍경까지, 오늘의 동선을 골라보세요.','Find your next stop, from nearby Jeonpo cafés to the sights of Busan.','全浦のグルメから釜山の風景まで、今日の行き先を。','从田浦附近的餐厅咖啡馆到釜山风景，选择今天的去处。','從田浦附近的餐廳咖啡館到釜山風景，選擇今天的去處。'))}</p><div class="atelier-local-grid">${localTeaser('nearby',D.dining[0],'FOOD & CAFÉS')}${localTeaser('tours',D.sights.find(x=>x.id==='sea'),'BUSAN & BEYOND')}</div></section>
     <section class="home-guide section"><div class="section-heading"><div><p class="eyebrow">GUEST GUIDE</p><h2>${text(L('머무는 동안, 필요한 안내.','A little help for your stay.','滞在中に必要なご案内。','入住期间，所需指南。','入住期間，所需指南。'))}</h2></div></div><div class="guide-rows">${guideRows()}</div></section>
     <section class="faq-section section"><p class="eyebrow">BEFORE YOUR STAY</p><h2>${tr('faq')}</h2><div class="faq-list">${D.faqs.map(x=>`<details><summary>${text(x.q)}</summary><p>${text(x.a)}</p></details>`).join('')}</div></section>
     <section class="booking-section section"><p class="eyebrow">YOUR NEXT STAY</p><h2>${lines(D.home.bookingTitle)}</h2><p>${text(D.home.bookingBody)}</p><button class="primary-button" data-book>${tr('book')}<span aria-hidden="true">↗</span></button><span class="booking-location">EXTAY JEONPO · BUSAN</span></section>${footer()}`;
   }
-  const galleryPhotoOrder=[2,5,6,1,16,17,3,15,29,9,11,12,14,10,25,26,13,22,27,4,31,32,34,7,28,35,30,24,33,8,18,19,20,21,23];
+  // Curated mixed spreads: broad room views alternate with intimate details.
+  const galleryEditorialBands=[[[1],[]],[[25],[29]],[[9],[]],[[16],[30,13]],[[22],[]],[[7,19],[5]],[[3],[]],[[27],[6]],[[18],[]],[[23],[12,14]],[[8],[]],[[4],[24]],[[10],[]],[[15],[11,31]],[[26],[2]],[[20],[32,34]],[[21],[]],[[28],[33]],[[17],[35]]];
+  const galleryPhotoOrder=galleryEditorialBands.flat(2);
   const galleryItems=()=>galleryPhotoOrder.map(id=>D.gallery.find(photo=>photo.id===id)).filter(photo=>category==='all'||photo.category===category);
   function galleryPhotos(items){
-    const bands=[],gap=8,patterns=[[[0],[1,2]],[[3],[]],[[4,6],[5]],[[7],[8]],[[9],[]]];
+    const bands=[],gap=8,layouts=[];
+    if(category==='all'){
+      const indices=new Map(items.map((photo,index)=>[photo.id,index]));
+      layouts.push(...galleryEditorialBands.map(columns=>columns.map(ids=>ids.map(id=>indices.get(id)))));
+    }else{
+      for(let base=0;base<items.length;base+=10){
+        for(const pattern of [[[0],[]],[[1],[2]],[[3],[4]],[[5],[]],[[6],[7]],[[8],[9]]])layouts.push(pattern.map(offsets=>offsets.map(offset=>base+offset)));
+      }
+    }
     const heightRatio=index=>{const [width,height]=D.photoSizes[items[index].id];return height/width;};
-    for(let base=0;base<items.length;base+=10){
-      for(const pattern of patterns){
-        const columns=pattern.map(offsets=>offsets.map(offset=>base+offset).filter(index=>index<items.length));
+    for(const layout of layouts){
+        const columns=layout.map(indices=>indices.filter(index=>index<items.length));
         const paired=columns.every(column=>column.length),rows=Math.max(...columns.map(column=>column.length));
         if(!rows)continue;
         // Balance the two natural-height columns, including their internal gaps.
@@ -237,13 +247,12 @@
           return `<button type="button" class="gallery-item photo-button" data-photo="${photo.id}" style="--photo-ratio:${width}/${height};grid-column:${paired?column:1};grid-row:${row}/span ${span}" aria-label="${number} · ${text(D.captions[photo.id])} · ${tr('zoomIn')}">${img(photo.id,'loading="lazy"')}<span class="gallery-number" aria-hidden="true">${number}</span></button>`;
         }).join('');
         bands.push(`<div class="gallery-band${paired?'':' single'}" style="--gallery-left-share:${share.toFixed(10)};--gallery-left-bias:${bias.toFixed(6)}px">${photos}</div>`);
-      }
     }
     return bands.join('');
   }
   function gallery(){
     const items=galleryItems();
-    return `<section class="gallery-section section"><header class="gallery-reference-head"><p>ROOM GALLERY</p><h1>${tr('gallery')}</h1></header><p class="gallery-lead">${text(L('한 팀만을 위한 한 층의 공간. 거실과 침실, 테라스의 장면들을 둘러보세요.','One floor, just for your group. Explore the living room, bedrooms and terrace.','1フロアをひと組だけで。リビング、寝室、テラスの風景をご覧ください。','一整层，只留给同行的旅伴。看看客厅、卧室和露台的风景。','一整層，只留給同行的旅伴。看看客廳、臥室和露台的風景。'))}</p><p class="gallery-facts-inline">${text(L('최대 10인 · 침실 2 · 퀸 베드 4 · 욕실 2','Up to 10 guests · 2 bedrooms · 4 queen beds · 2 bathrooms','最大10名・寝室2・クイーンベッド4・バスルーム2','最多10人·2间卧室·4张大床·2间浴室','最多10人・2間臥室・4張大床・2間浴室'))}</p><div class="filter-tabs gallery-filters" role="group" aria-label="${tr('gallery')}">${['all','living','bedroom1','bedroom2','kitchen','terrace','bath'].map(k=>`<button data-category="${k}" class="${k===category?'active':''}" aria-pressed="${k===category}">${tr(k)}</button>`).join('')}</div><div class="gallery-grid natural-photos">${galleryPhotos(items)}</div></section>${footer()}`;
+    return `<section class="gallery-section section"><header class="gallery-reference-head"><p>ROOM GALLERY</p><h1>${tr('gallery')}</h1></header><p class="gallery-lead">${text(L('한 팀만을 위한 한 층의 공간. 거실과 침실, 테라스의 장면들을 둘러보세요.','One floor, just for your group. Explore the living room, bedrooms and terrace.','1フロアをひと組だけで。リビング、寝室、テラスの風景をご覧ください。','一整层，只留给同行的旅伴。看看客厅、卧室和露台的风景。','一整層，只留給同行的旅伴。看看客廳、臥室和露台的風景。'))}</p><table class="gallery-facts" aria-label="${text(L('숙소 한눈에 보기','The stay at a glance','施設概要','住宿概览','住宿概覽'))}"><thead><tr>${[L('최대 인원','Max. guests','最大人数','最多人数','最多人數'),D.ui.bedrooms,D.ui.queenBeds,D.ui.bathrooms].map(label=>`<th scope="col">${text(label)}</th>`).join('')}</tr></thead><tbody><tr>${[10,2,4,2].map(value=>`<td>${value}</td>`).join('')}</tr></tbody></table><div class="filter-tabs gallery-filters" role="group" aria-label="${tr('gallery')}">${['all','living','bedroom1','bedroom2','kitchen','terrace','bath'].map(k=>`<button data-category="${k}" class="${k===category?'active':''}" aria-pressed="${k===category}">${tr(k)}</button>`).join('')}</div><div class="gallery-grid natural-photos">${galleryPhotos(items)}</div></section>${footer()}`;
   }
   function guideIndex(){return `${heading('YOUR STAY, MADE EASY',D.ui.guide,D.ui.infoBody)}<section class="guide-index section"><div class="guide-rows">${guideRows()}</div><div class="guide-message">${icon('checkin')}<p>${tr('message')}</p></div></section>${help()}${footer()}`;}
   const airportOpenGuides=new Set();
