@@ -428,8 +428,8 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
   border:1px solid var(--line);background:var(--appliance-surface);color:var(--ink);
 }
 .appliance-shortcuts strong{grid-column:1/-1;font-size:13px;font-weight:800;line-height:1.4;word-break:keep-all}
-.appliance-space{margin-top:25px}
-.appliance-space>h2{margin:0 0 9px;font-size:18px;font-weight:800;line-height:1.4}
+.appliance-rooms{margin-top:25px}
+.appliance-rooms>h2{margin:0 0 9px;font-size:18px;font-weight:800;line-height:1.4}
 .appliance-rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);background:var(--appliance-surface)}
 .appliance-rows>li+li{border-top:1px solid var(--line)}
 .appliance-card{
@@ -445,6 +445,9 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-card-copy{display:grid;gap:2px;min-width:0}
 .appliance-card-copy>strong{font-size:16px;font-weight:800;line-height:1.4}
 .appliance-card-copy>small{font-size:12px;font-weight:600;line-height:1.45;color:var(--muted)}
+.appliance-room-link{min-height:73px}
+.appliance-room-link .appliance-card-copy{gap:4px}
+.appliance-room-link .appliance-card-copy>small{font-size:13px;word-break:keep-all}
 .appliance-catalog a:is(:hover,:focus-visible),.appliance-control-preview:is(:hover,:focus-visible){background:var(--soft)}
 .appliance-catalog a:focus-visible,.appliance-detail :is(a,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .appliance-detail-top{padding-top:8px;padding-bottom:16px}
