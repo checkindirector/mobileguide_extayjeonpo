@@ -78,14 +78,24 @@
     D.deviceMedia[c.id]=slides;
   }
   D.applianceUI={
-    all:L('전체','All','すべて','全部','全部'),
-    lead:L('기기를 누르면 사용 순서와 안내 그림이 열립니다.','Choose a device to see the steps and visual guide.','機器を選ぶと、使い方と案内図が開きます。','点击设备，查看使用步骤和图解。','點選設備，查看使用步驟和圖解。'),
-    filter:L('공간별로 찾기','Find by room','場所から探す','按空间查找','依空間尋找'),
-    countUnit:L('개 기기',' devices','台の機器','件设备','項設備'),
-    open:L('사용법 보기','View instructions','使い方を見る','查看用法','查看用法'),
+    quick:L('가전 안내 바로가기','Quick appliance guides','設備ガイドのショートカット','设备指南快捷入口','設備指南快捷入口'),
+    shortcuts:[
+      {id:'living-ac',title:L('에어컨 켜기','Turn on AC','エアコンをつける','开启空调','開啟空調')},
+      {id:'floor',title:L('바닥난방 조절','Floor heating','床暖房を調整','调节地暖','調節地暖')},
+      {id:'hot-water',title:L('온수 사용','Use hot water','お湯を使う','使用热水','使用熱水')}
+    ],
     back:L('가전·시설 목록','All devices & facilities','機器・設備一覧','设备与设施列表','設備與設施列表'),
     return:L('목록으로 돌아가기','Back to the device list','一覧に戻る','返回设备列表','返回設備列表'),
     instructions:L('사용 순서','How to use it','使い方','使用步骤','使用步驟'),
+    controlPhoto:L('조작부 보기','See the controls','操作部を見る','查看操作面板','查看操作面板'),
+    controlLabels:{
+      'living-ac':L('에어컨 리모컨','AC remote','エアコンのリモコン','空调遥控器','空調遙控器'),
+      'bedroom-ac':L('침실 에어컨 사진','Bedroom AC photo','寝室のエアコン写真','卧室空调照片','臥室空調照片'),
+      floor:L('난방 조절기 버튼','Heating control buttons','床暖房の操作ボタン','地暖控制按钮','地暖控制按鈕'),
+      coffee:L('작은 컵 · 큰 컵 버튼','Espresso & Lungo buttons','小カップ・大カップボタン','小杯・大杯按钮','小杯・大杯按鈕'),
+      'hot-water':L('욕실 수전 사진','Bathroom faucet photo','洗面台の水栓写真','浴室龙头照片','浴室龍頭照片')
+    },
+    model:L('기기 모델','Device model','機器の型番','设备型号','設備型號'),
     references:L('공식 설명서·추가 자료','Official manuals & references','公式説明書・参考資料','官方说明书与参考资料','官方說明書與參考資料'),
     support:L('작동이 어렵다면','Need help using it?','操作にお困りの場合','使用遇到问题？','使用遇到問題？')
   };
@@ -96,11 +106,12 @@
   ];
   // These are views of existing photographs; full photographs remain in the guides.
   D.applianceCatalog={
+    'living-ac':{controlCrop:[24,365,368,332]},
     'bedroom-ac':{photo:15,crop:[850,40,470,300]},
-    'floor':{photo:54,crop:[240,270,820,1150],location:L('거실 · 침실 1·2','Living room · bedrooms 1 & 2','リビング・寝室1・2','客厅 · 卧室1与2','客廳 · 臥室1與2')},
-    'mobile-tv':{photo:17,crop:[40,0,1100,960]},
+    'floor':{photo:54,crop:[240,270,820,1150],controlCrop:[335,442,610,491],location:L('소파 옆 가림막 뒤 · 침실 스위치 옆','Behind the sofa screen · by bedroom switches','ソファ横の仕切りの裏・寝室のスイッチ横','沙发旁隔板后方 · 卧室开关旁','沙發旁隔板後方 · 臥室開關旁')},
+    'mobile-tv':{photo:17,crop:[40,0,1100,960],location:L('침실','Bedroom','寝室','卧室','臥室')},
     'water':{photo:12,crop:[180,260,850,1290]},
-    'hot-water':{photo:32,crop:[450,920,480,440]}
+    'hot-water':{photo:32,crop:[450,920,480,440],controlCrop:[475,1000,371,301]}
   };
   D.deviceMedia['mobile-tv'].push({photo:17,title:D.captions[17]});
   D.deviceMedia.water.push({photo:12,title:L('숙소에 설치된 정수기','The water dispenser in your stay','宿に設置された浄水器','住宿内的净水器','住宿內的淨水器')});
