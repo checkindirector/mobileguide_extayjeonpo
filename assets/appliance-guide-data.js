@@ -104,14 +104,13 @@
     {id:'kitchen',title:L('주방','Kitchen','キッチン','厨房','廚房'),ids:['hob','microwave','coffee','water','kettle']},
     {id:'bathroom',title:L('욕실','Bathroom','浴室','浴室','浴室'),ids:['hot-water']}
   ];
-  // These are views of existing photographs; full photographs remain in the guides.
+  // Use tighter previews of installed controls alongside the full photos.
   D.applianceCatalog={
     'living-ac':{controlCrop:[24,365,368,332]},
-    'bedroom-ac':{photo:15,crop:[850,40,470,300]},
-    'floor':{photo:54,crop:[240,270,820,1150],controlCrop:[335,442,610,491],location:L('소파 옆 가림막 뒤 · 침실 스위치 옆','Behind the sofa screen · by bedroom switches','ソファ横の仕切りの裏・寝室のスイッチ横','沙发旁隔板后方 · 卧室开关旁','沙發旁隔板後方 · 臥室開關旁')},
-    'mobile-tv':{photo:17,crop:[40,0,1100,960],location:L('침실','Bedroom','寝室','卧室','臥室')},
-    'water':{photo:12,crop:[180,260,850,1290]},
-    'hot-water':{photo:32,crop:[450,920,480,440],controlCrop:[475,1000,371,301]}
+    'bedroom-ac':{controlCrop:[850,40,470,300]},
+    'floor':{controlCrop:[335,442,610,491],location:L('소파 옆 가림막 뒤 · 침실 스위치 옆','Behind the sofa screen · by bedroom switches','ソファ横の仕切りの裏・寝室のスイッチ横','沙发旁隔板后方 · 卧室开关旁','沙發旁隔板後方 · 臥室開關旁')},
+    'mobile-tv':{location:L('침실','Bedroom','寝室','卧室','臥室')},
+    'hot-water':{controlCrop:[475,1000,371,301]}
   };
   D.deviceMedia['mobile-tv'].push({photo:17,title:D.captions[17]});
   D.deviceMedia.water.push({photo:12,title:L('숙소에 설치된 정수기','The water dispenser in your stay','宿に設置された浄水器','住宿内的净水器','住宿內的淨水器')});

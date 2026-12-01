@@ -259,6 +259,24 @@
   const informationOpenGuides=new Set();
   const deviceGroups=D.applianceSpaces;
   const applianceCard=id=>D.guides.appliances.cards.find(card=>card.id===id);
+  const applianceSymbols={
+    ac:'M3 5h18v10H3zM6 12h12m-9 5v3m6-3v3m3-12h.01',
+    fan:'M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM10 11 5 8a2 2 0 0 1 2-3l5 3v2m2 1 5-3a2 2 0 0 1 2 3l-5 3h-2m-1 0v5a2 2 0 1 1-4 0v-5',
+    floor:'M4 15h16v5H4zM7 12V6m-2 2 2-2 2 2m3 4V4m-2 2 2-2 2 2m3 6V6m-2 2 2-2 2 2',
+    tv:'M3 4h18v13H3zM12 17v4m-5 0h10',
+    hob:'M3 3h18v18H3zM8 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6 17h4',
+    microwave:'M3 6h18v12H3zM6 9h9v6H6zm12 1h.01m0 4h.01',
+    coffee:'M4 3h16v8H4zM5 11v8m14-8v8M3 21h18M12 11v2m-4 2h7v2a3 3 0 0 1-3 3h-1a3 3 0 0 1-3-3zm7 0h1a1.5 1.5 0 0 1 0 3h-1',
+    water:'M6 3h12v18H6zM6 8h12m-8 0v3h4m-2 2c1 1 2 2 2 3a2 2 0 0 1-4 0c0-1 1-2 2-3z',
+    kettle:'M7 10l-4-3H2l4 8c.8 2.8 2.8 4 6 4h3c2 0 3-1 3-3v-6h-1m-9-3h8m-4-3v3M7 10h10V7m1 3h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M8 21h10',
+    'hot-water':'M3 12h10a3 3 0 0 0 3-3V7m-5-5h8m-4 0v3m5 7v2m0 2c1 1 2 2 2 3a2 2 0 0 1-4 0c0-1 1-2 2-3zM4 12v4h8v-4',
+    next:'m9 6 6 6-6 6',
+    expand:'M14 4h6v6m0-6-6 6M4 14v6h6m-6 0 6-6'
+  };
+  function applianceIcon(id){
+    const symbol=id.endsWith('-ac')?'ac':id==='mobile-tv'?'tv':id;
+    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${applianceSymbols[symbol]}"/></svg>`;
+  }
   const pageKey=()=>route==='appliances'&&applianceId?`appliances/${applianceId}`:route;
   function resolvePage(hash){
     const [base,id,...extra]=hash.split('/');
@@ -270,16 +288,15 @@
     const [width,height]=slide.photo!==undefined?D.photoSizes[slide.photo]:[slide.width,slide.height];
     return crop
       ? `<svg viewBox="${crop.join(' ')}" aria-hidden="true" focusable="false"><image href="${esc(source)}" width="${width}" height="${height}"/></svg>`
-      : `<img src="${esc(source)}" width="${width}" height="${height}" alt="" loading="lazy" decoding="async">`;
+      : `<img src="${esc(source)}" width="${width}" height="${height}" alt="" decoding="async">`;
   }
   function applianceRow(id){
     const c=applianceCard(id);
     const meta=D.applianceCatalog[id]||{};
-    const image=meta.photo!==undefined?meta:D.deviceMedia[id][0];
     return `<li><a class="appliance-card" href="#appliances/${id}" data-appliance-id="${id}">
-      <span class="appliance-thumbnail">${applianceImage(image,meta.crop)}</span>
+      <span class="appliance-symbol">${applianceIcon(id)}</span>
       <span class="appliance-card-copy"><strong>${text(c.title)}</strong>${meta.location?`<small>${text(meta.location)}</small>`:''}</span>
-      <span class="appliance-row-arrow" aria-hidden="true">›</span>
+      <span class="appliance-row-arrow">${applianceIcon('next')}</span>
     </a></li>`;
   }
   function applianceControlPreview(c){
@@ -291,8 +308,7 @@
     const title=text(u.controlLabels[c.id]||u.controlPhoto);
     return `<button type="button" class="appliance-control-preview" data-device-media="${c.id}:${index}" aria-label="${title} · ${tr('zoomIn')}">
       <span class="appliance-control-image">${applianceImage(slide,crop)}</span>
-      <span class="appliance-control-label"><strong>${title}</strong><small>${tr('zoomIn')}</small></span>
-      <span class="appliance-row-arrow" aria-hidden="true">↗</span>
+      <span class="appliance-control-label"><strong>${title}</strong><span>${applianceIcon('expand')}${tr('zoomIn')}</span></span>
     </button>`;
   }
   function applianceDetail(c){
@@ -306,9 +322,10 @@
       ${otherAc?`<a class="appliance-related" href="#appliances/${otherAc}" data-appliance-id="${otherAc}">${text(applianceCard(otherAc).title)} <span aria-hidden="true">→</span></a>`:''}
     </header>
       <div class="appliance-detail-body section">
+      ${preview}
       <section class="appliance-instructions" aria-labelledby="appliance-instructions-title">
         <h2 id="appliance-instructions-title">${text(u.instructions)}</h2>
-        <ol class="steps">${c.steps.map((step,index)=>`<li>${text(step)}${index===0?preview:''}</li>`).join('')}</ol>
+        <ol class="steps">${c.steps.map(step=>`<li>${text(step)}</li>`).join('')}</ol>
         <p class="appliance-intro">${text(c.text)}</p>
       </section>
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
@@ -321,7 +338,13 @@
     const selected=applianceCard(applianceId);if(selected)return applianceDetail(selected);
     const g=D.guides.appliances,u=D.applianceUI;
     return `<header class="page-heading appliance-list-heading"><h1>${text(g.title)}</h1></header><div class="appliance-catalog section">
-      <nav class="appliance-shortcuts" aria-label="${text(u.quick)}">${u.shortcuts.map(({id,title})=>`<a href="#appliances/${id}" data-appliance-id="${id}" data-appliance-shortcut><span>${text(title)}</span><span aria-hidden="true">↗</span></a>`).join('')}</nav>
+      <nav class="appliance-shortcuts" aria-label="${text(u.quick)}">
+        ${u.shortcuts.map(({id,title})=>`<a href="#appliances/${id}" data-appliance-id="${id}" data-appliance-shortcut>
+          <span class="appliance-symbol">${applianceIcon(id)}</span>
+          <span class="appliance-row-arrow">${applianceIcon('next')}</span>
+          <strong>${text(title)}</strong>
+        </a>`).join('')}
+      </nav>
       ${deviceGroups.map(group=>`<section class="appliance-space" aria-labelledby="appliance-space-${group.id}"><h2 id="appliance-space-${group.id}">${text(group.title)}</h2><ul class="appliance-rows">${group.ids.map(applianceRow).join('')}</ul></section>`).join('')}
     </div>${help()}${footer()}`;
   }
