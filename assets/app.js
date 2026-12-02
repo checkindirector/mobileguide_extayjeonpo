@@ -262,6 +262,9 @@
   const applianceCard=id=>D.guides.appliances.cards.find(card=>card.id===id);
   const applianceSpace=id=>deviceGroups.find(group=>group.id===id);
   const applianceSymbols={
+    living:'M6 10V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2M4 10a2 2 0 0 1 2 2v2h12v-2a2 2 0 1 1 4 0v5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2zm1 8v2m14-2v2',
+    kitchen:'M4 4h16v16H4zM4 9h16M7 6.5h.01m3 0h.01m4 0h3M7 12h10v5H7zM7 20v1m10-1v1',
+    bathroom:'M4 20V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1m-5 5a5 5 0 0 1 10 0H9zm1 3v1m4-1v1m4-1v1m-8 3v1m4-1v1m4-1v1',
     ac:'M3 5h18v10H3zM6 12h12m-9 5v3m6-3v3m3-12h.01',
     fan:'M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM10 11 5 8a2 2 0 0 1 2-3l5 3v2m2 1 5-3a2 2 0 0 1 2 3l-5 3h-2m-1 0v5a2 2 0 1 1-4 0v-5',
     floor:'M4 15h16v5H4zM7 12V6m-2 2 2-2 2 2m3 4V4m-2 2 2-2 2 2m3 6V6m-2 2 2-2 2 2',
@@ -373,7 +376,7 @@
           ${deviceGroups.map(group=>{
             const destination=group.ids.length===1?group.ids[0]:group.id;
             return `<li><a class="appliance-card appliance-room-link" href="#appliances/${destination}" id="appliance-room-${group.id}" data-appliance-entry>
-              <span class="appliance-room-photo">${applianceImage({photo:group.photo})}</span>
+              <span class="appliance-room-icon">${applianceIcon(group.id)}</span>
               <span class="appliance-card-copy"><strong>${text(group.title)}</strong><small>${text(group.summary)}</small></span>
               <span class="appliance-row-arrow">${applianceIcon('next')}</span>
             </a></li>`;

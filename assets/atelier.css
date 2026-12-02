@@ -446,9 +446,8 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-card-copy>strong{font-size:17px;font-weight:800;line-height:1.35}
 .appliance-card-copy>small{font-size:14px;font-weight:600;line-height:1.45;color:var(--muted)}
 .appliance-room-link{grid-template-columns:62px minmax(0,1fr) 18px;gap:10px;min-height:76px;padding:9px 10px}
-.appliance-room-photo{display:block;width:62px;height:56px;overflow:hidden;background:var(--soft)}
-.appliance-room-photo img{display:block;width:100%;height:100%;object-fit:cover}
-#appliance-room-bathroom .appliance-room-photo img{object-position:50% 78%}
+.appliance-room-icon{display:grid;place-items:center;width:62px;height:56px;background:var(--sand);color:var(--accent)}
+.appliance-room-icon svg{display:block;width:38px;height:38px}
 .appliance-room-link .appliance-card-copy{gap:4px}
 .appliance-room-link .appliance-card-copy>small{word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:359px){
@@ -458,7 +457,8 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
   .appliance-shortcuts .appliance-symbol{width:36px;height:36px}
   .appliance-rooms{margin-top:17px}
   .appliance-room-link{grid-template-columns:52px minmax(0,1fr) 16px;gap:8px;min-height:68px;padding:8px}
-  .appliance-room-photo{width:52px;height:49px}
+  .appliance-room-icon{width:52px;height:49px}
+  .appliance-room-icon svg{width:35px;height:35px}
 }
 .appliance-catalog a:is(:hover,:focus-visible),.appliance-control-preview:is(:hover,:focus-visible){background:var(--soft)}
 .appliance-shortcuts>a:is(:hover,:focus-visible){background:var(--sand)}

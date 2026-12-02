@@ -102,19 +102,19 @@
   };
   D.applianceSpaces=[
     {
-      id:'living',photo:1,
+      id:'living',
       title:L('거실·침실','Living & bedrooms','リビング・寝室','客厅·卧室','客廳·臥室'),
       summary:L('에어컨 · TV · 실링팬 · 바닥난방','AC · TV · ceiling fan · floor heating','エアコン・テレビ・シーリングファン・床暖房','空调 · 电视 · 吊扇 · 地暖','空調 · 電視 · 吊扇 · 地暖'),
       ids:['living-ac','bedroom-ac','fan','floor','tv','mobile-tv']
     },
     {
-      id:'kitchen',photo:10,
+      id:'kitchen',
       title:L('주방','Kitchen','キッチン','厨房','廚房'),
       summary:L('쿡탑 · 전자레인지 · 커피머신 · 정수기 · 전기포트','Cooktop · microwave · coffee machine · water dispenser · kettle','コンロ・電子レンジ・コーヒーマシン・浄水器・電気ケトル','电灶 · 微波炉 · 咖啡机 · 净水器 · 电水壶','電爐 · 微波爐 · 咖啡機 · 淨水器 · 電熱水壺'),
       ids:['hob','microwave','coffee','water','kettle']
     },
     {
-      id:'bathroom',photo:32,
+      id:'bathroom',
       title:L('욕실','Bathroom','浴室','浴室','浴室'),
       summary:L('온수 사용법 바로 보기','Go to the hot water guide','お湯の使い方を見る','查看热水使用方法','查看熱水使用方法'),
       ids:['hot-water']
