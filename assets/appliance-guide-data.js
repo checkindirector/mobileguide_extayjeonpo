@@ -77,14 +77,13 @@
     if(c.id==='water')slides.push({file:'assets/images/guide-water-official.webp',width:1000,height:1000,title:L('제조사 공식 제품 사진 · 출수 조작부','Official product image · dispensing controls','メーカー公式写真・出水操作部','厂商官方产品图・出水控制区','廠商官方產品圖・出水控制區'),source:c.links[0].url,keys:D.deviceDiagrams[c.id]});
     D.deviceMedia[c.id]=slides;
   }
-  const hotWaterTitle=L('온수 사용','Use hot water','お湯を使う','使用热水','使用熱水');
   D.applianceUI={
-    quick:L('가전 안내 바로가기','Quick appliance guides','設備ガイドのショートカット','设备指南快捷入口','設備指南快捷入口'),
+    quick:L('자주 찾는 사용법','Common appliance tasks','よく使う設備の操作','常用设备操作','常用設備操作'),
     spaces:L('공간별 가전','Appliances by room','場所別の家電','按空间查看设备','依空間查看設備'),
     shortcuts:[
       {id:'living-ac',title:L('에어컨 켜기','Turn on AC','エアコンをつける','开启空调','開啟空調')},
       {id:'floor',title:L('바닥난방 조절','Floor heating','床暖房を調整','调节地暖','調節地暖')},
-      {id:'hot-water',title:hotWaterTitle}
+      {id:'hot-water',title:L('온수 사용','Use hot water','お湯を使う','使用热水','使用熱水')}
     ],
     back:L('가전·시설 목록','All devices & facilities','機器・設備一覧','设备与设施列表','設備與設施列表'),
     return:L('목록으로 돌아가기','Back to the device list','一覧に戻る','返回设备列表','返回設備列表'),
@@ -103,21 +102,21 @@
   };
   D.applianceSpaces=[
     {
-      id:'living',symbol:'tv',
+      id:'living',photo:1,
       title:L('거실·침실','Living & bedrooms','リビング・寝室','客厅·卧室','客廳·臥室'),
       summary:L('에어컨 · TV · 실링팬 · 바닥난방','AC · TV · ceiling fan · floor heating','エアコン・テレビ・シーリングファン・床暖房','空调 · 电视 · 吊扇 · 地暖','空調 · 電視 · 吊扇 · 地暖'),
       ids:['living-ac','bedroom-ac','fan','floor','tv','mobile-tv']
     },
     {
-      id:'kitchen',symbol:'hob',
+      id:'kitchen',photo:10,
       title:L('주방','Kitchen','キッチン','厨房','廚房'),
       summary:L('쿡탑 · 전자레인지 · 커피머신 · 정수기 · 전기포트','Cooktop · microwave · coffee machine · water dispenser · kettle','コンロ・電子レンジ・コーヒーマシン・浄水器・電気ケトル','电灶 · 微波炉 · 咖啡机 · 净水器 · 电水壶','電爐 · 微波爐 · 咖啡機 · 淨水器 · 電熱水壺'),
       ids:['hob','microwave','coffee','water','kettle']
     },
     {
-      id:'bathroom',symbol:'hot-water',
+      id:'bathroom',photo:32,
       title:L('욕실','Bathroom','浴室','浴室','浴室'),
-      summary:hotWaterTitle,
+      summary:L('온수 사용법 바로 보기','Go to the hot water guide','お湯の使い方を見る','查看热水使用方法','查看熱水使用方法'),
       ids:['hot-water']
     }
   ];

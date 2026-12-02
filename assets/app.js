@@ -357,12 +357,15 @@
       <div class="appliance-catalog section"><ul class="appliance-rows">${space.ids.map(applianceRow).join('')}</ul></div>${help()}${footer()}`;
     }
     return `<header class="page-heading appliance-list-heading"><h1>${text(g.title)}</h1></header><div class="appliance-catalog section">
-      <nav class="appliance-shortcuts" aria-label="${text(u.quick)}">
-        ${u.shortcuts.map(({id,title})=>`<a href="#appliances/${id}" id="appliance-shortcut-${id}" data-appliance-shortcut data-appliance-entry>
-          <span class="appliance-symbol">${applianceIcon(id)}</span>
-          <span class="appliance-row-arrow">${applianceIcon('next')}</span>
-          <strong>${text(title)}</strong>
-        </a>`).join('')}
+      <nav class="appliance-quick" aria-labelledby="appliance-quick-title">
+        <h2 id="appliance-quick-title">${text(u.quick)}</h2>
+        <div class="appliance-shortcuts">
+          ${u.shortcuts.map(({id,title})=>`<a href="#appliances/${id}" id="appliance-shortcut-${id}" data-appliance-shortcut data-appliance-entry>
+            <span class="appliance-symbol">${applianceIcon(id)}</span>
+            <span class="appliance-row-arrow">${applianceIcon('next')}</span>
+            <strong>${text(title)}</strong>
+          </a>`).join('')}
+        </div>
       </nav>
       <section class="appliance-rooms" aria-labelledby="appliance-rooms-title">
         <h2 id="appliance-rooms-title">${text(u.spaces)}</h2>
@@ -370,7 +373,7 @@
           ${deviceGroups.map(group=>{
             const destination=group.ids.length===1?group.ids[0]:group.id;
             return `<li><a class="appliance-card appliance-room-link" href="#appliances/${destination}" id="appliance-room-${group.id}" data-appliance-entry>
-              <span class="appliance-symbol">${applianceIcon(group.symbol)}</span>
+              <span class="appliance-room-photo">${applianceImage({photo:group.photo})}</span>
               <span class="appliance-card-copy"><strong>${text(group.title)}</strong><small>${text(group.summary)}</small></span>
               <span class="appliance-row-arrow">${applianceIcon('next')}</span>
             </a></li>`;
