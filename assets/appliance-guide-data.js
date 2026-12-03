@@ -18,7 +18,12 @@
   });
   find('living-ac').links=[link('https://www.samsungsvc.co.kr/solution/189484',L('삼성 시스템 에어컨 조작 안내','Samsung system AC controls','Samsungシステムエアコンの操作','三星中央空调操作指南','三星中央冷氣操作指南'))];
   find('bedroom-ac').links=[link('https://www.carriercs.co.kr/manual',L('캐리어 공식 설명서 찾기','Find a Carrier manual','Carrier公式説明書を探す','查找开利官方说明书','查找開利官方說明書'))];
-  find('fan').model='DAYON REMOTE';find('fan').image=55;
+  const fan=find('fan');fan.model='DAYON REMOTE';fan.image=55;
+  fan.steps=[
+    ...fan.steps.slice(0,2),
+    L('조명만 켜거나 끌 때는 ‘조명ON/OFF’를 누릅니다.','Press the light ON/OFF button to toggle only the light.','照明だけを操作するには照明ON/OFFを押します。','仅开关灯光时，按照明 ON/OFF 键。','僅開關燈光時，按照明 ON/OFF 鍵。'),
+    L('팬과 조명을 함께 끄려면 ‘전체종료’를 누릅니다.','Press 전체종료 to turn off both the fan and the light.','ファンと照明を両方消すには「전체종료」を押します。','同时关闭吊扇和灯光时，按“전체종료”。','同時關閉吊扇和燈光時，按「전체종료」。')
+  ];
   find('floor').links=[link('https://uriel.kr/products?category=heating&id=DEVICE_d04c79f9-9a1b-4582-b907-1e7f19ec081c',L('우리엘 UTH-170 공식 안내','Uriel UTH-170 information','Uriel UTH-170公式案内','Uriel UTH-170官方信息','Uriel UTH-170官方資訊'))];
   find('floor').location=L('거실 소파 옆 가림막 뒤 하단 벽 · 침실 1·2 전등 스위치 옆','Low on the wall behind the partition beside the sofa; beside each bedroom light switch','ソファ横の仕切り裏の壁下部・各寝室の照明スイッチ横','客厅沙发旁隔板后的墙面下方；卧室灯开关旁','客廳沙發旁隔板後的牆面下方；臥室燈開關旁');
   const tv=find('tv');tv.title=L('거실 스마트 TV','Living-room smart TV','リビングのスマートTV','客厅智能电视','客廳智慧電視');tv.model='SAMSUNG 65TU7000';tv.image=55;tv.location=L('거실','Living room','リビング','客厅','客廳');
@@ -135,22 +140,61 @@
       ids:['hot-water']
     }
   ];
-  // Frame the relevant controls at a readable size on mobile.
+  // Marker format: [step, x, y, [[targetX, targetY], ...]], relative to the photo crop.
+  // Repeat a step number when that step uses several buttons.
   D.applianceCatalog={
     'living-ac':{
       controlCrop:[24,365,368,332],
       controlMarks:[
-        {x:64,y:420,to:[82,438]},
-        {x:349,y:424,to:[328,444]},
-        {x:155,y:587,to:[138,587]}
+        [1,40,55,[[58,73]]],
+        [2,325,59,[[304,79]]],
+        [3,131,222,[[114,222]]]
       ],
       controlAlt:L('거실 에어컨 리모컨. 1 전원, 2 모드, 3 온도 +/−.','Living-room AC remote. 1 Power, 2 Mode, 3 Temperature +/−.','リビングのエアコンリモコン。1 電源、2 モード、3 温度＋／−。','客厅空调遥控器。1 电源，2 模式，3 温度加减。','客廳冷氣遙控器。1 電源，2 模式，3 溫度加減。')
     },
     'bedroom-ac':{controlCrop:[850,40,470,300]},
-    fan:{controlCrop:[25,59,345,590]},
-    tv:{controlCrop:[24,18,270,650]},
-    'floor':{controlCrop:[335,442,610,491],location:L('소파 옆 가림막 뒤 · 침실 스위치 옆','Behind the sofa screen · by bedroom switches','ソファ横の仕切りの裏・寝室のスイッチ横','沙发旁隔板后方 · 卧室开关旁','沙發旁隔板後方 · 臥室開關旁')},
-    'mobile-tv':{controlCrop:[501,125,360,1170],location:L('침실','Bedroom','寝室','卧室','臥室')},
+    fan:{
+      controlCrop:[25,59,345,590],controlGutter:49,controlRadius:17,
+      controlMarks:[
+        [1,-25,106,[[49,106]]],
+        [1,-25,505,[[40,505]]],
+        [2,369,550,[[296,550]]],
+        [3,369,48,[[304,48]]],
+        [4,-25,46,[[49,46]]]
+      ],
+      controlAlt:L('실링팬 리모컨. 1 정방향 바람과 속도 1–6, 2 정지, 3 조명 ON/OFF, 4 전체종료.','Ceiling fan remote. 1 Forward and speeds 1–6, 2 Stop, 3 Light ON/OFF, 4 All off.','シーリングファンのリモコン。1 正回転・風速1～6、2 停止、3 照明、4 全停止。','吊扇遥控器。1 正转与1–6档，2 停止，3 照明开关，4 全部关闭。','吊扇遙控器。1 正轉與1–6檔，2 停止，3 照明開關，4 全部關閉。')
+    },
+    tv:{
+      controlCrop:[24,18,270,650],controlGutter:54,controlRadius:20,
+      controlMarks:[
+        [1,-27,40,[[32,40]]],
+        [2,-27,572,[[22,572]]],
+        [2,297,435,[[153,429]]],
+        [3,297,265,[[232,265]]]
+      ],
+      controlAlt:L('거실 TV 리모컨. 1 전원, 2 홈 또는 Netflix, 3 원형 방향키와 가운데 확인.','Living-room TV remote. 1 Power, 2 Home or Netflix, 3 Direction ring and center OK.','リビングのTVリモコン。1 電源、2 ホームまたはNetflix、3 方向リングと中央の決定。','客厅电视遥控器。1 电源，2 主页或Netflix，3 方向环与中间确认键。','客廳電視遙控器。1 電源，2 主頁或Netflix，3 方向環與中央確認鍵。')
+    },
+    floor:{
+      controlCrop:[335,442,610,491],controlRadius:22,
+      controlMarks:[
+        [1,542,330,[[504,345]]],
+        [2,194,313,[[152,339],[237,339]]]
+      ],
+      controlAlt:L('바닥난방 조절기. 1 오른쪽 전원, 2 왼쪽 온도 내림·올림 버튼.','Floor heating controller. 1 Power at the right, 2 Temperature down and up at the left.','床暖房の操作部。1 右の電源、2 左の温度を下げる・上げるボタン。','地暖控制面板。1 右侧电源，2 左侧降温与升温键。','地暖控制面板。1 右側電源，2 左側降溫與升溫鍵。'),
+      location:L('소파 옆 가림막 뒤 · 침실 스위치 옆','Behind the sofa screen · by bedroom switches','ソファ横の仕切りの裏・寝室のスイッチ横','沙发旁隔板后方 · 卧室开关旁','沙發旁隔板後方 · 臥室開關旁')
+    },
+    'mobile-tv':{
+      controlCrop:[501,125,360,1170],controlGutter:82,controlRadius:34,
+      controlMarks:[
+        [1,-42,69,[[48,69]]],
+        [2,-42,1075,[[47,1075]]],
+        [2,402,1075,[[315,1075]]],
+        [3,402,607,[[299,607]]],
+        [3,-42,807,[[162,793]]]
+      ],
+      controlAlt:L('침실 이동형 TV 리모컨. 1 빨간 전원, 2 Netflix 또는 YouTube, 3 홈과 원형 방향키·가운데 확인.','Bedroom TV remote. 1 Red power button, 2 Netflix or YouTube, 3 Home, direction ring and center OK.','寝室のTVリモコン。1 赤い電源、2 NetflixまたはYouTube、3 ホーム・方向リング・中央の決定。','卧室电视遥控器。1 红色电源，2 Netflix或YouTube，3 主页、方向环与中间确认键。','臥室電視遙控器。1 紅色電源，2 Netflix或YouTube，3 主頁、方向環與中央確認鍵。'),
+      location:L('침실','Bedroom','寝室','卧室','臥室')
+    },
     microwave:{controlCrop:[70,800,256,438]},
     'hot-water':{controlCrop:[475,1000,371,301]}
   };

@@ -315,21 +315,29 @@
     const known=['home','gallery','guide','airport','transport','nearby','tours',...Object.keys(D.guides)];
     return {route:known.includes(hash)?hash:'home',space:'',id:''};
   }
-  function guideImage(slide,{crop,alt=t(slide.title),eager=false,marks=[]}={}){
+  function controlMarkers(marks,radius){
+    return marks.map(([step,x,y,targets])=>{
+      const path=targets.map(([endX,endY])=>`M${x} ${y} L${endX} ${endY}`).join(' ');
+      return `<g class="control-marker" aria-hidden="true">
+        <path class="control-marker-halo" d="${path}"/><path class="control-marker-line" d="${path}"/>
+        <circle cx="${x}" cy="${y}" r="${radius}"/><text x="${x}" y="${y}" dy=".35em" font-size="${radius*1.22}" text-anchor="middle">${step}</text>
+      </g>`;
+    }).join('');
+  }
+  function guideImage(slide,{crop,alt=t(slide.title),eager=false,marks=[],radius=13,gutter=0}={}){
     const source=slide.photo!==undefined?`assets/images/photo-${String(slide.photo).padStart(2,'0')}.webp`:guideMediaUrl(slide.file);
     const [width,height]=slide.photo!==undefined?D.photoSizes[slide.photo]:[slide.width,slide.height];
-    return crop
-      ? `<svg class="guide-image" width="${crop[2]}" height="${crop[3]}" viewBox="${crop.join(' ')}" role="img" aria-label="${esc(alt)}" focusable="false">
-        <image href="${esc(source)}" width="${width}" height="${height}"/>
-        ${marks.map(({x,y,to:[endX,endY]},i)=>`<g class="control-marker" aria-hidden="true">
-          <path d="M${x} ${y} L${endX} ${endY}"/><circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle">${i+1}</text>
-        </g>`).join('')}
-      </svg>`
-      : `<img class="guide-image" src="${esc(source)}" width="${width}" height="${height}" alt="${esc(alt)}" loading="${eager?'eager':'lazy'}" decoding="async">`;
+    if(!crop)return `<img class="guide-image" src="${esc(source)}" width="${width}" height="${height}" alt="${esc(alt)}" loading="${eager?'eager':'lazy'}" decoding="async">`;
+    const [x,y,cropWidth,cropHeight]=crop,totalWidth=cropWidth+gutter*2;
+    const photo=`<image href="${esc(source)}" width="${width}" height="${height}"/>`;
+    return `<svg class="guide-image" width="${totalWidth}" height="${cropHeight}" viewBox="${x-gutter} ${y} ${totalWidth} ${cropHeight}" role="img" aria-label="${esc(alt)}" focusable="false">
+      ${gutter?`<svg x="${x}" y="${y}" width="${cropWidth}" height="${cropHeight}" viewBox="${crop.join(' ')}" overflow="hidden">${photo}</svg>`:photo}
+      ${marks.length?`<g transform="translate(${x} ${y})">${controlMarkers(marks,radius)}</g>`:''}
+    </svg>`;
   }
-  function guideFigure(slide,{crop,alt,marks,caption=false,eager=false,primary=false}={}){
+  function guideFigure(slide,{crop,alt,marks,radius,gutter=0,caption=false,eager=false,primary=false}={}){
     const [width,height]=crop?crop.slice(2):slide.photo!==undefined?D.photoSizes[slide.photo]:[slide.width,slide.height];
-    return `<figure class="guide-figure${primary?' guide-figure-primary':''}" style="--guide-ratio:${width/height}">${guideImage(slide,{crop,alt,eager,marks})}${caption?`<figcaption>${text(slide.title)}</figcaption>`:''}</figure>`;
+    return `<figure class="guide-figure${primary?' guide-figure-primary':''}" style="--guide-ratio:${(width+gutter*2)/height}">${guideImage(slide,{crop,alt,eager,marks,radius,gutter})}${caption?`<figcaption>${text(slide.title)}</figcaption>`:''}</figure>`;
   }
   function manualGuide(c,slides,headingTag='h2'){
     if(!slides.length)return '';
@@ -364,8 +372,9 @@
     const primary=c.id==='coffee'?slides.find(slide=>slide.file?.endsWith('manual-coffee-buttons.svg')):slides[0];
     const official=slides.filter(slide=>slide!==primary&&slide.manual);
     const supporting=slides.filter(slide=>slide!==primary&&!slide.manual);
-    const {controlCrop,controlMarks,controlAlt}=D.applianceCatalog[c.id]||{};
-    const steps=controlMarks?c.steps.slice(0,controlMarks.length):c.steps;
+    const {controlCrop,controlMarks,controlAlt,controlGutter,controlRadius}=D.applianceCatalog[c.id]||{};
+    const markedStepCount=controlMarks?Math.max(...controlMarks.map(([step])=>step)):c.steps.length;
+    const steps=c.steps.slice(0,markedStepCount),notes=c.steps.slice(markedStepCount);
     return `<div class="appliance-detail"><header class="appliance-detail-top section">
       <a class="appliance-back" href="${parent}"><span aria-hidden="true">←</span>${text(space?.title||u.back)}</a>
       <h1>${text(c.title)}</h1>
@@ -373,11 +382,11 @@
       ${otherAc?`<a class="appliance-related" href="${parent}/${otherAc}" data-appliance-entry>${text(applianceCard(otherAc).title)} <span aria-hidden="true">→</span></a>`:''}
     </header>
       <div class="appliance-detail-body section">
-      ${guideFigure(primary,{crop:controlCrop,marks:controlMarks,alt:t(controlAlt||u.controlLabels[c.id]||c.title),eager:true,primary:true})}
+      ${guideFigure(primary,{crop:controlCrop,marks:controlMarks,gutter:controlGutter,radius:controlRadius,alt:t(controlAlt||u.controlLabels[c.id]||c.title),eager:true,primary:true})}
       <section class="appliance-instructions" aria-labelledby="appliance-instructions-title">
         <h2 id="appliance-instructions-title">${text(u.instructions)}</h2>
         <ol class="steps${controlMarks?' control-steps':''}" role="list">${steps.map(step=>`<li>${text(step)}</li>`).join('')}</ol>
-        ${controlMarks?`<p class="control-note">${text(c.steps[controlMarks.length])}</p>`:''}
+        ${notes.map(note=>`<p class="control-note">${text(note)}</p>`).join('')}
         <p class="appliance-intro">${text(c.text)}</p>
       </section>
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}

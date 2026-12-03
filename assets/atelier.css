@@ -485,10 +485,12 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-instructions .control-steps>li::before{
   content:counter(step);background:var(--accent);color:var(--paper);font-size:13px;font-weight:800;
 }
-.control-marker{font:800 16px var(--body)}
-.control-marker path{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round}
-.control-marker circle{fill:var(--accent);stroke:var(--paper);stroke-width:1.75}
-.control-marker text{fill:var(--paper)}
+.control-marker path,.control-marker circle{vector-effect:non-scaling-stroke}
+.control-marker path{fill:none;stroke-linecap:round}
+.control-marker-halo{stroke:var(--paper);stroke-width:3px}
+.control-marker-line{stroke:var(--accent);stroke-width:1.25px}
+.control-marker circle{fill:var(--accent);stroke:var(--paper);stroke-width:1.25px}
+.control-marker text{fill:var(--paper);font-family:var(--body);font-weight:800}
 .control-note{margin-top:10px;font-size:14px;font-weight:600;line-height:1.6;color:var(--muted)}
 .guide-figure{--guide-image-height:340px;width:min(100%,calc(var(--guide-ratio) * var(--guide-image-height)));margin:0 auto}
 .guide-figure-primary{--guide-image-height:clamp(300px,100vw,410px)}
