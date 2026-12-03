@@ -469,14 +469,10 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-back>span{font-size:20px;font-weight:600}
 .appliance-related{text-decoration:underline;text-underline-offset:4px}
 .appliance-detail-top h1{font-size:32px;font-weight:600;line-height:1.25}
-.appliance-model{margin:0 0 14px;font-size:13px;font-weight:600;line-height:1.6;letter-spacing:.035em;color:var(--muted);overflow-wrap:anywhere}
-.appliance-references>.appliance-model:last-child{margin-bottom:14px}
+.appliance-model{margin:0;font-size:13px;font-weight:600;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
 .appliance-full-location{margin-top:8px;font-size:14px;font-weight:600;line-height:1.55;color:var(--muted)}
 .appliance-detail-body{padding-top:0;padding-bottom:28px}
-.appliance-visual{margin-top:28px;padding-top:26px;border-top:1px solid var(--line)}
-.appliance-visual .device-visual{margin:0;padding:0;border:0}
-.appliance-visual .device-dots{display:none}
-.appliance-visual .swipe-guide{margin-top:12px;font-size:13px}
+.appliance-visual{display:grid;gap:16px;margin-top:24px}
 .appliance-instructions{margin:18px 0 0;padding:0;border:0}
 .appliance-instructions>h2{font-size:21px;font-weight:800;line-height:1.4}
 .appliance-intro{margin-top:14px;font-size:16px;font-weight:600;line-height:1.65}
@@ -486,6 +482,14 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
   display:grid;place-items:center;width:23px;height:23px;top:13px;border-radius:50%;
   background:var(--sand);color:var(--accent);font-size:11px;line-height:1;
 }
+.appliance-instructions .control-steps>li::before{
+  content:counter(step);background:var(--accent);color:var(--paper);font-size:13px;font-weight:800;
+}
+.control-marker{font:800 16px var(--body)}
+.control-marker path{fill:none;stroke:var(--accent);stroke-width:2.5;stroke-linecap:round}
+.control-marker circle{fill:var(--accent);stroke:var(--paper);stroke-width:1.75}
+.control-marker text{fill:var(--paper)}
+.control-note{margin-top:10px;font-size:14px;font-weight:600;line-height:1.6;color:var(--muted)}
 .guide-figure{--guide-image-height:340px;width:min(100%,calc(var(--guide-ratio) * var(--guide-image-height)));margin:0 auto}
 .guide-figure-primary{--guide-image-height:clamp(300px,100vw,410px)}
 .guide-image{display:block;width:100%;height:auto}
@@ -493,13 +497,20 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .guide-figure>figcaption{margin-top:7px;font-size:13px;font-weight:700;line-height:1.45;color:var(--muted)}
 .info-article>.guide-figure{margin-block:12px}
 .airport-boarding>.guide-figure{--guide-image-height:460px;margin-block:14px}
-.appliance-references{margin-top:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
-.appliance-references>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:14px 0;list-style:none;font-size:14px;font-weight:800;line-height:1.5;color:var(--accent);cursor:pointer}
-.appliance-references>summary::-webkit-details-marker{display:none}
-.appliance-references>summary::marker{content:''}
-.appliance-references>summary>svg{width:18px;height:18px;flex:none}
-.appliance-references[open]>summary>svg{transform:rotate(180deg)}
-.appliance-references>.manual-links{margin:0;padding:4px 0 18px}
+.appliance-manual{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
+.appliance-manual :is(h2,h3){margin:0 0 12px;font-size:18px;font-weight:800;line-height:1.45}
+.manual-note{margin-bottom:12px;font-size:14px;font-weight:600;line-height:1.55;color:var(--muted)}
+.appliance-manual .device-visual{margin:0;padding:0;border:0}
+.appliance-manual .device-track{--manual-peek:28px;gap:10px}
+.appliance-manual .device-track::after{content:'';flex:0 0 var(--manual-peek)}
+.appliance-manual .device-track .device-slide{flex-basis:calc(100% - var(--manual-peek) - 10px)}
+.appliance-manual .device-media-button{border:1px solid var(--line);background:#fff}
+.appliance-manual .device-media-button .guide-image{min-height:0;max-height:390px;padding:8px;object-fit:contain}
+.appliance-manual .device-slide figcaption{padding:8px 0 0;font-size:13px;font-weight:700;line-height:1.55}
+.appliance-manual .device-carousel-controls{margin-top:8px}
+.appliance-sources{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
+.manual-source-list{list-style:none;margin:0;padding:0}
+.manual-source-list a{min-height:44px;font-size:13px;font-weight:600;text-underline-offset:3px}
 .appliance-support{margin-top:26px;padding:18px 16px;background:var(--soft)}
 .appliance-support h2{font-size:18px;font-weight:800;line-height:1.4}
 .appliance-support p{margin:10px 0;font-size:15px;font-weight:600;line-height:1.65;color:var(--muted)}

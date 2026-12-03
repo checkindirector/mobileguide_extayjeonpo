@@ -5,7 +5,6 @@
   const link=(url,title)=>({url,title});
   Object.assign(D.ui,{
     illustratedGuide:L('사진과 그림으로 보는 사용법','A visual guide to using it','写真と図で見る使い方','图解使用方法','圖解使用方法'),
-    swipeGuide:L('좌우로 넘겨보세요 · 그림을 누르면 확대','Swipe through · tap a picture to enlarge','左右にスワイプ・図をタップして拡大','左右滑动，点击图片放大','左右滑動，點擊圖片放大'),
     guidePrevious:L('이전 안내 그림','Previous guide image','前の案内図','上一张图解','上一張圖解'),
     guideNext:L('다음 안내 그림','Next guide image','次の案内図','下一张图解','下一張圖解'),
     guidePage:L('안내 그림','Guide image','案内図','图解','圖解'),
@@ -17,7 +16,7 @@
     photoCredits:L('사진 출처','Photo credits','写真の出典','图片来源','圖片來源'),
     photoLicense:L('부산관광아카이브의 공공누리 제1유형 사진입니다. 원본 비율과 색을 유지해 크기와 파일 형식을 조정했습니다.','Busan Tourism Archive photographs under KOGL Type 1. Resized and converted with original proportions and colors preserved.','釜山観光アーカイブのKOGL第1類型の写真です。比率・色を保ってサイズと形式を変更しました。','釜山观光档案馆KOGL第1类授权照片，保留原始比例与色彩，仅调整尺寸和格式。','釜山觀光檔案館KOGL第1類授權照片，保留原始比例與色彩，僅調整尺寸和格式。')
   });
-  find('living-ac').links=[link('https://www.samsungsvc.co.kr/solution/1861712',L('삼성 공식 시스템 에어컨 안내','Samsung system AC guidance','Samsung公式システム空調ガイド','三星中央空调官方指南','三星中央冷氣官方指南'))];
+  find('living-ac').links=[link('https://www.samsungsvc.co.kr/solution/189484',L('삼성 시스템 에어컨 조작 안내','Samsung system AC controls','Samsungシステムエアコンの操作','三星中央空调操作指南','三星中央冷氣操作指南'))];
   find('bedroom-ac').links=[link('https://www.carriercs.co.kr/manual',L('캐리어 공식 설명서 찾기','Find a Carrier manual','Carrier公式説明書を探す','查找开利官方说明书','查找開利官方說明書'))];
   find('fan').model='DAYON REMOTE';find('fan').image=55;
   find('floor').links=[link('https://uriel.kr/products?category=heating&id=DEVICE_d04c79f9-9a1b-4582-b907-1e7f19ec081c',L('우리엘 UTH-170 공식 안내','Uriel UTH-170 information','Uriel UTH-170公式案内','Uriel UTH-170官方信息','Uriel UTH-170官方資訊'))];
@@ -37,6 +36,8 @@
   find('kettle').model='HUBIC · DRIP KETTLE';find('kettle').links=[link('https://www.hubic.kr/board/free/list.html?board_no=3001',L('휴빅 공식 사용설명서 목록','HUBIC official manual library','HUBIC公式説明書一覧','HUBIC官方说明书列表','HUBIC官方說明書列表'))];
   const washer=D.guides.laundry.cards.find(c=>c.id==='washer');washer.links=[link('https://gscs-b2c.lge.com/open/downloadFile?fileId=GPTVVT8wITxbHeWAQIOYsA',L('LG F9WTB 공식 설명서 PDF','LG F9WTB official manual PDF','LG F9WTB公式説明書PDF','LG F9WTB官方说明书PDF','LG F9WTB官方說明書PDF'))];
   const dryer=D.guides.laundry.cards.find(c=>c.id==='dryer');dryer.links=[link('https://downloadcenter.samsung.com/content/UM/202610/20261013140944003/OID64570_IB_DV8000CK_SimpleUX_KO_261006.pdf',L('삼성 DV20CB8600BW 공식 설명서 PDF','Samsung DV20CB8600BW official manual PDF','Samsung DV20CB8600BW公式説明書PDF','三星DV20CB8600BW官方说明书PDF','三星DV20CB8600BW官方說明書PDF'))];
+  washer.steps[2]=L('문을 닫고 전원을 켠 뒤 표준 또는 쾌속 코스를 고릅니다. 시작/일시정지 버튼을 1초간 눌러 세탁을 시작합니다.','Close the door, turn on the washer and choose Standard or Quick Wash. Hold Start/Pause for one second.','ドアを閉めて電源を入れ、標準またはスピードコースを選び、スタート／一時停止を1秒押します。','关门并开机，选择标准或快速洗涤，长按启动／暂停键1秒。','關門並開機，選擇標準或快速洗滌，長按啟動／暫停鍵1秒。');
+  dryer.steps[2]=L('의류를 넣고 문을 닫은 뒤 전원을 켭니다. 다이얼로 건조 코스를 고르고 동작/일시정지 버튼을 길게 누릅니다.','Load the dryer, close the door and turn it on. Select a cycle with the dial, then press and hold Start/Pause.','洗濯物を入れてドアを閉め、電源を入れます。ダイヤルでコースを選び、運転／一時停止を長押しします。','放入衣物，关门并开机。转动旋钮选择程序，长按启动／暂停键。','放入衣物，關門並開機。轉動旋鈕選擇行程，長按啟動／暫停鍵。');
   const key=(ko,en,ja,zh,tw)=>L(ko,en,ja,zh,tw);
   const power=key('전원 켜기·끄기','Power on / off','電源入・切','开启或关闭电源','開啟或關閉電源');
   D.deviceDiagrams={
@@ -54,15 +55,31 @@
     washer:[power,key('표준 또는 빠른 세탁 코스','Standard or quick wash','標準またはスピード洗濯','标准或快速洗涤','標準或快速洗滌'),key('시작/일시정지','Start / pause','開始・一時停止','开始／暂停','開始／暫停')],
     dryer:[power,key('다이얼로 건조 코스 선택','Select a cycle with the dial','ダイヤルで乾燥コース選択','旋钮选择烘干程序','旋鈕選擇烘乾程序'),key('동작/일시정지','Start / pause','運転・一時停止','启动／暂停','啟動／暫停')]
   };
-  const manuals={hob:'hob',coffee:'coffee',washer:'washer',dryer:'dryer'};
-  const manualSize={hob:[696,490],coffee:[756,733],washer:[1209,416],dryer:[1393,405]};
+  const manuals={
+    hob:[
+      ['controls',696,490,D.ui.guideManualFigure],
+      ['start',1051,1302,L('전원 켜기 · 가열 시작','Power on · start heating','電源・加熱開始','开机 · 开始加热','開機 · 開始加熱')],
+      ['heat',1051,1303,L('화력 조절 · 작동 종료','Adjust heat · turn off','火力調節・運転終了','调节火力 · 关机','調節火力 · 關機')]
+    ],
+    washer:[
+      ['controls',1209,416,D.ui.guideManualFigure],
+      ['start',1051,452,L('코스 선택 · 세탁 시작','Select a cycle · start washing','コース選択・洗濯開始','选程序 · 开始洗涤','選行程 · 開始洗滌')]
+    ],
+    dryer:[
+      ['controls',1393,405,D.ui.guideManualFigure],
+      ['start',1051,843,L('코스 선택 · 건조 시작','Select a cycle · start drying','コース選択・乾燥開始','选程序 · 开始烘干','選行程 · 開始烘乾')],
+      ['filter',1051,1303,L('먼지 필터 꺼내기','Remove the lint filter','糸くずフィルターの取り外し','取出绒毛滤网','取出棉絮濾網')]
+    ]
+  };
   D.deviceMedia={};
   for(const c of [...cards,...D.guides.laundry.cards].filter(c=>c.id)){
     const slides=[];
     if(c.id==='coffee'){
       const figures=[['overview',304,235,L('공식 설명서 · 에센자 미니 C30 구성','Official manual · Essenza Mini C30 overview','公式説明書・Essenza Mini C30の構成','官方说明书・Essenza Mini C30结构','官方說明書・Essenza Mini C30結構')],['capsule',98,115,L('레버를 올리고 캡슐 1개 넣기','Lift the lever and insert one capsule','レバーを上げてカプセルを1個入れる','抬起手柄放入一颗胶囊','抬起手把放入一顆膠囊')],['cup',94,115,L('레버를 닫고 컵 놓기','Close the lever and place a cup','レバーを閉じてカップを置く','合上手柄并放好杯子','合上手把並放好杯子')],['buttons',86,62,L('작은 컵 40mL · 큰 컵 110mL','Small cup 40 mL · large cup 110 mL','小カップ40mL・大カップ110mL','小杯40mL・大杯110mL','小杯40mL・大杯110mL')]];
-      for(const [name,width,height,title] of figures)slides.push({file:`assets/images/manual-coffee-${name}.svg`,width,height,title,source:c.links[0].url});
-    }else if(manuals[c.id])slides.push({file:`assets/images/manual-${c.id}-controls.webp`,title:D.ui.guideManualFigure,width:manualSize[c.id][0],height:manualSize[c.id][1],source:c.links[0].url,keys:D.deviceDiagrams[c.id]});
+      for(const [name,width,height,title] of figures)slides.push({file:`assets/images/manual-coffee-${name}.svg`,width,height,title,source:c.links[0].url,manual:true});
+    }else if(manuals[c.id]){
+      for(const [name,width,height,title] of manuals[c.id])slides.push({file:`assets/images/manual-${c.id}-${name}.webp`,width,height,title,source:c.links[0].url,manual:true});
+    }
     if(['tv','living-ac','fan'].includes(c.id)){
       const size={tv:[315,1170],'living-ac':[415,1040],fan:[395,845]}[c.id];
       slides.push({file:`assets/images/guide-${c.id}-actual.webp`,width:size[0],height:size[1],title:D.ui.guidePhoto,keys:D.deviceDiagrams[c.id]});
@@ -93,7 +110,9 @@
       'hot-water':L('욕실 수전 손잡이','Bathroom tap handle','洗面台の水栓レバー','浴室龙头手柄','浴室龍頭把手')
     },
     model:L('기기 모델','Device model','機器の型番','设备型号','設備型號'),
-    references:L('공식 설명서·추가 자료','Official manuals & references','公式説明書・参考資料','官方说明书与参考资料','官方說明書與參考資料'),
+    manual:L('공식 설명서 · 조작 순서','Official manual · operating steps','公式説明書・操作手順','官方说明书 · 操作步骤','官方說明書 · 操作步驟'),
+    source:L('제조사 자료','Manufacturer references','メーカー資料','厂商资料','廠商資料'),
+    hobManualNote:L('설명서의 작동 예시입니다. 숙소에서는 위에 보이는 2구 조작부를 사용하세요.','The manual illustrates the operating sequence. Use the two-zone panel shown above at the stay.','説明書の操作例です。宿では上にある2口コンロの操作部を使ってください。','说明书展示操作示例。请使用上方所示的住宿内双灶操作面板。','說明書展示操作示例。請使用上方所示的住宿內雙爐操作面板。'),
     support:L('작동이 어렵다면','Need help using it?','操作にお困りの場合','使用遇到问题？','使用遇到問題？')
   };
   D.applianceSpaces=[
@@ -118,7 +137,15 @@
   ];
   // Frame the relevant controls at a readable size on mobile.
   D.applianceCatalog={
-    'living-ac':{controlCrop:[24,365,368,332]},
+    'living-ac':{
+      controlCrop:[24,365,368,332],
+      controlMarks:[
+        {x:64,y:420,to:[82,438]},
+        {x:349,y:424,to:[328,444]},
+        {x:155,y:587,to:[138,587]}
+      ],
+      controlAlt:L('거실 에어컨 리모컨. 1 전원, 2 모드, 3 온도 +/−.','Living-room AC remote. 1 Power, 2 Mode, 3 Temperature +/−.','リビングのエアコンリモコン。1 電源、2 モード、3 温度＋／−。','客厅空调遥控器。1 电源，2 模式，3 温度加减。','客廳冷氣遙控器。1 電源，2 模式，3 溫度加減。')
+    },
     'bedroom-ac':{controlCrop:[850,40,470,300]},
     fan:{controlCrop:[25,59,345,590]},
     tv:{controlCrop:[24,18,270,650]},

@@ -68,22 +68,35 @@
   function entranceHighlight(){
     return '<svg class="entrance-highlight" viewBox="0 0 1350 1800" fill="none" aria-hidden="true" focusable="false"><circle class="entrance-ring-halo" cx="635" cy="1492" r="150"/><circle class="entrance-ring" cx="635" cy="1492" r="150"/></svg>';
   }
-  function deviceCarousel(c,slides=D.deviceMedia[c.id],key=c.id){
+  function deviceCarousel(c,slides){
+    const key=c.id;
     visualSets[key]={title:c.title,slides};
-    const visualLabel=tr('illustratedGuide');
-    return `<section class="device-visual ${slides.length===1?'single-image':''}" aria-label="${text(c.title)}"><div class="device-visual-heading"><span>${visualLabel}</span><strong data-guide-count>01 / ${String(slides.length).padStart(2,'0')}</strong></div><div class="device-track" data-device-track="${esc(key)}" tabindex="0" role="group" aria-label="${text(c.title)} · ${visualLabel}">${slides.map((s,i)=>{return `<figure class="device-slide" ${i?'inert aria-hidden="true"':''}><button class="device-media-button" type="button" data-device-media="${esc(key)}:${i}" aria-label="${text(c.title)} · ${text(s.title)} · ${tr('zoomIn')}">${guideImage(s)}<span class="media-expand" aria-hidden="true">↗</span></button><figcaption><p>${text(s.title)}</p>${s.keys?`<ol class="diagram-key">${s.keys.map(k=>`<li>${text(k).replace(/^\d+[.·\s]+/,'')}</li>`).join('')}</ol>`:''}</figcaption></figure>`}).join('')}</div><div class="device-carousel-controls"><button type="button" data-guide-shift="-1" class="carousel-arrow" aria-label="${tr('guidePrevious')}" disabled>←</button><span class="device-page" data-guide-page role="status" aria-label="${tr('guidePage')}">01 / ${String(slides.length).padStart(2,'0')}</span><button type="button" data-guide-shift="1" class="carousel-arrow" aria-label="${tr('guideNext')}">→</button></div><div class="device-dots" aria-label="${tr('guidePage')}">${slides.map((s,i)=>`<button type="button" data-guide-index="${i}" aria-label="${tr('guidePage')} ${i+1}" aria-current="${i===0?'true':'false'}"><span aria-hidden="true"></span></button>`).join('')}</div><p class="swipe-guide">${tr('swipeGuide')}</p></section>`;
+    const figures=slides.map((slide,i)=>`<figure class="device-slide" ${i?'inert aria-hidden="true"':''}>
+      <button class="device-media-button" type="button" data-device-media="${esc(key)}:${i}" aria-label="${text(slide.title)} · ${tr('zoomIn')}">${guideImage(slide)}<span class="media-expand" aria-hidden="true">↗</span></button>
+      <figcaption>${text(slide.title)}</figcaption>
+    </figure>`).join('');
+    if(slides.length===1)return `<div class="manual-single">${figures}</div>`;
+    return `<div class="device-visual">
+      <div class="device-track" data-device-track="${esc(key)}" tabindex="0" role="group" aria-label="${text(c.title)} · ${tr('illustratedGuide')}">${figures}</div>
+      <div class="device-carousel-controls"><button type="button" data-guide-shift="-1" class="carousel-arrow" aria-label="${tr('guidePrevious')}" disabled>←</button><span class="device-page" data-guide-page role="status" aria-label="${tr('guidePage')}">01 / ${String(slides.length).padStart(2,'0')}</span><button type="button" data-guide-shift="1" class="carousel-arrow" aria-label="${tr('guideNext')}">→</button></div>
+    </div>`;
   }
+  function deviceSlideOffset(track,slide){return slide.offsetLeft-track.firstElementChild.offsetLeft;}
   function syncDeviceCarousel(track){
-    const index=Math.max(0,Math.min(track.children.length-1,Math.round(track.scrollLeft/Math.max(1,track.clientWidth))));
+    const slides=[...track.children],stride=deviceSlideOffset(track,slides[1]);
+    const index=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/Math.max(1,stride))));
     if(track.dataset.active===String(index))return;
-    track.dataset.active=String(index);const root=track.closest('.device-visual'),count=`${String(index+1).padStart(2,'0')} / ${String(track.children.length).padStart(2,'0')}`;
-    $('[data-guide-count]',root).textContent=count;$('[data-guide-page]',root).textContent=count;
-    $('[data-guide-shift="-1"]',root).disabled=index===0;$('[data-guide-shift="1"]',root).disabled=index===track.children.length-1;
-    [...track.children].forEach((s,i)=>{s.inert=i!==index;s.setAttribute('aria-hidden',String(i!==index))});
-    $$('[data-guide-index]',root).forEach((b,i)=>b.setAttribute('aria-current',String(i===index)));
+    track.dataset.active=String(index);
+    const root=track.closest('.device-visual');
+    $('[data-guide-page]',root).textContent=`${String(index+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
+    $('[data-guide-shift="-1"]',root).disabled=index===0;$('[data-guide-shift="1"]',root).disabled=index===slides.length-1;
+    slides.forEach((slide,i)=>{slide.inert=i!==index;slide.setAttribute('aria-hidden',String(i!==index))});
     fitDeviceTrack(track);
   }
-  function moveDeviceCarousel(root,index){const track=$('[data-device-track]',root);track.scrollTo({left:Math.max(0,Math.min(track.children.length-1,index))*track.clientWidth,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+  function moveDeviceCarousel(root,index){
+    const track=$('[data-device-track]',root),slide=track.children[Math.max(0,Math.min(track.children.length-1,index))];
+    track.scrollTo({left:deviceSlideOffset(track,slide),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
   function bindDeviceCarousels(){
     deviceResizeObserver?.disconnect();deviceResizeObserver=new ResizeObserver(entries=>{for(const entry of entries){const track=entry.target.closest('[data-device-track]');if(track)fitDeviceTrack(track);}});
     $$('[data-device-track]').forEach(track=>{let frame;track.addEventListener('scroll',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>syncDeviceCarousel(track))},{passive:true});track.addEventListener('keydown',e=>{if(e.target!==track||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const current=Number(track.dataset.active||0),next=e.key==='Home'?0:e.key==='End'?track.children.length-1:current+(e.key==='ArrowRight'?1:-1);moveDeviceCarousel(track.closest('.device-visual'),next)});syncDeviceCarousel(track)});
@@ -293,16 +306,36 @@
     const known=['home','gallery','guide','airport','transport','nearby','tours',...Object.keys(D.guides)];
     return {route:known.includes(hash)?hash:'home',space:'',id:''};
   }
-  function guideImage(slide,{crop,alt=t(slide.title),eager=false}={}){
+  function guideImage(slide,{crop,alt=t(slide.title),eager=false,marks=[]}={}){
     const source=slide.photo!==undefined?`assets/images/photo-${String(slide.photo).padStart(2,'0')}.webp`:guideMediaUrl(slide.file);
     const [width,height]=slide.photo!==undefined?D.photoSizes[slide.photo]:[slide.width,slide.height];
     return crop
-      ? `<svg class="guide-image" width="${crop[2]}" height="${crop[3]}" viewBox="${crop.join(' ')}" role="img" aria-label="${esc(alt)}" focusable="false"><image href="${esc(source)}" width="${width}" height="${height}"/></svg>`
+      ? `<svg class="guide-image" width="${crop[2]}" height="${crop[3]}" viewBox="${crop.join(' ')}" role="img" aria-label="${esc(alt)}" focusable="false">
+        <image href="${esc(source)}" width="${width}" height="${height}"/>
+        ${marks.map(({x,y,to:[endX,endY]},i)=>`<g class="control-marker" aria-hidden="true">
+          <path d="M${x} ${y} L${endX} ${endY}"/><circle cx="${x}" cy="${y}" r="13"/><text x="${x}" y="${y}" dy=".35em" text-anchor="middle">${i+1}</text>
+        </g>`).join('')}
+      </svg>`
       : `<img class="guide-image" src="${esc(source)}" width="${width}" height="${height}" alt="${esc(alt)}" loading="${eager?'eager':'lazy'}" decoding="async">`;
   }
-  function guideFigure(slide,{crop,alt,caption=false,eager=false,primary=false}={}){
+  function guideFigure(slide,{crop,alt,marks,caption=false,eager=false,primary=false}={}){
     const [width,height]=crop?crop.slice(2):slide.photo!==undefined?D.photoSizes[slide.photo]:[slide.width,slide.height];
-    return `<figure class="guide-figure${primary?' guide-figure-primary':''}" style="--guide-ratio:${width/height}">${guideImage(slide,{crop,alt,eager})}${caption?`<figcaption>${text(slide.title)}</figcaption>`:''}</figure>`;
+    return `<figure class="guide-figure${primary?' guide-figure-primary':''}" style="--guide-ratio:${width/height}">${guideImage(slide,{crop,alt,eager,marks})}${caption?`<figcaption>${text(slide.title)}</figcaption>`:''}</figure>`;
+  }
+  function manualGuide(c,slides,headingTag='h2'){
+    if(!slides.length)return '';
+    return `<section class="appliance-manual" aria-labelledby="manual-title-${c.id}">
+      <${headingTag} id="manual-title-${c.id}">${text(D.applianceUI.manual)}</${headingTag}>
+      ${c.id==='hob'?`<p class="manual-note">${text(D.applianceUI.hobManualNote)}</p>`:''}
+      ${deviceCarousel(c,slides)}
+    </section>`;
+  }
+  function applianceSources(c){
+    if(!c.model&&!c.links?.length)return '';
+    return `<div class="appliance-sources">
+      ${c.model?`<p class="appliance-model">${text(D.applianceUI.model)} · ${esc(c.model)}</p>`:''}
+      ${c.links?.length?`<ul class="manual-source-list" aria-label="${text(D.applianceUI.source)}">${c.links.map(x=>`<li>${ext(x.url,text(x.title))}</li>`).join('')}</ul>`:''}
+    </div>`;
   }
   function applianceRow(id){
     const c=applianceCard(id);
@@ -320,7 +353,10 @@
     const otherAc=c.id==='living-ac'?'bedroom-ac':c.id==='bedroom-ac'?'living-ac':null;
     const slides=D.deviceMedia[c.id];
     const primary=c.id==='coffee'?slides.find(slide=>slide.file?.endsWith('manual-coffee-buttons.svg')):slides[0];
-    const supporting=slides.filter(slide=>slide!==primary);
+    const official=slides.filter(slide=>slide!==primary&&slide.manual);
+    const supporting=slides.filter(slide=>slide!==primary&&!slide.manual);
+    const {controlCrop,controlMarks,controlAlt}=D.applianceCatalog[c.id]||{};
+    const steps=controlMarks?c.steps.slice(0,controlMarks.length):c.steps;
     return `<div class="appliance-detail"><header class="appliance-detail-top section">
       <a class="appliance-back" href="${parent}"><span aria-hidden="true">←</span>${text(space?.title||u.back)}</a>
       <h1>${text(c.title)}</h1>
@@ -328,15 +364,17 @@
       ${otherAc?`<a class="appliance-related" href="${parent}/${otherAc}" data-appliance-entry>${text(applianceCard(otherAc).title)} <span aria-hidden="true">→</span></a>`:''}
     </header>
       <div class="appliance-detail-body section">
-      ${guideFigure(primary,{crop:D.applianceCatalog[c.id]?.controlCrop,alt:t(u.controlLabels[c.id]||c.title),eager:true,primary:true})}
+      ${guideFigure(primary,{crop:controlCrop,marks:controlMarks,alt:t(controlAlt||u.controlLabels[c.id]||c.title),eager:true,primary:true})}
       <section class="appliance-instructions" aria-labelledby="appliance-instructions-title">
         <h2 id="appliance-instructions-title">${text(u.instructions)}</h2>
-        <ol class="steps">${c.steps.map(step=>`<li>${text(step)}</li>`).join('')}</ol>
+        <ol class="steps${controlMarks?' control-steps':''}" role="list">${steps.map(step=>`<li>${text(step)}</li>`).join('')}</ol>
+        ${controlMarks?`<p class="control-note">${text(c.steps[controlMarks.length])}</p>`:''}
         <p class="appliance-intro">${text(c.text)}</p>
       </section>
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
-      ${supporting.length?`<div class="appliance-visual">${supporting.length===1?guideFigure(supporting[0],{caption:supporting[0].title!==D.ui.guidePhoto}):deviceCarousel(c,supporting)}</div>`:''}
-      <details class="appliance-references"><summary>${text(c.links?.length?u.references:u.model)}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><p class="appliance-model">${esc(c.model)}</p>${c.links?.length?`<div class="manual-links">${c.links.map(x=>ext(x.url,text(x.title))).join('')}</div>`:''}</details>
+      ${manualGuide(c,official)}
+      ${supporting.length?`<div class="appliance-visual">${supporting.map(slide=>guideFigure(slide,{caption:slide.title!==D.ui.guidePhoto})).join('')}</div>`:''}
+      ${applianceSources(c)}
       <aside class="appliance-support"><h2>${text(u.support)}</h2><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'),'text-link')}</aside><a class="outline-button appliance-list-return" href="${parent}"><span aria-hidden="true">←</span>${text(u.return)}</a></div></div>${footer()}`;
   }
   function appliancesPage(){
@@ -378,7 +416,9 @@
   }
   function guideCard(c,i){
     const id=c.id?'device-'+c.id:'guide-'+route+'-'+i;
-    const [controls,installed]=D.deviceMedia[c.id]||[];
+    const slides=D.deviceMedia[c.id]||[];
+    const [controls]=slides;
+    const installed=slides.find(slide=>slide!==controls&&slide.photo!==undefined);
     const photo=installed?.photo??(controls?null:c.image);
     return `<article class="info-article" id="${id}" tabindex="-1">
       <div class="article-heading"><span>${String(i+1).padStart(2,'0')}</span><h2>${text(c.title)}</h2></div>
@@ -389,8 +429,8 @@
       ${c.steps.length?`<ol class="steps">${c.steps.map(s=>`<li>${text(s)}</li>`).join('')}</ol>`:''}
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
       ${photo!==null?guideFigure({photo,title:D.captions[photo]},{crop:photo===57?[118,497,1158,432]:photo===58?[105,90,1140,340]:undefined}):''}
-      ${c.model?`<p class="device-model">${esc(c.model)}</p>`:''}
-      ${c.links?.length?`<div class="manual-links">${c.links.map(x=>ext(x.url,text(x.title))).join('')}</div>`:''}</article>`;
+      ${manualGuide(c,slides.filter(slide=>slide!==controls&&slide.manual),'h3')}
+      ${applianceSources(c)}</article>`;
   }
   function checkinPage(){
     const g=D.guides.checkin,[arrival,luggage,departure]=g.cards;
@@ -600,7 +640,6 @@
     const airportClose=e.target.closest('[data-close-airport]');if(airportClose){const card=document.getElementById(airportClose.dataset.closeAirport);card.open=false;const summary=$('summary',card);summary.focus({preventScroll:true});summary.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
     const device=e.target.closest('[data-device-media]');if(device){const[id,index]=device.dataset.deviceMedia.split(':'),set=visualSets[id];lightboxItems=set.slides.map(s=>({file:s.photo!==undefined?'assets/images/photo-'+String(s.photo).padStart(2,'0')+'.webp':s.file,caption:t(set.title)+' · '+t(s.title)+(s.keys?' · '+s.keys.map((k,i)=>(i+1)+'. '+t(k)).join(' / '):'')}));lightboxIndex=Number(index);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;}
     const guideShift=e.target.closest('[data-guide-shift]');if(guideShift){const root=guideShift.closest('.device-visual'),track=$('[data-device-track]',root);moveDeviceCarousel(root,Number(track.dataset.active||0)+Number(guideShift.dataset.guideShift));return;}
-    const guideIndex=e.target.closest('[data-guide-index]');if(guideIndex){moveDeviceCarousel(guideIndex.closest('.device-visual'),Number(guideIndex.dataset.guideIndex));return;}
     const localPhoto=e.target.closest('[data-local-photo]');if(localPhoto){const id=localPhoto.dataset.localPhoto,places=(route==='nearby'?D.dining:D.sights).filter(place=>D.localPhotos[place.id]);lightboxItems=places.map(place=>({file:D.localPhotos[place.id].file,caption:t(place.title)}));lightboxIndex=places.findIndex(place=>place.id===id);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;}
     const photo=e.target.closest('[data-photo]');if(photo){openPhoto(Number(photo.dataset.photo));return;}
     if(e.target.closest('[data-book]')){$('#bookingDialog').showModal();return;}
