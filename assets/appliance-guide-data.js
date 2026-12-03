@@ -32,7 +32,8 @@
   const water=find('water');water.model='KYOWON WELLS WQ652NWR';water.text=L('이 기기는 냉수·정수 전용입니다. 뜨거운 물이 필요하면 전기포트를 이용해 주세요.','This model provides cold and ambient filtered water only. Use the kettle for hot water.','冷水・常温の浄水専用です。お湯は電気ケトルをご利用ください。','本机仅提供冷水与常温净水，热水请用电热水壶。','本機僅提供冷水與常溫淨水，熱水請用電熱水壺。');
   water.steps=[L('컵을 출수구 아래에 놓습니다.','Place a cup under the outlet.','抽出口にカップを置きます。','在出水口下放杯子。','在出水口下放杯子。'),L('냉수 또는 정수를 고르고, 본체의 정량 선택(120·250·550mL)을 확인합니다.','Select cold or ambient water and check the portion setting (120, 250 or 550 mL).','冷水・浄水を選び、定量設定（120・250・550mL）を確認。','选择冷水或常温净水，确认120、250或550mL定量。','選擇冷水或常溫淨水，確認120、250或550mL定量。'),L('출수 버튼으로 받습니다. 컵이 차기 전에 멈추고, 출수가 끝난 뒤 컵을 꺼냅니다.','Dispense, stop before the cup fills, and remove it after the flow stops.','出水し、あふれる前に止めます。水が止まってからカップを取ります。','开始出水，杯满前停止，水流停止后再取杯。','開始出水，杯滿前停止，水流停止後再取杯。')];
   water.links=[link('https://kyowonwells.com/Product/Detail?grpIdx=1406&productIdx=966',L('웰스 WQ652 공식 제품·출수 안내','Wells WQ652 official information','Wells WQ652公式案内','Wells WQ652官方指南','Wells WQ652官方指南'))];
-  find('microwave').links=[];
+  const microwave=find('microwave');microwave.links=[];
+  microwave.steps[1]=L('아래쪽 POWER 다이얼로 출력을 맞춘 다음, 위쪽 TIME 다이얼로 시간을 설정합니다. 빈 상태로 작동하지 마세요.','Set the power with the lower POWER dial, then the time with the upper TIME dial. Do not run the microwave empty.','下のPOWERダイヤルで出力を、上のTIMEダイヤルで時間を設定します。空のまま作動させないでください。','先用下方 POWER 旋钮调功率，再用上方 TIME 旋钮设时间。请勿空载运行。','先用下方 POWER 旋鈕調功率，再用上方 TIME 旋鈕設時間。請勿空轉。');
   find('kettle').model='HUBIC · DRIP KETTLE';find('kettle').links=[link('https://www.hubic.kr/board/free/list.html?board_no=3001',L('휴빅 공식 사용설명서 목록','HUBIC official manual library','HUBIC公式説明書一覧','HUBIC官方说明书列表','HUBIC官方說明書列表'))];
   const washer=D.guides.laundry.cards.find(c=>c.id==='washer');washer.links=[link('https://gscs-b2c.lge.com/open/downloadFile?fileId=GPTVVT8wITxbHeWAQIOYsA',L('LG F9WTB 공식 설명서 PDF','LG F9WTB official manual PDF','LG F9WTB公式説明書PDF','LG F9WTB官方说明书PDF','LG F9WTB官方說明書PDF'))];
   const dryer=D.guides.laundry.cards.find(c=>c.id==='dryer');dryer.links=[link('https://downloadcenter.samsung.com/content/UM/202610/20261013140944003/OID64570_IB_DV8000CK_SimpleUX_KO_261006.pdf',L('삼성 DV20CB8600BW 공식 설명서 PDF','Samsung DV20CB8600BW official manual PDF','Samsung DV20CB8600BW公式説明書PDF','三星DV20CB8600BW官方说明书PDF','三星DV20CB8600BW官方說明書PDF'))];
@@ -46,7 +47,6 @@
     tv:[power,key('홈 또는 Netflix','Home or Netflix','ホームまたはNetflix','主页或Netflix','首頁或Netflix'),key('방향·가운데 확인','Directions and center OK','方向・中央確認','方向与中间确认','方向與中間確認')],
     'mobile-tv':[power,key('Netflix · YouTube','Netflix · YouTube','Netflix・YouTube','Netflix・YouTube','Netflix・YouTube'),key('홈 · 방향 · 확인','Home · direction · OK','ホーム・方向・確認','主页・方向・确认','首頁・方向・確認')],
     hob:[key('전원 약 1초','Hold Power about 1 second','電源を約1秒','按电源约1秒','按電源約1秒'),key('화구 쪽 Highlight +/−','Zone Highlight +/−','火口側Highlight +/−','炉头Highlight +/−','爐口Highlight +/−'),key('종료 후 잔열 주의','Residual heat after use','使用後の余熱に注意','结束后注意余热','結束後注意餘熱')],
-    microwave:[key('전자레인지용 용기','Microwave-safe container','電子レンジ対応容器','微波炉适用容器','微波爐適用容器'),key('출력과 가열 시간 선택','Choose power and time','出力と時間を選択','选择功率与加热时间','選擇功率與加熱時間'),key('금속·은박·밀폐 용기 금지','No metal, foil or sealed containers','金属・アルミ・密閉容器不可','禁用金属、锡纸、密封容器','禁用金屬、錫紙、密封容器')],
     coffee:[key('물통에 음용수','Drinking water in the tank','タンクに飲料水','水箱加饮用水','水箱加飲用水'),key('레버 · 오리지널 캡슐 1개','Lever · one Original capsule','レバー・Originalカプセル1個','手柄・一颗Original胶囊','手把・一顆Original膠囊'),key('작은 컵 40mL · 큰 컵 110mL','Small cup 40 mL · large cup 110 mL','小カップ40mL・大カップ110mL','小杯40mL・大杯110mL','小杯40mL・大杯110mL')],
     water:[key('냉수 또는 정수','Cold or ambient water','冷水または浄水','冷水或常温净水','冷水或常溫淨水'),key('120 · 250 · 550mL','120 · 250 · 550 mL','120・250・550mL','120・250・550mL','120・250・550mL'),key('출수 · 멈춤','Dispense · stop','出水・停止','出水・停止','出水・停止')],
     kettle:[key('물을 MAX 이하로','Water below MAX','水はMAX以下','水位低于MAX','水位低於MAX'),key('받침대에 올리고 전원 켜기','On the base, then power on','台に置いて電源を入れる','放上底座后开启电源','放上底座後開啟電源'),key('증기·뜨거운 본체 주의','Beware of steam and hot surfaces','蒸気・熱い本体に注意','小心蒸汽与发热机身','小心蒸氣與發熱機身')],
@@ -55,7 +55,6 @@
     dryer:[power,key('다이얼로 건조 코스 선택','Select a cycle with the dial','ダイヤルで乾燥コース選択','旋钮选择烘干程序','旋鈕選擇烘乾程序'),key('동작/일시정지','Start / pause','運転・一時停止','启动／暂停','啟動／暫停')]
   };
   const manuals={hob:'hob',coffee:'coffee',washer:'washer',dryer:'dryer'};
-  D.deviceDiagrams.microwave=[key('① 위쪽 다이얼 · 출력 선택','① Upper dial · power level','① 上のダイヤル・出力','① 上方旋钮・功率','① 上方旋鈕・功率'),key('② 아래쪽 다이얼 · 가열 시간','② Lower dial · cooking time','② 下のダイヤル・加熱時間','② 下方旋钮・加热时间','② 下方旋鈕・加熱時間'),key('금속·은박·밀폐 용기 금지','No metal, foil or sealed containers','金属・アルミ・密閉容器不可','禁用金属、锡纸、密封容器','禁用金屬、錫紙、密封容器')];
   const manualSize={hob:[696,490],coffee:[756,733],washer:[1209,416],dryer:[1393,405]};
   D.deviceMedia={};
   for(const c of [...cards,...D.guides.laundry.cards].filter(c=>c.id)){
@@ -70,10 +69,8 @@
       slides.push({photo:55,title:L('리모컨 구분 · 왼쪽 TV / 가운데 에어컨 / 오른쪽 팬','Remote identification · TV left / AC middle / fan right','リモコンの区別・左TV／中央エアコン／右ファン','遥控器区分・左电视／中空调／右吊扇','遙控器區分・左電視／中冷氣／右吊扇')});
     }
     else if(c.image!==null)slides.push({photo:c.image,title:D.ui.guidePhoto,keys:manuals[c.id]?undefined:D.deviceDiagrams[c.id]});
-    if(['microwave','kettle'].includes(c.id)){
-      slides.push({file:`assets/images/guide-${c.id}-illustration.webp`,width:c.id==='microwave'?1254:1536,height:c.id==='microwave'?1254:1024,title:L('기본 사용 예시 · 안내 일러스트','Basic use · guide illustration','基本的な使い方・案内イラスト','基本使用示意图','基本使用示意圖'),keys:D.deviceDiagrams[c.id]});
-      slides.push({photo:10,title:D.ui.guidePhoto});
-    }
+    if(c.id==='microwave')slides.push({photo:12,title:L('위쪽 TIME · 아래쪽 POWER','TIME above · POWER below','上段 TIME・下段 POWER','上方 TIME · 下方 POWER','上方 TIME · 下方 POWER')});
+    if(c.id==='kettle')slides.push({file:'assets/images/guide-kettle-illustration.webp',width:1536,height:1024,title:L('기본 사용 예시 · 안내 일러스트','Basic use · guide illustration','基本的な使い方・案内イラスト','基本使用示意图','基本使用示意圖'),keys:D.deviceDiagrams.kettle});
     if(c.id==='water')slides.push({file:'assets/images/guide-water-official.webp',width:1000,height:1000,title:L('제조사 공식 제품 사진 · 출수 조작부','Official product image · dispensing controls','メーカー公式写真・出水操作部','厂商官方产品图・出水控制区','廠商官方產品圖・出水控制區'),source:c.links[0].url,keys:D.deviceDiagrams[c.id]});
     D.deviceMedia[c.id]=slides;
   }
@@ -88,13 +85,12 @@
     back:L('가전·시설 목록','All devices & facilities','機器・設備一覧','设备与设施列表','設備與設施列表'),
     return:L('목록으로 돌아가기','Back to the device list','一覧に戻る','返回设备列表','返回設備列表'),
     instructions:L('사용 순서','How to use it','使い方','使用步骤','使用步驟'),
-    controlPhoto:L('조작부 보기','See the controls','操作部を見る','查看操作面板','查看操作面板'),
     controlLabels:{
       'living-ac':L('에어컨 리모컨','AC remote','エアコンのリモコン','空调遥控器','空調遙控器'),
       'bedroom-ac':L('침실 에어컨 사진','Bedroom AC photo','寝室のエアコン写真','卧室空调照片','臥室空調照片'),
       floor:L('난방 조절기 버튼','Heating control buttons','床暖房の操作ボタン','地暖控制按钮','地暖控制按鈕'),
       coffee:L('작은 컵 · 큰 컵 버튼','Espresso & Lungo buttons','小カップ・大カップボタン','小杯・大杯按钮','小杯・大杯按鈕'),
-      'hot-water':L('욕실 수전 사진','Bathroom faucet photo','洗面台の水栓写真','浴室龙头照片','浴室龍頭照片')
+      'hot-water':L('욕실 수전 손잡이','Bathroom tap handle','洗面台の水栓レバー','浴室龙头手柄','浴室龍頭把手')
     },
     model:L('기기 모델','Device model','機器の型番','设备型号','設備型號'),
     references:L('공식 설명서·추가 자료','Official manuals & references','公式説明書・参考資料','官方说明书与参考资料','官方說明書與參考資料'),
@@ -120,12 +116,15 @@
       ids:['hot-water']
     }
   ];
-  // Use tighter previews of installed controls alongside the full photos.
+  // Frame the relevant controls at a readable size on mobile.
   D.applianceCatalog={
     'living-ac':{controlCrop:[24,365,368,332]},
     'bedroom-ac':{controlCrop:[850,40,470,300]},
+    fan:{controlCrop:[25,59,345,590]},
+    tv:{controlCrop:[24,18,270,650]},
     'floor':{controlCrop:[335,442,610,491],location:L('소파 옆 가림막 뒤 · 침실 스위치 옆','Behind the sofa screen · by bedroom switches','ソファ横の仕切りの裏・寝室のスイッチ横','沙发旁隔板后方 · 卧室开关旁','沙發旁隔板後方 · 臥室開關旁')},
-    'mobile-tv':{location:L('침실','Bedroom','寝室','卧室','臥室')},
+    'mobile-tv':{controlCrop:[501,125,360,1170],location:L('침실','Bedroom','寝室','卧室','臥室')},
+    microwave:{controlCrop:[70,800,256,438]},
     'hot-water':{controlCrop:[475,1000,371,301]}
   };
   D.deviceMedia['mobile-tv'].push({photo:17,title:D.captions[17]});

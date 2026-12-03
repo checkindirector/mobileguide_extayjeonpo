@@ -322,8 +322,13 @@ body[data-route="transport"] .address-section{padding-bottom:20px}
 .busan-intermediate[open]>summary>svg{transform:rotate(180deg)}
 .busan-intermediate>summary:focus-visible{outline:2px solid var(--accent);outline-offset:3px}
 
-/* Photo-relative wayfinding graphics stay aligned in the carousel and zoom viewer. */
-.walking-photo-frame{position:relative;display:block;width:100%;line-height:0}
+/* Match each walking arrow to its photo at every viewport width. */
+.walking-steps{list-style:none;margin:0;padding:0;display:grid;gap:20px}
+.walking-steps>li{padding:0 0 20px;border-bottom:1px solid var(--line)}
+.walking-steps>li:last-child{padding-bottom:0;border-bottom:0}
+.walking-steps h3{font-size:16px;line-height:1.45;font-weight:800}
+.walking-steps p{margin:6px 0 12px;font-size:15px;line-height:1.6;color:var(--muted)}
+.walking-photo-frame{position:relative;display:block;width:min(100%,calc(var(--guide-ratio) * 320px));margin-inline:auto;line-height:0;background:var(--soft)}
 .walking-photo-frame>img{display:block;width:100%;height:auto}
 .walking-directions{position:absolute;inset:0;display:block;width:100%;height:100%;max-width:none;pointer-events:none}
 .walking-route-halo,.walking-route-line{stroke-linecap:round;stroke-linejoin:round;vector-effect:non-scaling-stroke}
@@ -392,30 +397,25 @@ body[data-route="transport"] .transport-notes>article{padding:0;border:0}
 .stay-section-heading{margin-bottom:20px}
 .stay-section .eyebrow{margin-bottom:10px}
 .stay-section h2{font-size:20px;font-weight:800;line-height:1.4}
-.checkin-entry-photos .device-visual{margin:0;padding:0;border:0}
-.checkin-entry-photos .device-media-button>img{width:100%;height:auto;aspect-ratio:3/4;min-height:0;max-height:none;padding:0;object-fit:contain;background:var(--soft)}
-.checkin-entry-photos .device-slide figcaption{padding-top:12px}
-.checkin-entry-photos .device-slide figcaption>p{font-size:13px;font-weight:600;line-height:1.6}
-.checkin-entry-photos .device-dots{display:none}
-.checkin-entry-photos .swipe-guide{margin-top:12px}
+.checkin-entry-photos{display:grid;gap:14px;margin:18px 0 20px}
+.checkin-entry-photos>.guide-figure{--guide-image-height:315px}
+.checkin-locks{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
 .stay-arrival-steps{counter-reset:arrival;list-style:none;margin:22px 0 14px;padding:0}
 .stay-arrival-steps>li{counter-increment:arrival;position:relative;padding:0 0 14px 30px;font-size:15px;font-weight:600;line-height:1.65}
 .stay-arrival-steps>li::before{content:counter(arrival,decimal-leading-zero);position:absolute;left:0;top:1px;color:var(--muted);font-size:12px;font-weight:600;line-height:1.8}
 .stay-arrival-steps>li:last-child{padding-bottom:0}
 .stay-section>.text-link{font-size:13px;font-weight:800;line-height:1.5}
-.stay-luggage-heading{display:grid;grid-template-columns:100px minmax(0,1fr);gap:20px;align-items:center;margin:18px 0}
-.stay-luggage-heading .photo-button{position:relative;width:100%;display:block;line-height:0}
-.stay-luggage-heading img{width:100%;height:auto;aspect-ratio:3/4;object-fit:contain;display:block}
-.stay-luggage-heading .photo-button>span{position:absolute;right:6px;bottom:6px;display:grid;place-items:center;width:24px;height:24px;background:var(--paper);color:var(--accent);font-size:17px;line-height:1}
-.stay-luggage-heading p{margin-top:12px;color:var(--muted);font-size:13px;font-weight:600;line-height:1.6}
+.stay-luggage-heading{margin:0 0 12px}
+.stay-luggage-heading p{margin-top:6px;color:var(--muted);font-size:13px;font-weight:600;line-height:1.6}
 .stay-body{font-size:15px;font-weight:600;line-height:1.7;color:var(--muted)}
+.stay-section>.guide-figure+.stay-body{margin-top:12px}
 .stay-checklist{list-style:none;margin:0;padding:0}
 .stay-checklist>li{display:flex;align-items:flex-start;gap:14px;padding:17px 0;border-top:1px solid var(--line)}
 .stay-check-number{flex:0 0 26px;display:grid;place-items:center;min-height:26px;border:1px solid var(--oak);font-size:12px;font-weight:600;line-height:1.5;color:var(--accent)}
 .stay-checklist h3,.stay-late-note h3{font-size:16px;font-weight:800;line-height:1.5}
 .stay-checklist p,.stay-late-note p{margin-top:7px;font-size:15px;font-weight:600;line-height:1.65;color:var(--muted)}
 .stay-late-note{margin-top:14px;padding:18px 16px;background:var(--soft)}
-@media(max-width:359px){.stay-times>button{padding:0 13px}.stay-luggage-heading{grid-template-columns:86px minmax(0,1fr);gap:16px}.stay-luggage-heading h2{font-size:18px}}
+@media(max-width:359px){.stay-times>button{padding:0 13px}.stay-luggage-heading h2{font-size:18px}}
 
 /* Give quick links, device rows, and the reference image a shared treatment. */
 body[data-route="appliances"]{--appliance-surface:#FDFCF9}
@@ -460,7 +460,7 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
   .appliance-room-icon{width:52px;height:49px}
   .appliance-room-icon svg{width:35px;height:35px}
 }
-.appliance-catalog a:is(:hover,:focus-visible),.appliance-control-preview:is(:hover,:focus-visible){background:var(--soft)}
+.appliance-catalog a:is(:hover,:focus-visible){background:var(--soft)}
 .appliance-shortcuts>a:is(:hover,:focus-visible){background:var(--sand)}
 .appliance-catalog a:focus-visible,.appliance-detail :is(a,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .appliance-detail-top{padding-top:8px;padding-bottom:16px}
@@ -477,7 +477,6 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-visual .device-visual{margin:0;padding:0;border:0}
 .appliance-visual .device-dots{display:none}
 .appliance-visual .swipe-guide{margin-top:12px;font-size:13px}
-.appliance-visual+.remote-legend{margin-top:18px}
 .appliance-instructions{margin:18px 0 0;padding:0;border:0}
 .appliance-instructions>h2{font-size:21px;font-weight:800;line-height:1.4}
 .appliance-intro{margin-top:14px;font-size:16px;font-weight:600;line-height:1.65}
@@ -487,16 +486,13 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
   display:grid;place-items:center;width:23px;height:23px;top:13px;border-radius:50%;
   background:var(--sand);color:var(--accent);font-size:11px;line-height:1;
 }
-.appliance-control-preview{
-  display:block;width:100%;padding:0;border:1px solid var(--line);
-  background:var(--appliance-surface);color:var(--accent);text-align:start;cursor:zoom-in;
-}
-.appliance-control-image{display:block;height:clamp(126px,39vw,162px);overflow:hidden;background:#fff}
-.appliance-control-image>img,.appliance-control-image>svg{display:block;width:100%;height:100%;object-fit:contain;padding:10px}
-.appliance-control-label{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:4px 12px;padding:10px 12px;border-top:1px solid var(--line)}
-.appliance-control-label strong{font-size:16px;font-weight:800;line-height:1.4}
-.appliance-control-label>span{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:600;line-height:1.4;color:var(--muted)}
-.appliance-control-label svg{width:15px;height:15px}
+.guide-figure{--guide-image-height:340px;width:min(100%,calc(var(--guide-ratio) * var(--guide-image-height)));margin:0 auto}
+.guide-figure-primary{--guide-image-height:clamp(300px,100vw,410px)}
+.guide-image{display:block;width:100%;height:auto}
+.guide-figure>.guide-image{overflow:hidden;background:var(--soft);border-radius:2px}
+.guide-figure>figcaption{margin-top:7px;font-size:13px;font-weight:700;line-height:1.45;color:var(--muted)}
+.info-article>.guide-figure{margin-block:12px}
+.airport-boarding>.guide-figure{--guide-image-height:460px;margin-block:14px}
 .appliance-references{margin-top:26px;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .appliance-references>summary{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:52px;padding:14px 0;list-style:none;font-size:14px;font-weight:800;line-height:1.5;color:var(--accent);cursor:pointer}
 .appliance-references>summary::-webkit-details-marker{display:none}
