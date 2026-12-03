@@ -40,17 +40,26 @@
       if(finished)return;finished=true;clearTimeout(leaveTimer);clearTimeout(removeTimer);
       const active=root.classList.contains('brand-intro-pending');
       root.classList.remove('brand-intro-pending','brand-intro-revealing');intro.remove();
+      intro.removeEventListener('transitionend',onFadeEnd);
       reduced.removeEventListener('change',onMotionChange);window.removeEventListener('hashchange',finish);
       if(active)document.dispatchEvent(new Event('extay:intro-complete'));
+    };
+    const onFadeEnd=event=>{
+      if(event.target===intro&&event.propertyName==='opacity')finish();
     };
     const onMotionChange=event=>{if(event.matches)finish();};
     const start=()=>{
       if(finished)return;
       if(reduced.matches||!root.classList.contains('brand-intro-pending')){finish();return;}
       intro.classList.add('is-running');
-      try{sessionStorage.setItem('extay-jeonpo-brand-intro-v1','1');}catch{}
-      leaveTimer=setTimeout(()=>{root.classList.add('brand-intro-revealing');intro.classList.add('is-leaving');removeTimer=setTimeout(finish,290);},650);
+      try{sessionStorage.setItem('extay-jeonpo-brand-intro-v2','1');}catch{}
+      leaveTimer=setTimeout(()=>{
+        root.classList.add('brand-intro-revealing');
+        intro.classList.add('is-leaving');
+        removeTimer=setTimeout(finish,1440);
+      },2000);
     };
+    intro.addEventListener('transitionend',onFadeEnd);
     reduced.addEventListener('change',onMotionChange);window.addEventListener('hashchange',finish,{once:true});
     if(logo.complete){if(logo.naturalWidth)start();else finish();}
     else{logo.addEventListener('load',start,{once:true});logo.addEventListener('error',finish,{once:true});}
