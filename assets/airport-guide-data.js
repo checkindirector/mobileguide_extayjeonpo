@@ -11,6 +11,12 @@
   const airportBus='https://www.airport.co.kr/gimhae/cms/frCon/index.do?MENU_ID=170&CONTENTS_NO=1';
   a.guide={
     title:L('김해공항 교통편','Gimhae Airport transfers','金海空港アクセス','金海机场交通','金海機場交通'),
+    chooseDirection:L('어디로 가시나요?','Where are you headed?','どちらへ向かいますか？','您要去哪里？','您要去哪裡？'),
+    changeDirection:L('방향 다시 선택','Change direction','行き先を選び直す','重新选择方向','重新選擇方向'),
+    actions:{
+      arrival:L('숙소로 오기','To the stay','宿へ行く','去住宿地','前往住宿處'),
+      departure:L('공항으로 가기','To the airport','空港へ行く','去机场','前往機場')
+    },
     lead:L('요금·시간을 비교하고, 경로 보기를 눌러 자세히 확인하세요.','Compare fares and times, then tap “View route” for details.','料金・時間を比べ、「ルートを見る」で詳細をご確認ください。','先比较费用与时间，再点“查看路线”了解详情。','先比較費用與時間，再點「查看路線」了解詳情。'),
     labels:{
       fromLabel:L('출발','From','出発','出发','出發'),

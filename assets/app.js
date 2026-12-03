@@ -279,6 +279,8 @@
   }
   function guideIndex(){return `${heading('YOUR STAY, MADE EASY',D.ui.guide,D.ui.infoBody)}<section class="guide-index section"><div class="guide-rows">${guideRows()}</div><div class="guide-message">${icon('checkin')}<p>${tr('message')}</p></div></section>${help()}${footer()}`;}
   const airportOpenGuides=new Set();
+  const airportDirections=['arrival','departure'];
+  let airportDirection='';
   const deviceGroups=D.applianceSpaces;
   const applianceCard=id=>D.guides.appliances.cards.find(card=>card.id===id);
   const applianceSpace=id=>deviceGroups.find(group=>group.id===id);
@@ -302,9 +304,17 @@
     const symbol=id.endsWith('-ac')?'ac':id==='mobile-tv'?'tv':id;
     return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${applianceSymbols[symbol]}"/></svg>`;
   }
-  const pageKey=()=>route==='appliances'?[route,applianceSpaceId,applianceId].filter(Boolean).join('/'):route;
+  function pageKey(){
+    if(route==='appliances')return [route,applianceSpaceId,applianceId].filter(Boolean).join('/');
+    if(route==='airport'&&airportDirection)return route+'/'+airportDirection;
+    return route;
+  }
   function resolvePage(hash){
     const [base,entry,device,...extra]=hash.split('/');
+    if(base==='airport'){
+      const direction=device===undefined&&airportDirections.includes(entry)?entry:'';
+      return {route:base,space:'',id:'',direction};
+    }
     if(base==='appliances'){
       const space=applianceSpace(entry);
       if(extra.length===0&&space?.ids.length>1&&(device===undefined||space.ids.includes(device))){
@@ -312,7 +322,7 @@
       }
       return {route:base,space:'',id:device===undefined&&applianceCard(entry)?entry:''};
     }
-    const known=['home','gallery','guide','airport','transport','nearby','tours',...Object.keys(D.guides)];
+    const known=['home','gallery','guide','transport','nearby','tours',...Object.keys(D.guides)];
     return {route:known.includes(hash)?hash:'home',space:'',id:''};
   }
   function controlMarkers(marks,radius){
@@ -564,7 +574,24 @@
   }
   function airport(){
     const g=D.airport.guide,u=g.labels;
-    return `${heading('GIMHAE AIRPORT / EXTAY JEONPO',g.title,g.lead)}<section class="airport-shell section"><button class="airport-return-shortcut" type="button" data-scroll="airport-direction-departure">${text(u.departure)} <span aria-hidden="true">↓</span></button><div class="airport-direction-stack">${['arrival','departure'].map(direction=>`<section class="airport-direction-section" id="airport-direction-${direction}" aria-labelledby="airport-direction-title-${direction}"><h2 id="airport-direction-title-${direction}">${text(u[direction])}</h2><div class="airport-method-list">${D.airport.options.map(x=>airportMethod(x,direction)).join('')}</div></section>`).join('')}</div><p class="airport-comparison-basis">${text(u.basis)}</p><p class="content-date">${text(u.checked)}</p></section>${help()}${footer()}`;
+    if(!airportDirection){
+      const choices=airportDirections.map(direction=>`
+        <a class="airport-destination-link" id="choose-${direction}" href="#airport/${direction}" data-airport-choice="${direction}">
+          <span class="airport-destination-icon">${direction==='arrival'?icon('home'):airportIllustration('departure')}</span>
+          <span class="airport-choice-label"><strong>${text(g.actions[direction])}</strong><small>${text(u[direction])}</small></span>
+          <span class="airport-choice-chevron" aria-hidden="true">›</span>
+        </a>`).join('');
+      return `${heading('AIRPORT TRANSFERS',g.title,g.chooseDirection)}
+        <nav class="airport-choice-list" aria-label="${text(u.direction)}">${choices}</nav>${help()}${footer()}`;
+    }
+    return `<header class="airport-trip-header">
+        <a class="airport-back" href="#airport"><span aria-hidden="true">←</span> ${text(g.changeDirection)}</a>
+        <h1>${text(g.actions[airportDirection])}</h1><p>${text(u[airportDirection])}</p>
+      </header>
+      <section class="airport-shell section" aria-label="${text(u.compare)}">
+        <div class="airport-method-list">${D.airport.options.map(x=>airportMethod(x,airportDirection)).join('')}</div>
+        <p class="airport-comparison-basis">${text(u.basis)}</p><p class="content-date">${text(u.checked)}</p>
+      </section>${help()}${footer()}`;
   }
 
   function updateNavigation(){
@@ -615,8 +642,8 @@
     const pages={home,gallery,guide:guideIndex,airport,transport,checkin:checkinPage,appliances:appliancesPage,nearby,tours};
     $('#main').innerHTML=(pages[route]||guidePage)();
     document.body.dataset.route=route;
-    const appliancePageTitle=applianceCard(applianceId)?.title||applianceSpace(applianceSpaceId)?.title;
-    document.title=route==='home'?'EXTAY JEONPO — Busan Private Stay':`${appliancePageTitle?t(appliancePageTitle):tr(route)} · EXTAY JEONPO`;
+    const pageTitle=route==='airport'&&airportDirection?D.airport.guide.actions[airportDirection]:applianceCard(applianceId)?.title||applianceSpace(applianceSpaceId)?.title;
+    document.title=route==='home'?'EXTAY JEONPO — Busan Private Stay':`${pageTitle?t(pageTitle):tr(route)} · EXTAY JEONPO`;
     compactPage();const galleryFilters=$('.gallery-filters');
     if(galleryFilters){
       galleryFilters.scrollLeft=galleryFilterOffset;
@@ -630,10 +657,13 @@
     const previousPage=pageKey(),next=resolvePage(location.hash.slice(1)||'home');
     scrolls.set(previousPage,window.scrollY);
     if(route!==next.route){localCategory='all';query='';}
-    route=next.route;applianceId=next.id;applianceSpaceId=next.space;
+    route=next.route;applianceId=next.id;applianceSpaceId=next.space;airportDirection=next.direction||'';
     $$('dialog[open]').forEach(dialog=>dialog.close());
     render(true,true);
     const currentPage=pageKey();
+    if(currentPage==='airport'&&previousPage.startsWith('airport/')){
+      document.getElementById('choose-'+previousPage.split('/')[1])?.focus({preventScroll:true});
+    }
     if(route==='appliances'&&!applianceId&&previousPage.startsWith(currentPage+'/')){
       const selected=applianceSelections.get(currentPage);
       if(selected)document.getElementById(selected)?.focus({preventScroll:true});
@@ -645,6 +675,11 @@
   function shiftPhoto(n){lightboxIndex=(lightboxIndex+n+lightboxItems.length)%lightboxItems.length;updatePhoto();}
 
   document.addEventListener('click',async e=>{
+    const airportChoice=e.target.closest('[data-airport-choice]');
+    if(airportChoice&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
+      scrolls.delete(airportChoice.hash.slice(1));
+      for(const method of D.airport.options)airportOpenGuides.delete(airportChoice.dataset.airportChoice+'-'+method.id);
+    }
     const applianceChoice=e.target.closest('[data-appliance-entry]');
     if(applianceChoice&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
       scrolls.delete(applianceChoice.hash.slice(1));
@@ -710,6 +745,6 @@
   document.addEventListener('keydown',e=>{if(!$('#lightbox').open)return;if(e.key==='+'||e.key==='='){e.preventDefault();setPhotoZoom(photoZoom+1)}if(e.key==='-'){e.preventDefault();setPhotoZoom(photoZoom-1)}if(e.key==='0'){e.preventDefault();setPhotoZoom(1)}});
   window.addEventListener('hashchange',navigate);
   const initialPage=resolvePage(location.hash.slice(1)||'home');
-  route=initialPage.route;applianceId=initialPage.id;applianceSpaceId=initialPage.space;
+  route=initialPage.route;applianceId=initialPage.id;applianceSpaceId=initialPage.space;airportDirection=initialPage.direction||'';
   render();playBrandIntro();
 })();

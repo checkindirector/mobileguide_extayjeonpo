@@ -518,6 +518,32 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-support p{margin:10px 0;font-size:15px;font-weight:600;line-height:1.65;color:var(--muted)}
 .appliance-list-return{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:18px}
 
+body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
+.airport-choice-list{
+  display:grid;grid-auto-rows:1fr;gap:10px;
+  padding:0 var(--gutter) 36px;
+}
+.airport-destination-link{
+  display:grid;grid-template-columns:44px minmax(0,1fr) 16px;align-items:center;gap:14px;
+  min-height:90px;padding:14px 16px;border:1px solid var(--line);border-radius:6px;
+  background:var(--white);color:var(--ink);text-decoration:none;
+}
+.airport-destination-link:is(:hover,:focus-visible){border-color:var(--accent);background:var(--soft)}
+.airport-destination-icon{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:var(--soft)}
+.airport-destination-icon svg{width:26px;height:26px;color:var(--accent)}
+.airport-choice-label{display:grid;gap:4px;overflow-wrap:anywhere}
+.airport-choice-label strong{font-size:19px;line-height:1.35;font-weight:800}
+.airport-choice-label small,.airport-trip-header p{font-size:14px;font-weight:600;line-height:1.5;color:var(--muted)}
+.airport-choice-chevron{justify-self:end;font:26px/1 Arial,sans-serif;color:var(--muted)}
+.airport-trip-header{padding:0 18px 16px}
+.airport-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:700;color:var(--muted);text-decoration:none}
+.airport-trip-header h1{margin:2px 0 4px;font-size:26px;font-weight:800;line-height:1.25}
+.airport-trip-header p{margin:0}
+@media(max-width:359px){
+  .airport-destination-link{grid-template-columns:38px minmax(0,1fr) 12px;padding-inline:12px;gap:10px}
+  .airport-destination-icon{width:38px;height:38px}
+}
+
 /* Shared first-visit intro timings. */
 .brand-intro{--intro-glitch-duration:1.02s;display:none;position:fixed;inset:0;z-index:1000;place-items:center;overflow:hidden;background:var(--paper);opacity:1}
 html.brand-intro-pending{overflow:hidden}
