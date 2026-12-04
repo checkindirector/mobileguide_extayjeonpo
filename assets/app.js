@@ -82,9 +82,9 @@
     const total=String(slides.length).padStart(2,'0'),multiple=slides.length>1;
     const figures=slides.map((slide,i)=>`<figure class="device-slide">
       <button class="device-media-button" type="button" data-device-media="${esc(key)}:${i}" tabindex="${i?-1:0}" aria-label="${i+1} / ${slides.length} · ${text(slide.title)} · ${tr('zoomIn')}">${guideImage(slide,slide.view)}${multiple?`<span class="guide-card-number" aria-hidden="true">${String(i+1).padStart(2,'0')} / ${total}</span>`:''}</button>
-      <figcaption>${text(slide.title)}</figcaption>
+      ${slide.showCaption===false?'':`<figcaption>${text(slide.title)}</figcaption>`}
     </figure>`).join('');
-    if(!multiple)return `<div class="manual-single">${figures}</div>`;
+    if(!multiple)return `<div class="manual-single" role="group" aria-label="${text(c.title)} · ${text(label)}">${figures}</div>`;
     return `<div class="device-visual">
       <div class="guide-swipe-row">
         <div class="guide-pointer-nav"><button type="button" data-guide-shift="-1" aria-label="${tr('guidePrevious')}" disabled>←</button><button type="button" data-guide-shift="1" aria-label="${tr('guideNext')}">→</button></div>
@@ -418,17 +418,15 @@
     const [width,height]=crop?crop.slice(2):slide.photo!==undefined?D.photoSizes[slide.photo]:[slide.width,slide.height];
     return `<figure class="guide-figure${primary?' guide-figure-primary':''}" style="--guide-ratio:${(width+gutter*2)/height}">${guideImage(slide,{crop,alt,eager,marks,radius,gutter})}${caption?`<figcaption>${text(slide.title)}</figcaption>`:''}</figure>`;
   }
-  function manualGuide(c,slides,photos=false,headingTag='h2'){
+  function manualGuide(c,slides,photos=false){
     if(!slides.length)return '';
     const u=D.applianceUI,key=photos?c.id+'-photos':c.id;
     const hasManual=slides.some(slide=>slide.manual),hasIllustration=slides.some(slide=>slide.illustration);
     const label=photos?u.photos:hasManual?(hasIllustration?u.illustratedManual:u.manual):slides[0].manufacturer?u.manufacturer:u.stayGuide;
-    return `<section class="appliance-manual" data-media-kind="${photos?'photos':'guide'}" aria-labelledby="manual-title-${key}">
-      <div class="guide-deck-heading"><${headingTag} id="manual-title-${key}">${text(label)}</${headingTag}>
-        ${slides.length>1?`<span class="guide-total">${text(u.total).replace('{n}',String(slides.length))}</span>`:''}</div>
+    return `<div class="appliance-manual" data-media-kind="${photos?'photos':'guide'}">
       ${deviceCarousel(key,c,slides,label)}
       ${c.id==='hob'&&!photos?`<p class="manual-note">${text(u.hobManualNote)}</p>`:''}
-    </section>`;
+    </div>`;
   }
   const guideArtwork=slide=>slide.manual||slide.manufacturer||slide.illustration;
   function applianceSources(c){
@@ -452,10 +450,11 @@
     const space=applianceSpace(applianceSpaceId);
     const parent=space?`#appliances/${space.id}`:'#appliances';
     const isAc=c.id.endsWith('-ac');
+    const showLocation=!isAc&&!t(c.title).toLocaleLowerCase().includes(t(c.location).toLocaleLowerCase());
     return `<div class="appliance-detail${isAc?' ac-guide':''}"><header class="appliance-detail-top section">
       <a class="appliance-back" href="${parent}"><span aria-hidden="true">←</span>${text(space?.title||u.back)}</a>
       <h1>${text(c.title)}</h1>
-      ${isAc?'':`<p class="appliance-full-location">${tr('locationLabel')} · ${text(c.location)}</p>`}
+      ${showLocation?`<p class="appliance-full-location">${tr('locationLabel')} · ${text(c.location)}</p>`:''}
     </header><div class="appliance-detail-body section">
       <section id="appliance-guide" aria-label="${text(c.title)}">${applianceDeviceGuide(c)}</section>
       <aside class="appliance-support"><h2>${text(u.support)}</h2><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'),'text-link')}</aside><a class="outline-button appliance-list-return" href="${parent}"><span aria-hidden="true">←</span>${text(u.return)}</a></div></div>${footer()}`;
@@ -479,7 +478,7 @@
         <h2 id="appliance-instructions-title"${isAc?' class="sr-only"':''}>${text(u.instructions)}</h2>
         <ol class="steps${controlMarks?' control-steps':''}" role="list">${steps.map(step=>`<li>${text(step)}</li>`).join('')}</ol>
         ${notes.map(note=>`<p class="control-note">${text(note)}</p>`).join('')}
-        ${isAc?'':`<p class="appliance-intro">${text(c.text)}</p>`}
+        ${!isAc&&c.text?`<p class="appliance-intro">${text(c.text)}</p>`:''}
       </section>
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
       ${manualGuide(c,photos,true)}
@@ -529,12 +528,12 @@
     return `<article class="info-article" id="${id}" tabindex="-1">
       <div class="article-heading"><span>${String(i+1).padStart(2,'0')}</span><h2>${text(c.title)}</h2></div>
       ${c.location?`<p class="device-location">${tr('locationLabel')} · ${text(c.location)}</p>`:''}
-      ${manualGuide(c,slides.filter(guideArtwork),false,'h3')}
+      ${manualGuide(c,slides.filter(guideArtwork))}
       <p>${text(c.text)}</p>
       ${route==='wifi'&&i===0?`<div class="wifi-network-grid">${D.wifiNetworks.map(n=>`<div class="wifi-network"><small>${esc(n.band)}</small><code>${esc(n.name)}</code><button class="copy-button" data-copy="${esc(n.name)}">${tr('copyNetwork')} <span aria-hidden="true">⧉</span></button></div>`).join('')}</div>`:''}
       ${c.steps.length?`<ol class="steps">${c.steps.map(s=>`<li>${text(s)}</li>`).join('')}</ol>`:''}
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
-      ${manualGuide(c,installed,true,'h3')}
+      ${manualGuide(c,installed,true)}
       ${!slides.length&&c.image!=null?guideFigure({photo:c.image,title:D.captions[c.image]},{crop:c.image===57?[118,497,1158,432]:undefined}):''}
       ${applianceSources(c)}</article>`;
   }
@@ -758,7 +757,7 @@
     photo.alt=caption;
     $('#lightboxRouteOverlay').innerHTML=item.slide?.view?.crop?guideImage(item.slide,item.slide.view):item===36?entranceHighlight():'';
     $('#lightboxCaption').textContent=caption;
-    $('#lightboxCaption').hidden=route==='gallery';
+    $('#lightboxCaption').hidden=route==='gallery'||(item.slide?.showCaption===false&&!item.slide.view?.marks?.length);
     $('.lightbox-counter').textContent=`${String(lightboxIndex+1).padStart(2,'0')} / ${String(lightboxItems.length).padStart(2,'0')}`;
     requestAnimationFrame(fitPhoto);
   }

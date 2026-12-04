@@ -498,9 +498,6 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .airport-boarding>.guide-figure{--guide-image-height:460px;margin-block:14px}
 .appliance-manual{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
 #appliance-guide>.appliance-manual:first-child{margin-top:0;padding-top:0;border:0}
-.guide-deck-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
-.guide-deck-heading :is(h2,h3){margin:0;font-size:18px;font-weight:800;line-height:1.45}
-.guide-total{flex:none;font-size:14px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
 .manual-note{margin-top:10px;font-size:14px;font-weight:600;line-height:1.55;color:var(--muted)}
 .appliance-manual .device-visual{margin:0;padding:0;border:0}
 .appliance-manual .device-track{gap:12px;touch-action:pan-x pan-y pinch-zoom}

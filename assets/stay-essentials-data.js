@@ -46,7 +46,7 @@
       L('‘정방향 바람’과 숫자 1–6으로 바람과 세기를 고릅니다.','Use “정방향 바람” and speed buttons 1–6 for airflow.','「정방향 바람」と数字1～6で風と強さを選びます。','用“정방향 바람”和数字1–6选择风向与风力。','用「정방향 바람」和數字1–6選擇風向與風力。'),
       L('팬만 멈추려면 하단의 ‘정지’를 누릅니다.','To stop the fan only, press “정지” near the bottom.','ファンだけ止めるには下部の「정지」を。','仅停止风扇，按下方“정지”。','僅停止風扇，按下方「정지」。'),
       L('조명은 ‘조명ON/OFF’, 모두 끄기는 ‘전체종료’를 사용합니다.','Use “조명ON/OFF” for the light, or “전체종료” to switch everything off.','照明は「조명ON/OFF」、全停止は「전체종료」。','照明用“조명ON/OFF”，全部关闭用“전체종료”。','照明用「조명ON/OFF」，全部關閉用「전체종료」。')]),
-    c('floor',L('바닥 온열기','Electric floor heating','床暖房','电地暖','電地暖'),'UTH-170',L('거실 · 침실 1 · 침실 2','Living room · both bedrooms','リビング・寝室1・2','客厅·卧室1·2','客廳・臥室1・2'),54,L('침실은 전등 스위치 옆, 거실은 소파 옆 가림막 뒤쪽 하단 벽에 있습니다. 주방 바닥은 난방되지 않습니다.','Bedroom controls are beside the light switches; the living-room control is low behind the screen beside the sofa. The kitchen floor is not heated.','寝室は照明スイッチ横、リビングはソファ横の仕切り裏の低い壁面。キッチンは対象外です。','卧室控制器在灯开关旁；客厅在沙发旁隔板后下方墙面，厨房地面无地暖。','臥室控制器在燈開關旁；客廳在沙發旁隔板後下方牆面，廚房地面無地暖。'),[
+    c('floor',L('바닥 온열기','Electric floor heating','床暖房','电地暖','電地暖'),'UTH-170',L('거실 · 침실 1 · 침실 2','Living room · both bedrooms','リビング・寝室1・2','客厅·卧室1·2','客廳・臥室1・2'),54,L('주방 바닥은 난방되지 않습니다.','The kitchen floor is not heated.','キッチンは対象外です。','厨房地面无地暖。','廚房地面無地暖。'),[
       L('가장 오른쪽 전원 버튼으로 켭니다.','Press the power button on the far right.','一番右の電源ボタンで入れます。','按最右侧电源键开启。','按最右側電源鍵開啟。'),
       L('왼쪽 ▼ / ▲로 온도를 조절합니다. 숫자가 클수록 따뜻해집니다.','Use the left ▼ / ▲ buttons; a higher setting is warmer.','左の▼／▲で温度調節。数字が大きいほど暖かくなります。','左侧▼／▲调温，数字越大越暖。','左側▼／▲調溫，數字越大越暖。'),
       L('RUN 빨간불은 가열 중 표시입니다. 외출·퇴실 시 전원을 꺼주세요.','The red RUN light means heating. Switch it off before leaving.','赤いRUNは加熱中。外出・退室時は切ってください。','RUN红灯表示加热中，外出或退房时关闭。','RUN紅燈表示加熱中，外出或退房時關閉。')]),
@@ -68,11 +68,11 @@
       L('정수 또는 원하는 물 종류를 선택하고 컵이 제대로 놓였는지 확인합니다.','Select the required water type and position the cup securely.','水の種類を選び、カップの位置を確認。','选择所需水种，确认杯子放稳。','選擇所需水種，確認杯子放穩。'),
       L('본체 안내에 따라 출수하고, 컵이 차기 전에 출수를 멈춥니다.','Dispense following the labels and stop before the cup fills.','本体の案内に沿って出水し、あふれる前に止めます。','按机身指引出水，杯满前停止。','依機身指引出水，杯滿前停止。'),
       L('온수 잠금이나 출수가 잘되지 않으면 설정을 바꾸지 말고 호스트에게 문의해 주세요.','If the hot-water lock or dispensing is unclear, ask the host before changing settings.','温水ロックや出水が不明な場合は設定を変えずホストへ。','如不清楚热水锁或出水操作，请先联系房东，勿更改设置。','如不清楚熱水鎖或出水操作，請先聯絡房東，勿更改設定。')]),
-    c('kettle',L('무선 전기포트','Electric kettle','電気ケトル','电热水壶','電熱水壺'),'HUVIK',kitchen,null,L('휴빅 듀얼 핸드드립 무선 전기 주전자입니다. 물을 넣은 뒤 사용해 주세요.','A Huvik electric kettle. Fill it with water before use.','Huvikの電気ケトルです。水を入れてから使用してください。','Huvik电热水壶，请先加水再使用。','Huvik電熱水壺，請先加水再使用。'),[
+    c('kettle',L('무선 전기포트','Electric kettle','電気ケトル','电热水壶','電熱水壺'),'HUVIK',kitchen,null,null,[
       L('물을 MAX 표시 이하로 넣고 뚜껑을 닫습니다.','Fill below MAX and close the lid.','MAX以下まで水を入れ、ふたを閉じます。','加水不超过MAX标线，盖好盖子。','加水不超過MAX標線，蓋好蓋子。'),
       L('받침대에 바르게 올린 뒤 본체 전원을 켭니다.','Seat it on the base and switch it on.','台に正しく置き、本体の電源を入れます。','在底座放稳后开启电源。','在底座放穩後開啟電源。'),
       L('사용 후 전원을 끄고 남은 물을 정리합니다. 빈 상태로 가열하지 마세요.','Switch off after use and empty leftover water. Do not heat an empty kettle.','使用後は電源を切り、残り水を捨てます。空だきしないでください。','使用后关闭电源并清理余水，勿空烧。','使用後關閉電源並清理餘水，勿空燒。')]),
-    c('hot-water',L('욕실 온수','Bathroom hot water','浴室のお湯','浴室热水','浴室熱水'),'HOT WATER',L('욕실 · 세면대','Bathrooms · basins','浴室・洗面台','浴室·洗手盆','浴室・洗手盆'),32,L('수도꼭지를 온수 방향으로 돌리면 나옵니다. 보일러는 온수 전용으로 별도 전원 조작이 필요하지 않습니다.','Turn the tap toward hot. The boiler supplies hot water only; no boiler adjustment is needed.','蛇口を温水側へ。ボイラーは給湯専用で、別途操作は不要です。','将水龙头转向热水侧即可，锅炉仅供热水，无需另行操作。','將水龍頭轉向熱水側即可，鍋爐僅供熱水，無需另行操作。'),[
+    c('hot-water',L('욕실 온수','Bathroom hot water','浴室のお湯','浴室热水','浴室熱水'),null,L('욕실 · 세면대','Bathrooms · basins','浴室・洗面台','浴室·洗手盆','浴室・洗手盆'),32,L('보일러는 온수 전용으로 별도 전원 조작이 필요하지 않습니다.','The boiler supplies hot water only; no boiler adjustment is needed.','ボイラーは給湯専用で、別途操作は不要です。','锅炉仅供热水，无需另行操作。','鍋爐僅供熱水，無需另行操作。'),[
       L('수도꼭지를 온수 방향으로 돌린 뒤 원하는 온도로 섞어 사용합니다.','Turn toward hot, then mix to a comfortable temperature.','温水側へ回し、適温になるよう水を混ぜます。','转向热水侧，再调至合适温度。','轉向熱水側，再調至合適溫度。'),
       L('온수가 나오지 않으면 보일러 전원을 끄지 말고 호스트에게 문의해 주세요.','If hot water is unavailable, contact the host without turning off the boiler.','お湯が出ない場合はボイラーを切らずホストへ。','如无热水，请联系房东，不要关闭锅炉。','如無熱水，請聯絡房東，不要關閉鍋爐。')])
   ];
@@ -84,7 +84,7 @@
       L('문을 닫고 전원 → 표준 또는 쾌속 코스 → 시작/일시정지 순서로 누릅니다.','Close the door, turn on, choose Standard or Quick, then press Start/Pause.','扉を閉じ、電源→標準またはクイック→スタート／一時停止。','关门，电源→标准或快洗→开始／暂停。','關門，電源→標準或快洗→開始／暫停。'),
       L('종료 후 문 잠금이 풀리면 세탁물을 꺼냅니다. 잠긴 문을 억지로 열지 마세요.','After the cycle ends and the door unlocks, remove laundry. Do not force a locked door.','終了しロックが解除されたら取り出します。ロック中は無理に開けないでください。','结束并解锁后取衣，勿强行打开锁定的门。','結束並解鎖後取衣，勿強行打開鎖定的門。')
     ],links:[{url:'https://www.lge.co.kr/support/product-F9WTB',title:L('LG 공식 설명서','LG official manual','LG公式説明書','LG官方说明书','LG官方說明書')}]},
-    c('dryer',L('삼성 건조기','Samsung dryer','Samsung乾燥機','三星烘干机','三星烘衣機'),'SAMSUNG DV20CB8600BW · 20kg',L('테라스 세탁실','Terrace laundry area','テラスの洗濯スペース','露台洗衣区','露臺洗衣區'),null,L('세탁 후 탈수가 끝난 의류만 넣어주세요. 세탁기와 건조기의 설치 위치가 다릅니다.','Use only spin-dried laundry. The washer and dryer are in different locations.','脱水済みの衣類を入れます。洗濯機とは設置場所が異なります。','仅放入已脱水衣物，洗衣机与烘干机安装位置不同。','僅放入已脫水衣物，洗衣機與烘衣機安裝位置不同。'),[
+    c('dryer',L('삼성 건조기','Samsung dryer','Samsung乾燥機','三星烘干机','三星烘衣機'),'SAMSUNG DV20CB8600BW · 20kg',L('테라스 세탁실','Terrace laundry area','テラスの洗濯スペース','露台洗衣区','露臺洗衣區'),null,L('세탁 후 탈수가 끝난 의류만 넣어주세요.','Use only spin-dried laundry.','脱水済みの衣類を入れます。','仅放入已脱水衣物。','僅放入已脫水衣物。'),[
       L('의류 라벨의 건조기 사용 가능 표시를 확인합니다.','Check that care labels allow tumble drying.','衣類のタンブル乾燥表示を確認。','确认衣物标签允许滚筒烘干。','確認衣物標籤允許滾筒烘乾。'),
       L('문 안쪽 필터의 먼지를 정리하고, 필터를 제자리에 넣습니다.','Remove lint from the door-area filter and reinstall it.','ドア付近のフィルターのほこりを取り、元に戻します。','清理门内滤网绒毛并装回原位。','清理門內濾網棉絮並裝回原位。'),
       L('의류를 넣고 문을 닫은 뒤 전원 → 의류에 맞는 건조 코스 → 동작/일시정지로 시작합니다.','Load laundry, close the door, turn on, select a suitable drying cycle and press Start/Pause.','衣類を入れて閉め、電源→衣類に合うコース→スタート。','放衣关门，电源→适合衣物的烘干程序→开始／暂停。','放衣關門，電源→適合衣物的烘乾程序→開始／暫停。'),
