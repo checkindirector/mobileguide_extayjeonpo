@@ -47,19 +47,15 @@ html:is(:lang(ja),:lang(zh)) :is(p,li,h1,h2,h3,dd,dt,figcaption,button,a,small,s
 .text-link{border-color:var(--accent)}
 .text-link>span,.guide-row>span:last-child,.image-caption i{color:var(--accent)}
 .filter-tabs button[aria-pressed="true"]{background:var(--accent);color:var(--white);border-color:var(--accent)}
-.essentials,.local-edit,.booking-section,.help-block,.guide-message,.travel-alert{--muted:#56675d}
 .filter-tabs{flex-wrap:wrap;overflow:visible}
 .guide-sidebar nav{flex-wrap:wrap;overflow:visible;gap:8px}
 .guide-sidebar nav a{font-size:13px;min-height:44px;display:flex;align-items:center}
 
-/* Clear pine green, with an editorial pause at the booking section. */
-:root{--accent:#194f3d;--soft:#edf3ed}
 .booking-section{background:var(--accent);color:var(--paper);--ink:var(--paper);--muted:var(--paper)}
 .booking-section .eyebrow{color:var(--paper)}
 .booking-section .primary-button{background:var(--paper);color:var(--accent);font-size:15px}
 .cover-meta>span:first-child{color:var(--accent)}
 
-/* A pine-green introduction makes the stay's first story a clear color accent. */
 #introduction{background:var(--accent);color:var(--white);--ink:var(--white);--muted:rgba(255,255,255,.86);--line:rgba(255,255,255,.28)}
 #introduction h2,#introduction .eyebrow,#introduction .text-link,#introduction .text-link>span{color:var(--white)}
 #introduction .text-link{border-color:var(--white)}
@@ -286,7 +282,7 @@ button,input,select,textarea{font-family:inherit}
 .panel-copy>span{font-size:14px;font-weight:600;line-height:1.65;color:var(--muted);overflow-wrap:anywhere}
 .panel-toggle{flex-shrink:0;width:30px;height:30px;border-radius:50%;background:var(--soft);display:grid;place-items:center;font:24px/1 Arial;color:var(--accent)}
 .compact-panel[open]>summary{background:var(--accent);color:white}
-.compact-panel[open]>.panel-copy,.compact-panel[open]>summary .panel-copy>span{color:#e5eee8}
+.compact-panel[open]>.panel-copy,.compact-panel[open]>summary .panel-copy>span{color:var(--white)}
 .compact-panel[open]>summary .panel-toggle{transform:rotate(45deg);background:#ffffff20;color:white}
 .panel-body{padding:24px 18px 28px;min-width:0}
 .panel-body>.info-article,.panel-body>.airport-guide,.panel-body>.return-airport,.panel-body>.day-courses{padding:0;margin:0;border:0}

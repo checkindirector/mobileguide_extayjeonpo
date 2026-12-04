@@ -4,6 +4,7 @@
   D.menuDescriptions={
     home:L('익스테이 전포 한눈에 보기','An introduction to EXTAY JEONPO','EXTAY JEONPOをひと目で','一览EXTAY JEONPO','一覽EXTAY JEONPO'),
     gallery:L('거실·침실·테라스 공간 사진','Living room, bedrooms and terrace','リビング・寝室・テラスの写真','客厅、卧室与露台照片','客廳、臥室與露台照片'),
+    guide:L('교통부터 숙소 이용까지 한눈에','All transport and stay information','アクセスと滞在案内の一覧','交通与入住指南总览','交通與入住指南總覽'),
     airport:L('김해공항에서 숙소까지','From Gimhae Airport to the stay','金海空港から宿まで','从金海机场前往住宿','從金海機場前往住宿'),
     transport:L('주소·대중교통·입구 사진','Address, public transport and entrance','住所・公共交通・入口の写真','地址、公共交通与入口照片','地址、公共交通與入口照片'),
     checkin:L('입실·퇴실 방법과 짐 보관','Arrival, departure and luggage storage','入退室方法と荷物のお預かり','入住、退房与行李寄存','入住、退房與行李寄存'),
