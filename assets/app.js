@@ -281,7 +281,10 @@
   const airportOpenGuides=new Set();
   const airportDirections=['arrival','departure'];
   let airportDirection='';
-  const deviceGroups=D.applianceSpaces;
+  const shortcutIds=new Set(D.applianceUI.shortcuts.map(item=>item.id));
+  const deviceGroups=D.applianceSpaces.map(space=>({
+    ...space,listedIds:space.ids.filter(id=>!shortcutIds.has(id))
+  }));
   const applianceCard=id=>D.guides.appliances.cards.find(card=>card.id===id);
   const applianceSpace=id=>deviceGroups.find(group=>group.id===id);
   const applianceSymbols={
@@ -317,8 +320,9 @@
     }
     if(base==='appliances'){
       const space=applianceSpace(entry);
-      if(extra.length===0&&space?.ids.length>1&&(device===undefined||space.ids.includes(device))){
-        return {route:base,space:space.id,id:device||''};
+      if(space&&!extra.length){
+        if(device&&space.ids.includes(device))return {route:base,space:space.listedIds.length?space.id:'',id:device};
+        if(device===undefined&&space.listedIds.length)return {route:base,space:space.id,id:''};
       }
       return {route:base,space:'',id:device===undefined&&applianceCard(entry)?entry:''};
     }
@@ -422,7 +426,7 @@
         <a class="appliance-back" href="#appliances"><span aria-hidden="true">←</span>${text(u.back)}</a>
         <h1>${text(space.title)}</h1>
       </header>
-      <div class="appliance-catalog section"><ul class="appliance-rows">${space.ids.map(applianceRow).join('')}</ul></div>${help()}${footer()}`;
+      <div class="appliance-catalog section"><ul class="appliance-rows">${space.listedIds.map(applianceRow).join('')}</ul></div>${help()}${footer()}`;
     }
     return `<header class="page-heading appliance-list-heading"><h1>${text(g.title)}</h1></header><div class="appliance-catalog section">
       <nav class="appliance-quick" aria-labelledby="appliance-quick-title">
@@ -438,11 +442,11 @@
       <section class="appliance-rooms" aria-labelledby="appliance-rooms-title">
         <h2 id="appliance-rooms-title">${text(u.spaces)}</h2>
         <ul class="appliance-rows">
-          ${deviceGroups.map(group=>{
-            const destination=group.ids.length===1?group.ids[0]:group.id;
+          ${deviceGroups.filter(group=>group.listedIds.length).map(group=>{
+            const destination=group.listedIds.length===1?group.listedIds[0]:group.id;
             return `<li><a class="appliance-card appliance-room-link" href="#appliances/${destination}" id="appliance-room-${group.id}" data-appliance-entry>
               <span class="appliance-room-icon">${applianceIcon(group.id)}</span>
-              <span class="appliance-card-copy"><strong>${text(group.title)}</strong><small>${text(group.summary)}</small></span>
+              <span class="appliance-card-copy"><strong>${text(group.title)}</strong><small>${group.listedIds.map(id=>text(applianceCard(id).title)).join(' · ')}</small></span>
               <span class="appliance-row-arrow">${applianceIcon('next')}</span>
             </a></li>`;
           }).join('')}
