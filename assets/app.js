@@ -615,14 +615,19 @@
     </section>`;
   }
   function arrivalCard(){
-    return `<header class="arrival-card">
-      ${heading('GETTING HERE',D.ui.transport,D.ui.address)}
-      <p class="arrival-essential-facts"><strong>${tr('stairs')}</strong><span>${tr('noParking')}</span></p>
+    return `<header class="arrival-hero">
+      <img src="assets/images/menu-heroes/transportation-hero.jpg" alt="" width="669" height="446" decoding="async">
+      <div><h1>${tr('transport')}</h1><p>${tr('stairs')}</p></div>
+    </header>
+    <section class="arrival-address" aria-label="${tr('addressLabel')}">
+      <div class="arrival-address-row">
+        <p>${text(D.ui.address)}</p>
+        <button type="button" class="copy-button" aria-label="${tr('copy')}" data-copy="${esc(D.address+', 5층')}">${text(L('복사','Copy','コピー','复制','複製'))}</button>
+      </div>
       <div class="arrival-map-actions">
         ${ext(N(D.address),tr('naver'),'outline-button')}${ext(G(D.address),tr('google'),'outline-button')}
-        <button type="button" class="copy-button" data-copy="${esc(D.address+', 5층')}">${tr('copy')} <span aria-hidden="true">⧉</span></button>
       </div>
-    </header>`;
+    </section>`;
   }
   function transport(){const steps=[
     [45,L('부전역 2번 출구','Bujeon Station, Exit 2','釜田駅2番出口','釜田站2号出口','釜田站2號出口'),L('부산 도시철도 1호선 부전역 2번 출구로 나옵니다. 숙소까지 약 450m, 도보 약 5–8분입니다.','Take Exit 2 at Bujeon Station on Metro Line 1. Walk about 450 m, approximately 5–8 minutes.','地下鉄1号線釜田駅2番出口から約450m、徒歩約5–8分。','地铁1号线釜田站2号出口，约450米，步行约5–8分钟。','地鐵1號線釜田站2號出口，約450公尺，步行約5–8分鐘。')],
