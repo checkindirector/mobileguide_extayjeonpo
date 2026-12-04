@@ -32,14 +32,15 @@
   const c=(id,title,model,location,image,text,steps,links=[])=>({id,title,model,location,image,text,steps,links});
   const living=L('거실','Living room','リビング','客厅','客廳'),kitchen=L('주방','Kitchen','キッチン','厨房','廚房');
   D.guides.appliances.cards=[
-    c('living-ac',L('거실 에어컨','Living-room air conditioner','リビングのエアコン','客厅空调','客廳冷氣'),'SAMSUNG',living,55,L('사진의 가운데 흰색 리모컨을 사용합니다. 왼쪽 검정은 거실 TV, 오른쪽 검정은 실링팬 리모컨입니다.','Use the white remote in the middle. The black remote on the left is for the living-room TV; the one on the right is for the ceiling fan.','写真中央の白いリモコンを使用。左の黒はTV、右の黒はシーリングファンです。','使用照片中间白色遥控器，左侧黑色为电视，右侧黑色为吊扇。','使用照片中間白色遙控器，左側黑色為電視，右側黑色為吊扇。'),[
-      L('전원 버튼으로 켭니다.','Press the power button.','電源ボタンで入れます。','按电源键开启。','按電源鍵開啟。'),
-      L('‘모드’ 버튼으로 원하는 운전을 선택하고 화면 표시를 확인합니다.','Use “모드” (Mode) and check the mode shown on the display.','「모드（モード）」で選び、画面表示を確認。','用“모드（模式）”选择，并确认屏幕显示。','用「모드（模式）」選擇，並確認螢幕顯示。'),
-      L('‘온도 +/−’로 온도를, ‘바람 ∧/∨’로 풍량을 조절합니다.','Adjust temperature with “온도 +/−” and fan speed with “바람 ∧/∨”.','「온도 +/−」で温度、「바람 ∧/∨」で風量を調節。','“온도 +/−”调温，“바람 ∧/∨”调风量。','「온도 +/−」調溫，「바람 ∧/∨」調風量。'),
+    c('living-ac',L('거실 에어컨','Living-room air conditioner','リビングのエアコン','客厅空调','客廳冷氣'),'SAMSUNG',living,55,L('거실 리모컨 세 개 중 흰색 삼성 리모컨을 사용하세요.','Use the white Samsung remote from the three living-room remotes.','リビングのリモコン3台のうち、白いSamsung製を使います。','请使用客厅三个遥控器中白色的三星遥控器。','請使用客廳三支遙控器中白色的三星遙控器。'),[
+      L('전원 누르기','Press Power','電源を入れる','按电源键','按電源鍵'),
+      L('모드 선택·확인','Select and check Mode','モードを選んで確認','选择并确认模式','選擇並確認模式'),
+      L('온도 +/− · 바람 ∧/∨ 조절','Set temp +/− and fan ∧/∨','温度 +/−・風量 ∧/∨ を調節','调温 +/−、风量 ∧/∨','調溫 +/−、風量 ∧/∨'),
       L('외출·퇴실 시 전원 버튼으로 꺼주세요.','Turn it off before going out or checking out.','外出・退室時は電源を切ってください。','外出、退房时请关闭电源。','外出、退房時請關閉電源。')]),
-    c('bedroom-ac',L('침실 1 · 2 에어컨','Bedroom air conditioners','寝室1・2のエアコン','卧室1·2空调','臥室1・2冷氣'),'CARRIER',L('각 침실 벽면','Each bedroom wall','各寝室の壁','各卧室墙面','各臥室牆面'),15,L('침실에 놓인 전용 리모컨으로 각각 조절합니다. 거실의 흰색 삼성 리모컨과 구분해 주세요.','Each bedroom has its own remote; use it instead of the living-room Samsung remote.','各寝室の専用リモコンで個別に操作。リビングの白いSamsungリモコンとは別です。','各卧室用各自专用遥控器操作，请与客厅白色三星遥控器区分。','各臥室用各自專用遙控器操作，請與客廳白色三星遙控器區分。'),[
-      L('해당 침실의 에어컨을 향해 전원을 켭니다.','Point the bedroom remote at its air conditioner and turn it on.','その寝室の本体に向けて電源を入れます。','朝该卧室空调开启电源。','朝該臥室冷氣開啟電源。'),
-      L('리모컨의 운전·모드 표시에서 냉방을 확인한 뒤 온도와 풍량을 조절합니다.','Check the cooling mode on the remote, then adjust temperature and airflow.','リモコンの冷房表示を確認し、温度と風量を調節。','确认遥控器制冷模式后调温和风量。','確認遙控器冷房模式後調溫和風量。'),
+    c('bedroom-ac',L('침실 1 · 2 에어컨','Bedroom air conditioners','寝室1・2のエアコン','卧室1·2空调','臥室1・2冷氣'),'CARRIER',L('각 침실 벽면','Each bedroom wall','各寝室の壁','各卧室墙面','各臥室牆面'),15,L('침실마다 벽걸이 에어컨이 있습니다. 그 방에 놓인 전용 리모컨을 사용하세요.','Each bedroom has a wall-mounted AC. Use the remote in that bedroom.','各寝室に壁掛けエアコンがあります。その部屋の専用リモコンを使ってください。','每间卧室都有壁挂式空调，请使用该卧室的专用遥控器。','每間臥室都有壁掛式冷氣，請使用該臥室的專用遙控器。'),[
+      L('본체를 향해 전원 켜기','Aim at the AC and turn it on','本体に向けて電源を入れる','对准空调开机','對準冷氣開機'),
+      L('냉방 모드 확인','Check cooling mode','冷房モードを確認','确认制冷模式','確認冷房模式'),
+      L('온도·풍량 조절','Set temperature and fan speed','温度と風量を調節','调整温度和风量','調整溫度和風量'),
       L('리모컨 표시가 다르거나 반응이 없으면 호스트에게 문의해 주세요. 외출할 때는 꺼주세요.','If the controls differ or do not respond, ask the host. Turn it off before going out.','表示が違う・反応しない場合はホストへ。外出時は切ってください。','如显示不同或无反应，请联系房东。外出时关闭。','如顯示不同或無反應，請聯絡房東。外出時關閉。')]),
     c('fan',L('실링팬 · 거실 조명','Ceiling fan & light','シーリングファン・照明','吊扇·客厅照明','吊扇・客廳照明'),'DAYON',living,null,L('사진 속 오른쪽 검정 리모컨을 사용합니다. 팬과 조명은 따로 켜고 끌 수 있습니다.','Use the black remote on the right of the photo. The fan and light have separate controls.','写真右側の黒いリモコンを使用。ファンと照明は別々に操作できます。','使用照片右侧黑色遥控器，风扇与照明分别控制。','使用照片右側黑色遙控器，風扇與照明分別控制。'),[
       L('‘정방향 바람’과 숫자 1–6으로 바람과 세기를 고릅니다.','Use “정방향 바람” and speed buttons 1–6 for airflow.','「정방향 바람」と数字1～6で風と強さを選びます。','用“정방향 바람”和数字1–6选择风向与风力。','用「정방향 바람」和數字1–6選擇風向與風力。'),

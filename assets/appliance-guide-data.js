@@ -100,13 +100,20 @@
     quick:L('자주 찾는 사용법','Common appliance tasks','よく使う設備の操作','常用设备操作','常用設備操作'),
     spaces:L('공간별 가전','Appliances by room','場所別の家電','按空间查看设备','依空間查看設備'),
     shortcuts:[
-      {id:'living-ac',title:L('에어컨 켜기','Turn on AC','エアコンをつける','开启空调','開啟空調')},
+      {id:'living-ac',title:find('living-ac').title},
+      {id:'bedroom-ac',title:find('bedroom-ac').title},
       {id:'floor',title:L('바닥난방 조절','Floor heating','床暖房を調整','调节地暖','調節地暖')},
       {id:'hot-water',title:L('온수 사용','Use hot water','お湯を使う','使用热水','使用熱水')}
     ],
     back:L('가전·시설 목록','All devices & facilities','機器・設備一覧','设备与设施列表','設備與設施列表'),
     return:L('목록으로 돌아가기','Back to the device list','一覧に戻る','返回设备列表','返回設備列表'),
     instructions:L('사용 순서','How to use it','使い方','使用步骤','使用步驟'),
+    acTitle:L('에어컨 사용법','Air conditioning','エアコンの使い方','空调使用方法','冷氣使用方式'),
+    acChoose:L('어느 방의 에어컨을 사용하시나요?','Which room are you in?','どの部屋のエアコンを使いますか？','您要使用哪个房间的空调？','您想使用哪個房間的冷氣？'),
+    acRooms:{
+      'living-ac':L('거실','Living room','リビング','客厅','客廳'),
+      'bedroom-ac':L('침실 1·2','Bedrooms 1 & 2','寝室1・2','卧室1、2','臥室 1、2')
+    },
     controlLabels:{
       'living-ac':L('에어컨 리모컨','AC remote','エアコンのリモコン','空调遥控器','空調遙控器'),
       'bedroom-ac':L('침실 에어컨 사진','Bedroom AC photo','寝室のエアコン写真','卧室空调照片','臥室空調照片'),

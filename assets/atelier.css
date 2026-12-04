@@ -422,13 +422,13 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-list-heading{padding-top:24px;padding-bottom:18px}
 .appliance-catalog{padding-top:0;padding-bottom:32px}
 .appliance-quick>h2,.appliance-rooms>h2{margin:0 0 10px;font-size:21px;font-weight:800;line-height:1.35}
-.appliance-shortcuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.appliance-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
 .appliance-shortcuts>a{
-  display:grid;grid-template-columns:minmax(0,1fr) 15px;align-content:start;
-  align-items:center;gap:7px 3px;min-height:94px;padding:9px 8px;
+  display:grid;grid-template-columns:auto minmax(0,1fr) 12px;align-content:center;
+  align-items:center;gap:6px;min-height:62px;padding:9px 7px;
   border:1px solid var(--line);background:var(--soft);color:var(--ink);
 }
-.appliance-shortcuts strong{grid-column:1/-1;font-size:16px;font-weight:800;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.appliance-shortcuts strong{grid-column:2;grid-row:1;font-size:15px;font-weight:800;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
 .appliance-rooms{margin-top:22px}
 .appliance-rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);background:var(--appliance-surface)}
 .appliance-rows>li+li{border-top:1px solid var(--line)}
@@ -438,10 +438,12 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 }
 .appliance-symbol{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--sand);color:var(--accent)}
 .appliance-symbol svg{display:block;width:23px;height:23px}
-.appliance-shortcuts .appliance-symbol{width:39px;height:39px;background:var(--accent);color:var(--paper)}
-.appliance-shortcuts .appliance-symbol svg{width:25px;height:25px}
+.appliance-shortcuts .appliance-symbol{grid-column:1;grid-row:1;width:29px;height:29px}
+.appliance-shortcuts .appliance-symbol svg{width:19px;height:19px}
 .appliance-row-arrow{justify-self:end;color:var(--accent)}
 .appliance-row-arrow svg{display:block;width:18px;height:18px}
+.appliance-shortcuts .appliance-row-arrow{grid-column:3;grid-row:1}
+.appliance-shortcuts .appliance-row-arrow svg{width:13px}
 .appliance-card-copy{display:grid;gap:2px;min-width:0}
 .appliance-card-copy>strong{font-size:17px;font-weight:800;line-height:1.35}
 .appliance-card-copy>small{font-size:14px;font-weight:600;line-height:1.45;color:var(--muted)}
@@ -453,8 +455,6 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 @media(max-width:359px){
   .appliance-list-heading{padding-block:18px 14px}
   .appliance-quick>h2,.appliance-rooms>h2{margin-bottom:8px}
-  .appliance-shortcuts>a{gap:4px 3px;padding-block:7px}
-  .appliance-shortcuts .appliance-symbol{width:36px;height:36px}
   .appliance-rooms{margin-top:17px}
   .appliance-room-link{grid-template-columns:52px minmax(0,1fr) 16px;gap:8px;min-height:68px;padding:8px}
   .appliance-room-icon{width:52px;height:49px}
@@ -464,10 +464,9 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-shortcuts>a:is(:hover,:focus-visible){background:var(--sand)}
 .appliance-catalog a:focus-visible,.appliance-detail :is(a,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
 .appliance-detail-top{padding-top:8px;padding-bottom:16px}
-.appliance-back,.appliance-related{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:800;line-height:1.5;color:var(--accent)}
+.appliance-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:800;line-height:1.5;color:var(--accent)}
 .appliance-back{margin-bottom:4px}
 .appliance-back>span{font-size:20px;font-weight:600}
-.appliance-related{text-decoration:underline;text-underline-offset:4px}
 .appliance-detail-top h1{font-size:32px;font-weight:600;line-height:1.25}
 .appliance-model{margin:0;font-size:13px;font-weight:600;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
 .appliance-full-location{margin-top:8px;font-size:14px;font-weight:600;line-height:1.55;color:var(--muted)}
@@ -568,6 +567,43 @@ body:is([data-route="rules"],[data-route="laundry"]) .guide-contents button,
 .drawer-journal{border-left-color:var(--accent)}
 .discovery-list .filter-tabs button[aria-pressed="true"]{border-color:var(--accent)}
 .gallery-facts :is(th,td){border-color:color-mix(in srgb,var(--accent) 25%,var(--oak))}
+
+.ac-guide .appliance-detail-top{padding-bottom:0}
+.ac-room-picker{min-width:0;margin:14px 0 0;padding:0;border:0}
+.ac-room-picker legend{padding:0 0 8px;font-size:15px;font-weight:700;color:var(--accent)}
+.ac-room-picker>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.ac-room-picker label{
+  display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:6px 8px;
+  background:var(--paper);color:var(--accent);border:1px solid var(--muted);border-radius:3px;
+  font-size:16px;font-weight:700;cursor:pointer;
+}
+.ac-room-picker label:has(:checked){background:var(--oak);border-color:var(--accent)}
+.ac-room-picker label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
+.ac-room-picker input{appearance:auto;accent-color:var(--accent);flex:none;width:16px;height:16px;margin:0}
+.ac-remote-hint{margin:12px 0;font-size:15px;font-weight:600;line-height:1.5}
+.ac-guide .guide-figure-primary{--guide-image-height:clamp(205px,31svh,280px)}
+.ac-guide .control-marker text{font-size:18px}
+.ac-guide .appliance-instructions{margin-top:0}
+.ac-guide .steps{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
+  margin:0 0 12px;border:0;counter-reset:step;
+}
+.ac-guide .appliance-instructions .steps>li{
+  display:grid;align-content:start;gap:4px;padding:6px 0;border:0;
+  font-size:14px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;
+}
+.ac-guide .appliance-instructions .steps>li::before{
+  position:static;content:counter(step);width:21px;height:21px;
+  background:var(--accent);color:var(--paper);font-size:12px;font-weight:700;
+}
+@media(max-height:700px){
+  .ac-guide .appliance-detail-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}
+  .ac-guide .appliance-detail-top h1{grid-area:1/1;font-size:24px}
+  .ac-guide .appliance-back{grid-area:1/2;max-width:12ch;margin:0;font-size:13px;line-height:1.35}
+  .ac-guide .ac-room-picker{grid-column:1/-1;margin-top:4px}
+  .ac-remote-hint{margin:7px 0}
+  .ac-guide .appliance-instructions .steps{margin:0 0 8px}
+}
 
 /* Shared first-visit intro timings. */
 .brand-intro{--intro-glitch-duration:1.02s;display:none;position:fixed;inset:0;z-index:1000;place-items:center;overflow:hidden;background:var(--paper);opacity:1}

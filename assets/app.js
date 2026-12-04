@@ -377,33 +377,41 @@
     const u=D.applianceUI;
     const space=applianceSpace(applianceSpaceId);
     const parent=space?`#appliances/${space.id}`:'#appliances';
-    const otherAc=c.id==='living-ac'?'bedroom-ac':c.id==='bedroom-ac'?'living-ac':null;
+    const isAc=Object.hasOwn(u.acRooms,c.id);
+    const roomPicker=isAc?`<fieldset class="ac-room-picker"><legend>${text(u.acChoose)}</legend>
+      <div>${Object.entries(u.acRooms).map(([id,label])=>`<label>
+        <input type="radio" name="ac-room" value="${id}" aria-controls="appliance-guide" ${id===c.id?'checked':''}>
+        <span>${text(label)}</span></label>`).join('')}</div></fieldset>`:'';
+    return `<div class="appliance-detail${isAc?' ac-guide':''}"><header class="appliance-detail-top section">
+      <a class="appliance-back" href="${parent}"><span aria-hidden="true">←</span>${text(space?.title||u.back)}</a>
+      <h1>${text(isAc?u.acTitle:c.title)}</h1>
+      ${isAc?roomPicker:`<p class="appliance-full-location">${tr('locationLabel')} · ${text(c.location)}</p>`}
+    </header><div class="appliance-detail-body section">
+      <section id="appliance-guide" aria-label="${text(c.title)}">${applianceDeviceGuide(c)}</section>
+      <aside class="appliance-support"><h2>${text(u.support)}</h2><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'),'text-link')}</aside><a class="outline-button appliance-list-return" href="${parent}"><span aria-hidden="true">←</span>${text(u.return)}</a></div></div>${footer()}`;
+  }
+  function applianceDeviceGuide(c){
+    const u=D.applianceUI,isAc=Object.hasOwn(u.acRooms,c.id);
     const slides=D.deviceMedia[c.id];
     const primary=c.id==='coffee'?slides.find(slide=>slide.file?.endsWith('manual-coffee-buttons.svg')):slides[0];
     const official=slides.filter(slide=>slide!==primary&&slide.manual);
     const supporting=slides.filter(slide=>slide!==primary&&!slide.manual);
     const {controlCrop,controlMarks,controlAlt,controlGutter,controlRadius}=D.applianceCatalog[c.id]||{};
-    const markedStepCount=controlMarks?Math.max(...controlMarks.map(([step])=>step)):c.steps.length;
+    const markedStepCount=isAc?3:controlMarks?Math.max(...controlMarks.map(([step])=>step)):c.steps.length;
     const steps=c.steps.slice(0,markedStepCount),notes=c.steps.slice(markedStepCount);
-    return `<div class="appliance-detail"><header class="appliance-detail-top section">
-      <a class="appliance-back" href="${parent}"><span aria-hidden="true">←</span>${text(space?.title||u.back)}</a>
-      <h1>${text(c.title)}</h1>
-      <p class="appliance-full-location">${tr('locationLabel')} · ${text(c.location)}</p>
-      ${otherAc?`<a class="appliance-related" href="${parent}/${otherAc}" data-appliance-entry>${text(applianceCard(otherAc).title)} <span aria-hidden="true">→</span></a>`:''}
-    </header>
-      <div class="appliance-detail-body section">
-      ${guideFigure(primary,{crop:controlCrop,marks:controlMarks,gutter:controlGutter,radius:controlRadius,alt:t(controlAlt||u.controlLabels[c.id]||c.title),eager:true,primary:true})}
+    const photo=guideFigure(primary,{crop:controlCrop,marks:controlMarks,gutter:controlGutter,radius:controlRadius,alt:t(controlAlt||u.controlLabels[c.id]||c.title),eager:true,primary:true});
+    return `${isAc?`<p class="ac-remote-hint">${text(c.text)}</p>`:photo}
       <section class="appliance-instructions" aria-labelledby="appliance-instructions-title">
-        <h2 id="appliance-instructions-title">${text(u.instructions)}</h2>
+        <h2 id="appliance-instructions-title"${isAc?' class="sr-only"':''}>${text(u.instructions)}</h2>
         <ol class="steps${controlMarks?' control-steps':''}" role="list">${steps.map(step=>`<li>${text(step)}</li>`).join('')}</ol>
+        ${isAc?photo:''}
         ${notes.map(note=>`<p class="control-note">${text(note)}</p>`).join('')}
-        <p class="appliance-intro">${text(c.text)}</p>
+        ${isAc?'':`<p class="appliance-intro">${text(c.text)}</p>`}
       </section>
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
       ${manualGuide(c,official)}
       ${supporting.length?`<div class="appliance-visual">${supporting.map(slide=>guideFigure(slide,{caption:slide.title!==D.ui.guidePhoto})).join('')}</div>`:''}
-      ${applianceSources(c)}
-      <aside class="appliance-support"><h2>${text(u.support)}</h2><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'),'text-link')}</aside><a class="outline-button appliance-list-return" href="${parent}"><span aria-hidden="true">←</span>${text(u.return)}</a></div></div>${footer()}`;
+      ${applianceSources(c)}`;
   }
   function appliancesPage(){
     const selected=applianceCard(applianceId);if(selected)return applianceDetail(selected);
@@ -719,6 +727,17 @@
       requestAnimationFrame(()=>$$('[data-device-track]',card).forEach(track=>{syncDeviceCarousel(track);fitDeviceTrack(track);}));
     }else airportOpenGuides.delete(card.dataset.airportGuide);
   },true);
+  document.addEventListener('change',e=>{
+    if(!e.target.matches('.ac-room-picker input:checked'))return;
+    const c=applianceCard(e.target.value);
+    applianceId=c.id;
+    history.replaceState(history.state,'','#'+pageKey());
+    const panel=$('#appliance-guide');
+    panel.setAttribute('aria-label',t(c.title));
+    panel.innerHTML=applianceDeviceGuide(c);
+    document.title=t(c.title)+' · EXTAY JEONPO';
+    bindDeviceCarousels();
+  });
   $('#language').addEventListener('change',e=>{const y=scrollY;language=e.target.value;try{localStorage.setItem('extayjeonpo-language',language)}catch{}render();window.scrollTo({top:y,behavior:'instant'})});
   document.addEventListener('input',e=>{if(e.target.id==='localSearch'){query=e.target.value;$('#localResults').innerHTML=localCards();compactLists()}});
   $('#menuDialog').addEventListener('close',()=>$('.menu-button').setAttribute('aria-expanded','false'));
