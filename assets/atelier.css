@@ -176,7 +176,6 @@ body[data-route="checkin"] .information-title>strong,body[data-route="checkin"] 
 .information-number,.information-toggle,.information-close{font-weight:600}
 .information-disclosure[open]>summary{background:var(--soft)}
 .guide-content .info-article>.device-model{font-family:var(--latin);font-size:13px;font-weight:600;line-height:1.6;color:var(--muted)}
-.guide-content .info-article>.device-location{font-size:14px;font-weight:600;line-height:1.6;color:var(--muted)}
 .device-visual-heading,.device-visual-heading>strong,.device-page,.device-slide figcaption>p,.diagram-key li{font-size:13px;font-weight:600;line-height:1.6}
 .device-caution{border-left-color:var(--oak);background:var(--soft)}
 .device-caution>strong{font-size:15px;font-weight:800;line-height:1.6}
@@ -461,13 +460,9 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-catalog a:is(:hover,:focus-visible){background:var(--soft)}
 .appliance-shortcuts>a:is(:hover,:focus-visible){background:var(--sand)}
 .appliance-catalog a:focus-visible,.appliance-detail :is(a,button,summary):focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
-.appliance-detail-top{padding-top:8px;padding-bottom:16px}
-.appliance-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:800;line-height:1.5;color:var(--accent)}
-.appliance-back{margin-bottom:4px}
-.appliance-back>span{font-size:20px;font-weight:600}
+.appliance-detail-top{padding-top:20px;padding-bottom:16px}
 .appliance-detail-top h1{font-size:32px;font-weight:600;line-height:1.25}
 .appliance-model{margin:0;font-size:13px;font-weight:600;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
-.appliance-full-location{margin-top:8px;font-size:14px;font-weight:600;line-height:1.55;color:var(--muted)}
 .appliance-detail-body{padding-top:0;padding-bottom:28px}
 .appliance-visual{display:grid;gap:16px;margin-top:24px}
 .appliance-instructions{margin:18px 0 0;padding:0;border:0}
@@ -531,7 +526,6 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-support{margin-top:26px;padding:18px 16px;background:var(--soft)}
 .appliance-support h2{font-size:18px;font-weight:800;line-height:1.4}
 .appliance-support p{margin:10px 0;font-size:15px;font-weight:600;line-height:1.65;color:var(--muted)}
-.appliance-list-return{display:flex;align-items:center;justify-content:center;gap:12px;width:100%;margin-top:18px}
 
 body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
 .airport-choice-list{
@@ -550,8 +544,7 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
 .airport-choice-label strong{font-size:19px;line-height:1.35;font-weight:800}
 .airport-choice-label small,.airport-trip-header p{font-size:14px;font-weight:600;line-height:1.5;color:var(--muted)}
 .airport-choice-chevron{justify-self:end;font:26px/1 Arial,sans-serif;color:var(--muted)}
-.airport-trip-header{padding:0 18px 16px}
-.airport-back{display:inline-flex;align-items:center;gap:8px;min-height:44px;font-size:14px;font-weight:700;color:var(--muted);text-decoration:none}
+.airport-trip-header{padding:20px 18px 16px}
 .airport-trip-header h1{margin:2px 0 4px;font-size:26px;font-weight:800;line-height:1.25}
 .airport-trip-header p{margin:0}
 @media(max-width:359px){
@@ -571,7 +564,6 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
 .airport-destination-icon,
 .appliance-shortcuts .appliance-symbol,
 .appliance-rows .appliance-symbol,
-.appliance-full-location,
 body:is([data-route="rules"],[data-route="laundry"]) .guide-contents button,
 .discovery-list .filter-tabs button[aria-pressed="true"]{
   background-color:var(--oak);
@@ -579,7 +571,6 @@ body:is([data-route="rules"],[data-route="laundry"]) .guide-contents button,
   --muted:var(--accent);
 }
 .arrival-essential-facts{padding:10px 14px}
-.appliance-full-location{width:fit-content;max-width:100%;padding:5px 10px}
 .drawer-journal{border-left-color:var(--accent)}
 .discovery-list .filter-tabs button[aria-pressed="true"]{border-color:var(--accent)}
 .gallery-facts :is(th,td){border-color:color-mix(in srgb,var(--accent) 25%,var(--oak))}
@@ -602,9 +593,7 @@ body:is([data-route="rules"],[data-route="laundry"]) .guide-contents button,
   background:var(--accent);color:var(--paper);font-size:12px;font-weight:700;
 }
 @media(max-height:700px){
-  .ac-guide .appliance-detail-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}
-  .ac-guide .appliance-detail-top h1{grid-area:1/1;font-size:24px}
-  .ac-guide .appliance-back{grid-area:1/2;max-width:12ch;margin:0;font-size:13px;line-height:1.35}
+  .ac-guide .appliance-detail-top h1{font-size:24px}
   .ac-remote-hint{margin:7px 0}
   .ac-guide .appliance-instructions .steps{margin:0 0 8px}
 }

@@ -46,7 +46,7 @@
       L('‘정방향 바람’과 숫자 1–6으로 바람과 세기를 고릅니다.','Use “정방향 바람” and speed buttons 1–6 for airflow.','「정방향 바람」と数字1～6で風と強さを選びます。','用“정방향 바람”和数字1–6选择风向与风力。','用「정방향 바람」和數字1–6選擇風向與風力。'),
       L('팬만 멈추려면 하단의 ‘정지’를 누릅니다.','To stop the fan only, press “정지” near the bottom.','ファンだけ止めるには下部の「정지」を。','仅停止风扇，按下方“정지”。','僅停止風扇，按下方「정지」。'),
       L('조명은 ‘조명ON/OFF’, 모두 끄기는 ‘전체종료’를 사용합니다.','Use “조명ON/OFF” for the light, or “전체종료” to switch everything off.','照明は「조명ON/OFF」、全停止は「전체종료」。','照明用“조명ON/OFF”，全部关闭用“전체종료”。','照明用「조명ON/OFF」，全部關閉用「전체종료」。')]),
-    c('floor',L('바닥 온열기','Electric floor heating','床暖房','电地暖','電地暖'),'UTH-170',L('거실 · 침실 1 · 침실 2','Living room · both bedrooms','リビング・寝室1・2','客厅·卧室1·2','客廳・臥室1・2'),54,L('주방 바닥은 난방되지 않습니다.','The kitchen floor is not heated.','キッチンは対象外です。','厨房地面无地暖。','廚房地面無地暖。'),[
+    c('floor',L('바닥 온열기','Electric floor heating','床暖房','电地暖','電地暖'),'UTH-170',L('거실 · 침실 1 · 침실 2','Living room · both bedrooms','リビング・寝室1・2','客厅·卧室1·2','客廳・臥室1・2'),54,L('거실 조절기는 소파 옆 가림막 뒤 벽 아래쪽에, 침실 조절기는 전등 스위치 옆에 있습니다. 주방 바닥은 난방되지 않습니다.','In the living room, look low on the wall behind the screen beside the sofa. In each bedroom, look beside the light switch. The kitchen floor is unheated.','リビングの調節器はソファ横の仕切りの裏、壁の低い位置にあります。各寝室では照明スイッチの横です。キッチンに床暖房はありません。','客厅的控制器在沙发旁隔板后方的墙面下方，各卧室的控制器在灯开关旁。厨房没有地暖。','客廳的控制器在沙發旁隔板後方的牆面下方，各臥室的控制器在燈開關旁。廚房沒有地暖。'),[
       L('가장 오른쪽 전원 버튼으로 켭니다.','Press the power button on the far right.','一番右の電源ボタンで入れます。','按最右侧电源键开启。','按最右側電源鍵開啟。'),
       L('왼쪽 ▼ / ▲로 온도를 조절합니다. 숫자가 클수록 따뜻해집니다.','Use the left ▼ / ▲ buttons; a higher setting is warmer.','左の▼／▲で温度調節。数字が大きいほど暖かくなります。','左侧▼／▲调温，数字越大越暖。','左側▼／▲調溫，數字越大越暖。'),
       L('RUN 빨간불은 가열 중 표시입니다. 외출·퇴실 시 전원을 꺼주세요.','The red RUN light means heating. Switch it off before leaving.','赤いRUNは加熱中。外出・退室時は切ってください。','RUN红灯表示加热中，外出或退房时关闭。','RUN紅燈表示加熱中，外出或退房時關閉。')]),
@@ -77,6 +77,7 @@
       L('온수가 나오지 않으면 보일러 전원을 끄지 말고 호스트에게 문의해 주세요.','If hot water is unavailable, contact the host without turning off the boiler.','お湯が出ない場合はボイラーを切らずホストへ。','如无热水，请联系房东，不要关闭锅炉。','如無熱水，請聯絡房東，不要關閉鍋爐。')])
   ];
   const washer=D.guides.laundry.cards[0];
+  D.guides.laundry.lead=L('세탁기는 주방에, 건조기는 테라스 세탁실에 있습니다.','The washer is in the kitchen and the dryer is in the laundry area on the terrace.','洗濯機はキッチンに、乾燥機はテラスの洗濯スペースにあります。','洗衣机在厨房，烘干机在露台洗衣区。','洗衣機在廚房，烘衣機在露臺洗衣區。');
   D.guides.laundry.cards=[
     {...washer,id:'washer',title:L('LG 빌트인 세탁기','LG built-in washer','LGビルトイン洗濯機','LG嵌入式洗衣机','LG嵌入式洗衣機'),model:'LG F9WTB · 9kg',location:kitchen,text:L('캡슐 세제는 전자레인지 위 전용 통에 있습니다. 1회당 1개를 사용해 주세요.','Capsule detergent is in its container above the microwave. Use one capsule per load.','カプセル洗剤は電子レンジ上の専用容器にあります。1回1個を。','胶囊洗衣液在微波炉上方专用盒，每次使用1颗。','膠囊洗衣精在微波爐上方專用盒，每次使用1顆。'),steps:[
       L('의류 표시와 주머니를 확인하고 색상별로 분류합니다.','Check care labels and pockets; separate colors.','洗濯表示とポケットを確認し、色別に分けます。','查看洗护标签与口袋，按颜色分类。','查看洗護標籤與口袋，依顏色分類。'),

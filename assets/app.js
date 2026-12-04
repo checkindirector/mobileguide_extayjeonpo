@@ -438,26 +438,20 @@
   }
   function applianceRow(id){
     const c=applianceCard(id);
-    const meta=D.applianceCatalog[id]||{};
     return `<li><a class="appliance-card" href="#appliances/${applianceSpaceId}/${id}" id="appliance-link-${id}" data-appliance-entry>
       <span class="appliance-symbol">${applianceIcon(id)}</span>
-      <span class="appliance-card-copy"><strong>${text(c.title)}</strong>${meta.location?`<small>${text(meta.location)}</small>`:''}</span>
+      <span class="appliance-card-copy"><strong>${text(c.title)}</strong></span>
       <span class="appliance-row-arrow">${applianceIcon('next')}</span>
     </a></li>`;
   }
   function applianceDetail(c){
     const u=D.applianceUI;
-    const space=applianceSpace(applianceSpaceId);
-    const parent=space?`#appliances/${space.id}`:'#appliances';
     const isAc=c.id.endsWith('-ac');
-    const showLocation=!isAc&&!t(c.title).toLocaleLowerCase().includes(t(c.location).toLocaleLowerCase());
     return `<div class="appliance-detail${isAc?' ac-guide':''}"><header class="appliance-detail-top section">
-      <a class="appliance-back" href="${parent}"><span aria-hidden="true">←</span>${text(space?.title||u.back)}</a>
       <h1>${text(c.title)}</h1>
-      ${showLocation?`<p class="appliance-full-location">${tr('locationLabel')} · ${text(c.location)}</p>`:''}
     </header><div class="appliance-detail-body section">
       <section id="appliance-guide" aria-label="${text(c.title)}">${applianceDeviceGuide(c)}</section>
-      <aside class="appliance-support"><h2>${text(u.support)}</h2><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'),'text-link')}</aside><a class="outline-button appliance-list-return" href="${parent}"><span aria-hidden="true">←</span>${text(u.return)}</a></div></div>${footer()}`;
+      <aside class="appliance-support"><h2>${text(u.support)}</h2><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'),'text-link')}</aside></div></div>${footer()}`;
   }
   function applianceDeviceGuide(c){
     const u=D.applianceUI,isAc=c.id.endsWith('-ac');
@@ -490,7 +484,6 @@
     const space=applianceSpace(applianceSpaceId);
     if(space){
       return `<header class="appliance-detail-top section">
-        <a class="appliance-back" href="#appliances"><span aria-hidden="true">←</span>${text(u.back)}</a>
         <h1>${text(space.title)}</h1>
       </header>
       <div class="appliance-catalog section"><ul class="appliance-rows">${space.listedIds.map(applianceRow).join('')}</ul></div>${help()}${footer()}`;
@@ -527,7 +520,6 @@
     const installed=slides.filter(slide=>!guideArtwork(slide)).map(slide=>slide.photo===58?{...slide,view:{crop:[105,90,1140,340]}}:slide);
     return `<article class="info-article" id="${id}" tabindex="-1">
       <div class="article-heading"><span>${String(i+1).padStart(2,'0')}</span><h2>${text(c.title)}</h2></div>
-      ${c.location?`<p class="device-location">${tr('locationLabel')} · ${text(c.location)}</p>`:''}
       ${manualGuide(c,slides.filter(guideArtwork))}
       <p>${text(c.text)}</p>
       ${route==='wifi'&&i===0?`<div class="wifi-network-grid">${D.wifiNetworks.map(n=>`<div class="wifi-network"><small>${esc(n.band)}</small><code>${esc(n.name)}</code><button class="copy-button" data-copy="${esc(n.name)}">${tr('copyNetwork')} <span aria-hidden="true">⧉</span></button></div>`).join('')}</div>`:''}
@@ -662,7 +654,6 @@
         <nav class="airport-choice-list" aria-label="${text(u.direction)}">${choices}</nav>${help()}${footer()}`;
     }
     return `<header class="airport-trip-header">
-        <a class="airport-back" href="#airport"><span aria-hidden="true">←</span> ${text(g.changeDirection)}</a>
         <h1>${text(g.actions[airportDirection])}</h1><p>${text(u[airportDirection])}</p>
       </header>
       <section class="airport-shell section" aria-label="${text(u.compare)}">
