@@ -514,12 +514,12 @@
       </section>
     </div>${help()}${footer()}`;
   }
-  function guideCard(c,i,order){
+  function guideCard(c,i){
     const id=c.id?'device-'+c.id:'guide-'+route+'-'+i;
     const slides=D.deviceMedia[c.id]||[];
     const installed=slides.filter(slide=>!guideArtwork(slide)).map(slide=>slide.photo===58?{...slide,view:{crop:[105,90,1140,340]}}:slide);
     return `<article class="info-article" id="${id}" tabindex="-1">
-      <div class="article-heading"><span>${String(order).padStart(2,'0')}</span><h2>${text(c.title)}</h2></div>
+      <div class="article-heading"><h2>${text(c.title)}</h2></div>
       ${manualGuide(c,slides.filter(guideArtwork))}
       <p>${text(c.text)}</p>
       ${route==='wifi'&&i===0?`<div class="wifi-network-grid">${D.wifiNetworks.map(n=>`<div class="wifi-network"><small>${esc(n.band)}</small><code>${esc(n.name)}</code><button class="copy-button" data-copy="${esc(n.name)}">${tr('copyNetwork')} <span aria-hidden="true">⧉</span></button></div>`).join('')}</div>`:''}
@@ -596,9 +596,8 @@
   }
   function guidePage(){
     const g=D.guides[route], sections=guideSections[route];
-    let order=0;
     const articles=sections.map(([id,label,indices])=>
-      `<section id="${id}" aria-label="${text(label)}">${indices.map(i=>guideCard(g.cards[i],i,++order)).join('')}</section>`
+      `<section id="${id}" aria-label="${text(label)}">${indices.map(i=>guideCard(g.cards[i],i)).join('')}</section>`
     ).join('');
     return `${heading(g.label,g.title,g.lead)}<div class="guide-layout section"><div class="guide-content">${sectionMenu(sections,g.title)}${articles}${route==='laundry'?`<div class="device-support"><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'))}</div>`:''}</div></div>${help()}${footer()}`;
   }

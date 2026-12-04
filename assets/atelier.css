@@ -111,6 +111,7 @@ body[data-route="home"] .intro h2{font-size:27px;font-weight:800;line-height:1.3
 .atelier-local-card i{font-size:18px;font-style:normal;font-weight:600}
 .home-guide .section-heading{margin-bottom:8px}
 .guide-rows{grid-template-columns:minmax(0,1fr);column-gap:0}
+.page-heading+.guide-index.section,.page-heading+.discovery-list.section{padding-top:0}
 .guide-row{display:grid;grid-template-columns:26px minmax(0,1fr) 18px;gap:13px;padding:18px 0;min-height:80px;align-items:center;font-size:16px;border-bottom:1px solid var(--line)}
 .guide-row .row-number{display:none}
 .guide-row>svg{display:block;width:22px;height:22px;color:var(--accent)}
@@ -218,15 +219,12 @@ body[data-route="transport"] .travel-alert>strong{font-size:14px;font-weight:800
 .course-accordion summary,.course-accordion summary>span:not(.course-preview){font-size:16px;font-weight:800;line-height:1.5}
 .course-accordion summary>span.course-preview{font-size:13px;font-weight:600;line-height:1.6}
 .course-accordion li{font-size:15px;font-weight:600;line-height:1.75}
-.gallery-section.section{padding:28px 16px 38px}
-.gallery-reference-head{margin:0 8px 20px;padding:0;border:0}
+.gallery-section.section{padding:28px var(--gutter) 38px}
+.gallery-reference-head{margin:0 0 12px;padding:0;border:0}
 .gallery-reference-head>p{font-family:var(--latin);font-size:12px;font-weight:600;line-height:1.5;color:var(--accent);margin-bottom:12px}
 .gallery-reference-head>h1{font-size:30px;font-weight:800;line-height:1.3;letter-spacing:-.04em;color:var(--accent)}
-.gallery-section .gallery-filters{display:flex;flex-wrap:wrap;gap:6px;margin:0 8px 22px;padding:0;border:0;border-radius:0;background:transparent}
-.gallery-section .gallery-filters button{flex:0 0 auto;min-height:36px;padding:7px 11px;border:1px solid var(--line);font-size:12px;font-weight:700;line-height:1.4;border-radius:2px;white-space:nowrap;background:transparent}
-.gallery-section .gallery-filters button.active{background:var(--accent);color:var(--paper)}
-.gallery-lead{margin:0 8px 10px;font-size:15px;font-weight:600;line-height:1.75;color:var(--muted)}
-.gallery-facts{width:calc(100% - 16px);margin:24px 8px;border-collapse:collapse;table-layout:fixed;background:var(--soft);color:var(--accent)}
+.gallery-lead{margin:0;font-size:15px;font-weight:600;line-height:1.75;color:var(--muted)}
+.gallery-facts{width:100%;margin:18px 0;border-collapse:collapse;table-layout:fixed;background:var(--soft);color:var(--accent)}
 .gallery-facts th{height:44px;padding:12px 4px 0;vertical-align:top;font-size:12px;font-weight:600;line-height:1.45;text-align:center;border:1px solid var(--line);border-bottom:0;hyphens:auto;overflow-wrap:anywhere}
 .gallery-facts td{padding:4px 4px 15px;text-align:center;font-family:var(--latin);font-size:36px;font-weight:500;line-height:1.1;border:1px solid var(--line);border-top:0}
 .gallery-section .natural-photos .gallery-item{border-radius:0;clip-path:polygon(8px 0,100% 0,100% calc(100% - 8px),calc(100% - 8px) 100%,0 100%,0 8px)}
@@ -344,15 +342,16 @@ body[data-route="transport"] .address-section{padding-bottom:20px}
 /* Arrival follows the guest's journey, with ABODE's consistent section rhythm. */
 /* Arrival essentials share one inset panel above the sticky section menu. */
 .arrival-card{
-  margin:12px calc(var(--gutter) / 2) 8px;padding:16px clamp(12px,4vw,20px);
+  --inset:calc(var(--gutter) / 2);
+  margin:12px var(--inset) 8px;padding:16px var(--inset);
   background:var(--gold);color:var(--accent);border-radius:4px;
 }
 body[data-route="transport"] .arrival-card .page-heading{padding:0;background:transparent}
 .arrival-card .page-heading .eyebrow{margin-bottom:5px}
 .arrival-card .page-heading .lead{margin-top:6px;color:inherit;font-size:16px;line-height:1.5}
 .arrival-essential-facts{
-  display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;
-  margin:10px 0 13px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 14px;
+  margin:14px 0;
   line-height:1.4;color:var(--accent);word-break:keep-all;
 }
 .arrival-essential-facts strong{font-size:1.25rem;font-weight:800}
@@ -561,7 +560,8 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
 .airport-choice-label strong{font-size:19px;line-height:1.35;font-weight:800}
 .airport-choice-label small,.airport-trip-header p{font-size:14px;font-weight:600;line-height:1.5;color:var(--muted)}
 .airport-choice-chevron{justify-self:end;font:26px/1 Arial,sans-serif;color:var(--muted)}
-.airport-trip-header{padding:20px 18px 16px}
+.airport-trip-header{padding:20px var(--gutter) 16px}
+.airport-shell.section{padding-inline:var(--gutter)}
 .airport-trip-header h1{margin:2px 0 4px;font-size:26px;font-weight:800;line-height:1.25}
 .airport-trip-header p{margin:0}
 @media(max-width:359px){
@@ -594,16 +594,18 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
   border:0;border-block:1px solid var(--line);border-radius:0;
 }
 .section-menu{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
-.transport-section .section-menu{grid-template-columns:.88fr 1.13fr 1fr .94fr}
-.gallery-section .gallery-filters,.discovery-list .filter-tabs{display:flex;flex-wrap:wrap;overflow:visible;gap:5px}
-.gallery-section .gallery-filters{margin-inline:8px}
+.gallery-section .gallery-filters,.discovery-list .filter-tabs{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:1fr;gap:6px;overflow:visible;
+}
+@media(min-width:390px){.gallery-section .gallery-filters{grid-template-columns:repeat(4,minmax(0,1fr))}}
 .section-menu button,.gallery-section .gallery-filters button,.discovery-list .filter-tabs button{
   display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;
   margin:0;padding:5px 3px;border:1px solid #a69c90;border-radius:4px;background:var(--paper);
   color:var(--accent);font-size:.875rem;font-weight:700;line-height:1.3;
   text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
 }
-.gallery-section .gallery-filters button,.discovery-list .filter-tabs button{padding-inline:10px;border-radius:24px}
+.gallery-section .gallery-filters button,.discovery-list .filter-tabs button{padding-inline:4px;border-radius:24px}
+.gallery-section .gallery-filters button{padding-inline:2px}
 .filter-tabs button[aria-pressed="true"],
 .gallery-section .gallery-filters button.active,.discovery-list .filter-tabs button.active{
   background:var(--accent);border-color:var(--accent);color:var(--white);
@@ -613,8 +615,7 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
   border-color:color-mix(in srgb,var(--gold) 64%,var(--accent));
 }
 .section-menu button[aria-current="location"]{
-  color:var(--accent);background:var(--gold);border-color:var(--accent);
-  box-shadow:inset 0 -3px var(--accent);font-weight:800;
+  color:var(--accent);background:var(--gold);font-weight:800;
 }
 .discovery-list .result-count{
   padding:2px 0 2px 10px;border-left:4px solid var(--gold);margin-bottom:14px;
@@ -624,6 +625,9 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
 .guide-content .info-article{margin:0;padding:20px 0;border:0;border-bottom:1px solid var(--line)}
 .guide-content .info-article .article-heading{margin-bottom:10px}
 .guide-content .info-article>p{margin-block:8px 12px}
+:lang(ko):is(.lead,.gallery-lead,.info-article>p,.arrival-photo-heading>p,.walking-steps p,.stay-body,.place-body){
+  word-break:keep-all;overflow-wrap:anywhere;
+}
 .transport-section .busan-station-guide{padding:18px 0 12px;border-top:0}
 .rail-direction{margin:0 0 5px;color:var(--muted);font-size:13px;font-weight:700}
 .busan-station-guide #busan-station-title,.arrival-photo-heading h2{font-size:22px;line-height:1.4}
