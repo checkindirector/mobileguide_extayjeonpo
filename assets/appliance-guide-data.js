@@ -81,7 +81,7 @@
   for(const c of [...cards,...D.guides.laundry.cards].filter(c=>c.id)){
     const slides=[];
     if(c.id==='coffee'){
-      slides.push({file:'assets/images/guide-coffee-c30-illustration.webp',width:1128,height:752,illustration:true,title:L('에센자 미니 C30 · 본체 일러스트','Essenza Mini C30 · machine illustration','エッセンサ ミニ C30・本体イラスト','Essenza Mini C30 · 机身插画','Essenza Mini C30 · 機身插畫')});
+      slides.push({file:'assets/images/guide-coffee-c30-line-illustration.webp',width:1128,height:752,illustration:true,title:L('에센자 미니 C30 · 본체 일러스트','Essenza Mini C30 · machine illustration','エッセンサ ミニ C30・本体イラスト','Essenza Mini C30 · 机身插画','Essenza Mini C30 · 機身插畫')});
       const figures=[['overview',304,235,L('공식 설명서 · 에센자 미니 C30 구성','Official manual · Essenza Mini C30 overview','公式説明書・Essenza Mini C30の構成','官方说明书・Essenza Mini C30结构','官方說明書・Essenza Mini C30結構')],['capsule',98,115,L('레버를 올리고 캡슐 1개 넣기','Lift the lever and insert one capsule','レバーを上げてカプセルを1個入れる','抬起手柄放入一颗胶囊','抬起手把放入一顆膠囊')],['cup',94,115,L('레버를 닫고 컵 놓기','Close the lever and place a cup','レバーを閉じてカップを置く','合上手柄并放好杯子','合上手把並放好杯子')],['buttons',86,62,L('작은 컵 40mL · 큰 컵 110mL','Small cup 40 mL · large cup 110 mL','小カップ40mL・大カップ110mL','小杯40mL・大杯110mL','小杯40mL・大杯110mL')]];
       for(const [name,width,height,title] of figures)slides.push({file:`assets/images/manual-coffee-${name}.svg`,width,height,title,source:c.links[0].url,manual:true});
     }else if(manuals[c.id]){

@@ -88,7 +88,7 @@
     return `<div class="device-visual">
       <div class="guide-swipe-row">
         <div class="guide-pointer-nav"><button type="button" data-guide-shift="-1" aria-label="${tr('guidePrevious')}" disabled>←</button><button type="button" data-guide-shift="1" aria-label="${tr('guideNext')}">→</button></div>
-        <span class="guide-swipe-hint" aria-hidden="true" lang="en">SWIPE <svg viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 9h20M7 4 2 9l5 5m10-10 5 5-5 5"/></svg> LEFT / RIGHT</span>
+        <span class="guide-swipe-hint" aria-hidden="true"><span class="guide-swipe-hand">swipe</span>${text(D.applianceUI.swipe)}</span>
       </div>
       <div class="device-track" data-device-track="${esc(key)}" tabindex="0" role="region" aria-label="${text(c.title)} · ${text(label)} · ${text(D.applianceUI.swipe)}">${figures}</div>
       <span class="sr-only" data-guide-page role="status" aria-label="${tr('guidePage')}">01 / ${total}</span>
@@ -110,9 +110,70 @@
     const track=$('[data-device-track]',root),slide=track.children[Math.max(0,Math.min(track.children.length-1,index))];
     track.scrollTo({left:deviceSlideOffset(track,slide),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
+  function bindDeviceDrag(track){
+    if(!window.PointerEvent)return;
+    const root=track.closest('.device-visual');
+    let start=null,skipClick=false;
+    track.classList.add('supports-drag');
+    function finish(event,cancelled){
+      if(!start||event.pointerId!==start.id)return;
+      const drag=start;
+      start=null;
+      if(!drag.horizontal)return;
+      track.classList.remove('is-dragging');
+      if(track.hasPointerCapture(event.pointerId))track.releasePointerCapture(event.pointerId);
+      const dx=event.clientX-drag.x,threshold=Math.min(38,track.clientWidth*.12);
+      const step=!cancelled&&Math.abs(dx)>=threshold?-Math.sign(dx):0;
+      moveDeviceCarousel(root,drag.index+step);
+    }
+    track.addEventListener('pointerdown',event=>{
+      if(!event.isPrimary){
+        if(start)finish({pointerId:start.id,clientX:start.x},true);
+        skipClick=true;
+        return;
+      }
+      if(event.button!==0)return;
+      skipClick=false;
+      start={id:event.pointerId,x:event.clientX,y:event.clientY,left:track.scrollLeft,index:Number(track.dataset.active||0),horizontal:false};
+    });
+    track.addEventListener('pointermove',event=>{
+      if(!start||event.pointerId!==start.id)return;
+      if(event.pointerType==='mouse'&&event.buttons===0){finish(event,true);return;}
+      const dx=event.clientX-start.x,dy=event.clientY-start.y;
+      if(!start.horizontal){
+        if(Math.max(Math.abs(dx),Math.abs(dy))<7)return;
+        skipClick=true;
+        if(Math.abs(dy)>=Math.abs(dx)){start=null;return;}
+        start.horizontal=true;
+        track.classList.add('is-dragging');
+        track.setPointerCapture(event.pointerId);
+      }
+      track.scrollLeft=start.left-dx;
+    });
+    track.addEventListener('pointerup',event=>finish(event,false));
+    track.addEventListener('pointercancel',event=>finish(event,true));
+    track.addEventListener('lostpointercapture',event=>{if(event.target===track)finish(event,true)});
+    track.addEventListener('dragstart',event=>event.preventDefault());
+    track.addEventListener('click',event=>{
+      if(skipClick&&event.detail!==0){event.preventDefault();event.stopPropagation();}
+    },true);
+  }
   function bindDeviceCarousels(){
     deviceResizeObserver?.disconnect();deviceResizeObserver=new ResizeObserver(entries=>{for(const entry of entries){const track=entry.target.closest('[data-device-track]');if(track)fitDeviceTrack(track);}});
-    $$('[data-device-track]').forEach(track=>{let frame;track.addEventListener('scroll',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>syncDeviceCarousel(track))},{passive:true});track.addEventListener('keydown',e=>{if(e.target!==track||!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;e.preventDefault();const current=Number(track.dataset.active||0),next=e.key==='Home'?0:e.key==='End'?track.children.length-1:current+(e.key==='ArrowRight'?1:-1);moveDeviceCarousel(track.closest('.device-visual'),next)});syncDeviceCarousel(track)});
+    $$('[data-device-track]').forEach(track=>{
+      let frame;
+      track.addEventListener('scroll',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>syncDeviceCarousel(track))},{passive:true});
+      track.addEventListener('keydown',e=>{
+        if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
+        e.preventDefault();
+        const current=Number(track.dataset.active||0);
+        const next=e.key==='Home'?0:e.key==='End'?track.children.length-1:current+(e.key==='ArrowRight'?1:-1);
+        if(e.target!==track)track.focus({preventScroll:true});
+        moveDeviceCarousel(track.closest('.device-visual'),next);
+      });
+      bindDeviceDrag(track);
+      syncDeviceCarousel(track);
+    });
     $$('.device-slide').forEach(slide=>deviceResizeObserver.observe(slide));
   }
   function fitDeviceTrack(track){const current=track.children[Number(track.dataset.active||0)];if(track.clientWidth&&current?.offsetHeight)track.style.height=current.offsetHeight+'px';}

@@ -504,6 +504,10 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .manual-note{margin-top:10px;font-size:14px;font-weight:600;line-height:1.55;color:var(--muted)}
 .appliance-manual .device-visual{margin:0;padding:0;border:0}
 .appliance-manual .device-track{gap:12px;touch-action:pan-x pan-y pinch-zoom}
+.device-track.supports-drag{touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none}
+.device-track.supports-drag img{-webkit-user-drag:none}
+.device-track.is-dragging{scroll-snap-type:none}
+.device-track.is-dragging,.device-track.is-dragging .device-media-button{cursor:grabbing}
 .appliance-manual .device-track::after{content:'';flex:0 0 40px}
 .appliance-manual .device-track .device-slide{flex-basis:calc(100% - 52px)}
 .appliance-manual .device-media-button{border:0;border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in}
@@ -514,8 +518,9 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .guide-card-number{position:absolute;right:10px;bottom:7px;padding:4px 8px;border-radius:999px;background:#35332fee;color:white;font:600 11px/1.15 var(--latin);letter-spacing:.06em;font-variant-numeric:tabular-nums;pointer-events:none}
 .appliance-manual .device-slide figcaption{padding:8px 0 0;font-size:13px;font-weight:700;line-height:1.55}
 .guide-swipe-row{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:0 0 8px}
-.guide-swipe-hint{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font:600 10px/1.2 var(--latin);letter-spacing:.09em}
-.guide-swipe-hint svg{width:20px;height:16px}
+@font-face{font-family:'Guide Swipe Symbols';src:url('fonts/material-symbols-outlined.woff2') format('woff2');font-weight:300;font-display:block}
+.guide-swipe-hint{display:inline-flex;align-items:center;gap:7px;min-height:30px;color:var(--accent);font:600 13px/1.35 var(--body)}
+.guide-swipe-hand{display:block;font:300 26px/1 'Guide Swipe Symbols';font-feature-settings:'liga';letter-spacing:normal;text-transform:none;-webkit-font-smoothing:antialiased}
 .guide-pointer-nav{display:none}
 @media(pointer:fine){
   .guide-pointer-nav{display:flex;gap:4px;margin-right:auto}
