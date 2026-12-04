@@ -1,8 +1,8 @@
-/* Approved: warm charcoal / dry oak / light paper.
+/* Approved: warm charcoal / antique gold / light paper.
    Photography leads; shared guest-guide interactions retain their structure. */
 :root{
   --paper:#FAF9F6;--paper-rgb:250,249,246;--white:#fff;--ink:#302E2B;
-  --accent:#35332F;--oak:#BA9F82;--soft:#F2EFE9;--sand:#E9E3DA;
+  --accent:#35332F;--gold:#C2984F;--soft:#F2EFE9;--sand:#E9E3DA;
   --muted:#6B665F;--line:#E3DED5;--canvas:#EAE7E1;--viewer:#211F1C;
   --page-width:480px;--gutter:24px;--topbar:64px;
   --body:Oxanium,'Arial Narrow',Arial,sans-serif;
@@ -161,7 +161,7 @@ body[data-route="home"] .booking-section{padding:42px var(--gutter);background:v
 .drawer-nav .drawer-subtitle{display:block;margin-top:5px;font-family:var(--body);font-size:13px;font-weight:600;line-height:1.45;color:var(--muted)}
 .drawer-nav a>i{font-size:17px;font-weight:600;font-style:normal;color:var(--muted)}
 .drawer-nav a[aria-current]{color:var(--accent)}
-.drawer-journal{margin:24px 0;padding:20px 18px;border-radius:0;border-left:2px solid var(--oak);background:var(--soft);color:var(--accent)}
+.drawer-journal{margin:24px 0;padding:20px 18px;border-radius:0;border-left:2px solid var(--gold);background:var(--soft);color:var(--accent)}
 .drawer-journal>p{font-family:var(--latin);font-size:11px;font-weight:600;letter-spacing:.08em;line-height:1.5;color:inherit}
 .drawer-journal>strong{font-size:19px;font-weight:800;line-height:1.6;color:inherit}
 .drawer-journal>small{font-family:var(--latin);font-size:11px;font-weight:600;line-height:1.6;color:var(--muted)}
@@ -177,7 +177,7 @@ body[data-route="checkin"] .information-title>strong,body[data-route="checkin"] 
 .information-disclosure[open]>summary{background:var(--soft)}
 .guide-content .info-article>.device-model{font-family:var(--latin);font-size:13px;font-weight:600;line-height:1.6;color:var(--muted)}
 .device-visual-heading,.device-visual-heading>strong,.device-page,.device-slide figcaption>p,.diagram-key li{font-size:13px;font-weight:600;line-height:1.6}
-.device-caution{border-left-color:var(--oak);background:var(--soft)}
+.device-caution{border-left-color:var(--gold);background:var(--soft)}
 .device-caution>strong{font-size:15px;font-weight:800;line-height:1.6}
 .wifi-network code{font-family:var(--latin);font-size:20px;font-weight:600}
 .wifi-network .copy-button{font-size:13px;font-weight:600}
@@ -190,7 +190,7 @@ body[data-route="transport"] .address-section{padding-top:0}
 body[data-route="transport"] .address-card h2{font-size:20px;font-weight:700;line-height:1.5}
 body[data-route="transport"] .route-overview h2,body[data-route="transport"] .transport-notes h2{font-size:20px;font-weight:800;line-height:1.4}
 .route-overview p:not(.eyebrow),.transport-notes p,.travel-alert p{font-size:15px;font-weight:600;line-height:1.75}
-.travel-alert{background:var(--soft);border-left-color:var(--oak)}
+.travel-alert{background:var(--soft);border-left-color:var(--gold)}
 body[data-route="transport"] .travel-alert>strong{font-size:14px;font-weight:800}
 .walking-guide .diagram-key li{font-size:15px;font-weight:600;line-height:1.75}
 .walking-guide .device-slide figcaption>p{font-size:17px;font-weight:700;line-height:1.5}
@@ -202,7 +202,7 @@ body[data-route="transport"] .travel-alert>strong{font-size:14px;font-weight:800
 .airport-key-note{background:var(--soft)}
 .airport-route-infographic{background:var(--soft);border-color:var(--line)}
 .airport-route-endpoints{font-size:16px;font-weight:800}
-.airport-driver{background:var(--soft);border-left-color:var(--oak)}
+.airport-driver{background:var(--soft);border-left-color:var(--gold)}
 .airport-driver>strong{font-size:19px;font-weight:800}
 .airport-hours{background:var(--soft)}
 .airport-shell :is(.airport-quick-actions,.airport-driver-actions) :is(.primary-button,.outline-button){font-weight:800}
@@ -342,14 +342,31 @@ body[data-route="transport"] .address-section{padding-bottom:20px}
 .lightbox-stage.is-zoomed{place-items:normal}
 
 /* Arrival follows the guest's journey, with ABODE's consistent section rhythm. */
-body[data-route="transport"] .page-heading{padding-bottom:20px}
-body[data-route="transport"] .page-heading .lead{color:var(--ink);font-size:15px;font-weight:600;line-height:1.6}
+/* Arrival essentials share one inset panel above the sticky section menu. */
+.arrival-card{
+  margin:12px calc(var(--gutter) / 2) 8px;padding:16px clamp(12px,4vw,20px);
+  background:var(--gold);color:var(--accent);border-radius:4px;
+}
+body[data-route="transport"] .arrival-card .page-heading{padding:0;background:transparent}
+.arrival-card .page-heading .eyebrow{margin-bottom:5px}
+.arrival-card .page-heading .lead{margin-top:6px;color:inherit;font-size:16px;line-height:1.5}
+.arrival-essential-facts{
+  display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 14px;
+  margin:10px 0 13px;padding-top:9px;border-top:1px solid color-mix(in srgb,var(--accent) 40%,transparent);
+  line-height:1.4;color:var(--accent);word-break:keep-all;
+}
+.arrival-essential-facts strong{font-size:1.25rem;font-weight:800}
+.arrival-essential-facts span{font-size:1.125rem;font-weight:700}
 body[data-route="transport"] .transport-section{padding-top:0}
-.arrival-map-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
-.arrival-map-actions :is(.outline-button,.copy-button){display:flex;align-items:center;justify-content:center;gap:5px;width:100%;min-height:46px;margin:0;padding:9px 5px;border:1px solid var(--accent);border-radius:2px;background:transparent;color:var(--accent);font-size:13px;font-weight:800;line-height:1.4;text-align:center}
+.arrival-map-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.arrival-map-actions :is(.outline-button,.copy-button){
+  display:flex;align-items:center;justify-content:center;gap:3px;min-width:0;width:100%;min-height:44px;
+  margin:0;padding:6px 3px;border:1px solid var(--accent);border-radius:3px;background:var(--paper);
+  color:var(--accent);font-size:13px;font-weight:800;line-height:1.4;text-align:center;
+}
 .arrival-map-actions a>span{display:none}
-.arrival-map-actions .copy-button{border-color:var(--line);background:var(--soft)}
-.arrival-essential-facts{margin-top:14px;font-size:13px;font-weight:600;line-height:1.6;color:var(--muted)}
+.arrival-map-actions .copy-button{background:transparent}
+.arrival-map-actions :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .arrival-index{display:flex;justify-content:space-between;gap:10px;padding:15px 0 12px}
 .arrival-index button{display:inline-flex;align-items:center;gap:7px;min-height:44px;padding:0;border-bottom:1px solid var(--line);font-size:13px;font-weight:700;line-height:1.5;text-align:left}
 .arrival-index button>span{font-size:15px;font-weight:600}
@@ -381,7 +398,7 @@ body[data-route="transport"] .transport-notes>article{padding:0;border:0}
 
 /* Arrival and departure: visible essentials, photographs, then a short checklist. */
 .checkin-page{padding-top:0;padding-bottom:24px}
-.stay-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:20px 0;background:var(--oak);color:var(--accent)}
+.stay-times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding:20px 0;background:var(--gold);color:var(--accent)}
 .stay-times>button{display:flex;flex-direction:column;align-items:flex-start;gap:8px;padding:0 18px;min-width:0;color:inherit;text-align:left;font-size:13px;font-weight:700;line-height:1.5}
 .stay-times>button+button{border-left:1px solid color-mix(in srgb,var(--accent) 40%,transparent)}
 .stay-times time{font-size:32px;font-weight:600;line-height:1.15;letter-spacing:-.03em}
@@ -410,7 +427,7 @@ body[data-route="transport"] .transport-notes>article{padding:0;border:0}
 .stay-section>.guide-figure+.stay-body{margin-top:12px}
 .stay-checklist{list-style:none;margin:0;padding:0}
 .stay-checklist>li{display:flex;align-items:flex-start;gap:14px;padding:17px 0;border-top:1px solid var(--line)}
-.stay-check-number{flex:0 0 26px;display:grid;place-items:center;min-height:26px;border:1px solid var(--oak);font-size:12px;font-weight:600;line-height:1.5;color:var(--accent)}
+.stay-check-number{flex:0 0 26px;display:grid;place-items:center;min-height:26px;border:1px solid var(--gold);font-size:12px;font-weight:600;line-height:1.5;color:var(--accent)}
 .stay-checklist h3,.stay-late-note h3{font-size:16px;font-weight:800;line-height:1.5}
 .stay-checklist p,.stay-late-note p{margin-top:7px;font-size:15px;font-weight:600;line-height:1.65;color:var(--muted)}
 .stay-late-note{margin-top:14px;padding:18px 16px;background:var(--soft)}
@@ -552,7 +569,7 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
   .airport-destination-icon{width:38px;height:38px}
 }
 
-/* Oak marks the facts guests look up and the shortcuts that lead to them. */
+/* Gold marks the facts guests look up and the shortcuts that lead to them. */
 .essential-grid>a[href="#checkin"],
 .gallery-facts,
 .booking-dialog .booking-facts,
@@ -563,12 +580,12 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
 .airport-destination-icon,
 .appliance-shortcuts .appliance-symbol,
 .appliance-rows .appliance-symbol{
-  background-color:var(--oak);
+  background-color:var(--gold);
   color:var(--accent);
   --muted:var(--accent);
 }
 .drawer-journal{border-left-color:var(--accent)}
-.gallery-facts :is(th,td){border-color:color-mix(in srgb,var(--accent) 25%,var(--oak))}
+.gallery-facts :is(th,td){border-color:color-mix(in srgb,var(--accent) 25%,var(--gold))}
 
 /* The current section follows the reader; filters select which results are shown. */
 .section-menu,.gallery-section .gallery-filters,.discovery-list .filter-tabs{
@@ -587,17 +604,26 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
   text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
 }
 .gallery-section .gallery-filters button,.discovery-list .filter-tabs button{padding-inline:10px;border-radius:24px}
-.section-menu button[aria-current],.filter-tabs button[aria-pressed="true"],
+.filter-tabs button[aria-pressed="true"],
 .gallery-section .gallery-filters button.active,.discovery-list .filter-tabs button.active{
   background:var(--accent);border-color:var(--accent);color:var(--white);
+}
+.section-menu button{
+  background:color-mix(in srgb,var(--gold) 30%,var(--paper));
+  border-color:color-mix(in srgb,var(--gold) 64%,var(--accent));
+}
+.section-menu button[aria-current="location"]{
+  color:var(--accent);background:var(--gold);border-color:var(--accent);
+  box-shadow:inset 0 -3px var(--accent);font-weight:800;
+}
+.discovery-list .result-count{
+  padding:2px 0 2px 10px;border-left:4px solid var(--gold);margin-bottom:14px;
 }
 :is(.section-menu,.filter-tabs) button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .gallery-section .gallery-filters+.gallery-grid,.discovery-list .filter-tabs+#localResults{margin-top:14px}
 .guide-content .info-article{margin:0;padding:20px 0;border:0;border-bottom:1px solid var(--line)}
 .guide-content .info-article .article-heading{margin-bottom:10px}
 .guide-content .info-article>p{margin-block:8px 12px}
-body[data-route="transport"] .page-heading{padding-block:22px 12px}
-.arrival-essential-facts{margin:8px 0 12px}
 .transport-section .busan-station-guide{padding:18px 0 12px;border-top:0}
 .rail-direction{margin:0 0 5px;color:var(--muted);font-size:13px;font-weight:700}
 .busan-station-guide #busan-station-title,.arrival-photo-heading h2{font-size:22px;line-height:1.4}
