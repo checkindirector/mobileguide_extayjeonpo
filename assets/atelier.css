@@ -559,21 +559,56 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
 .guide-message,
 .drawer-journal,
 .wifi-network,
-.arrival-essential-facts,
 .airport-recommendation,
 .airport-destination-icon,
 .appliance-shortcuts .appliance-symbol,
-.appliance-rows .appliance-symbol,
-body:is([data-route="rules"],[data-route="laundry"]) .guide-contents button,
-.discovery-list .filter-tabs button[aria-pressed="true"]{
+.appliance-rows .appliance-symbol{
   background-color:var(--oak);
   color:var(--accent);
   --muted:var(--accent);
 }
-.arrival-essential-facts{padding:10px 14px}
 .drawer-journal{border-left-color:var(--accent)}
-.discovery-list .filter-tabs button[aria-pressed="true"]{border-color:var(--accent)}
 .gallery-facts :is(th,td){border-color:color-mix(in srgb,var(--accent) 25%,var(--oak))}
+
+/* The current section follows the reader; filters select which results are shown. */
+.section-menu,.gallery-section .gallery-filters,.discovery-list .filter-tabs{
+  position:sticky;top:var(--topbar);z-index:8;align-self:start;
+  margin:0;padding:7px 0;gap:4px;background:var(--paper);
+  border:0;border-block:1px solid var(--line);border-radius:0;
+}
+.section-menu{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
+.transport-section .section-menu{grid-template-columns:.88fr 1.13fr 1fr .94fr}
+.gallery-section .gallery-filters,.discovery-list .filter-tabs{display:flex;flex-wrap:wrap;overflow:visible;gap:5px}
+.gallery-section .gallery-filters{margin-inline:8px}
+.section-menu button,.gallery-section .gallery-filters button,.discovery-list .filter-tabs button{
+  display:flex;align-items:center;justify-content:center;min-width:0;min-height:44px;
+  margin:0;padding:5px 3px;border:1px solid #a69c90;border-radius:4px;background:var(--paper);
+  color:var(--accent);font-size:.875rem;font-weight:700;line-height:1.3;
+  text-align:center;white-space:normal;word-break:keep-all;overflow-wrap:anywhere;
+}
+.gallery-section .gallery-filters button,.discovery-list .filter-tabs button{padding-inline:10px;border-radius:24px}
+.section-menu button[aria-current],.filter-tabs button[aria-pressed="true"],
+.gallery-section .gallery-filters button.active,.discovery-list .filter-tabs button.active{
+  background:var(--accent);border-color:var(--accent);color:var(--white);
+}
+:is(.section-menu,.filter-tabs) button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.gallery-section .gallery-filters+.gallery-grid,.discovery-list .filter-tabs+#localResults{margin-top:14px}
+.guide-content .info-article{margin:0;padding:20px 0;border:0;border-bottom:1px solid var(--line)}
+.guide-content .info-article .article-heading{margin-bottom:10px}
+.guide-content .info-article>p{margin-block:8px 12px}
+body[data-route="transport"] .page-heading{padding-block:22px 12px}
+.arrival-essential-facts{margin:8px 0 12px}
+.transport-section .busan-station-guide{padding:18px 0 12px;border-top:0}
+.rail-direction{margin:0 0 5px;color:var(--muted);font-size:13px;font-weight:700}
+.busan-station-guide #busan-station-title,.arrival-photo-heading h2{font-size:22px;line-height:1.4}
+.rail-summary{margin:6px 0;color:var(--accent);font-size:16px;font-weight:700}
+.busan-station-lead{margin:8px 0 12px;font-size:14px}
+.busan-intermediate{margin:0;border-bottom:0;--metro-line:#ba4e22}
+.busan-intermediate>summary{font-size:14px}
+.busan-intermediate .outline-button{margin-block:8px 12px}
+.transport-section .arrival-photo-guide{padding:18px 0}
+.arrival-photo-heading{margin-bottom:12px}
+.walking-steps li:first-child .walking-photo-frame{margin-top:8px}
 
 .ac-guide .appliance-detail-top{padding-bottom:0}
 .ac-remote-hint{margin:12px 0;font-size:15px;font-weight:600;line-height:1.5}

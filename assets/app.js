@@ -514,12 +514,12 @@
       </section>
     </div>${help()}${footer()}`;
   }
-  function guideCard(c,i){
+  function guideCard(c,i,order){
     const id=c.id?'device-'+c.id:'guide-'+route+'-'+i;
     const slides=D.deviceMedia[c.id]||[];
     const installed=slides.filter(slide=>!guideArtwork(slide)).map(slide=>slide.photo===58?{...slide,view:{crop:[105,90,1140,340]}}:slide);
     return `<article class="info-article" id="${id}" tabindex="-1">
-      <div class="article-heading"><span>${String(i+1).padStart(2,'0')}</span><h2>${text(c.title)}</h2></div>
+      <div class="article-heading"><span>${String(order).padStart(2,'0')}</span><h2>${text(c.title)}</h2></div>
       ${manualGuide(c,slides.filter(guideArtwork))}
       <p>${text(c.text)}</p>
       ${route==='wifi'&&i===0?`<div class="wifi-network-grid">${D.wifiNetworks.map(n=>`<div class="wifi-network"><small>${esc(n.band)}</small><code>${esc(n.name)}</code><button class="copy-button" data-copy="${esc(n.name)}">${tr('copyNetwork')} <span aria-hidden="true">⧉</span></button></div>`).join('')}</div>`:''}
@@ -567,17 +567,53 @@
         </section>
       </div>${help()}${footer()}`;
   }
+  const guideSections = {
+    laundry: [
+      ['washer', L('세탁기','Washer','洗濯機','洗衣机','洗衣機'), [0]],
+      ['dryer', L('건조기','Dryer','乾燥機','烘干机','烘乾機'), [1]],
+      ['waste', L('분리배출','Recycling','分別','垃圾分类','垃圾分類'), [2,3]]
+    ],
+    rules: [
+      ['space', L('공간 사용','Using the space','室内の利用','空间使用','空間使用'), [0,3,4]],
+      ['guests', L('인원·방문','Guests & visitors','宿泊・訪問','人数与访客','人數與訪客'), [1]],
+      ['quiet', L('소음·테라스','Noise & terrace','騒音・テラス','噪音与露台','噪音與露臺'), [2]]
+    ],
+    wifi: [
+      ['connect', L('연결 방법','Connect','接続方法','连接方法','連線方式'), [0]],
+      ['help', L('문제 해결','Troubleshooting','トラブル対処','故障排查','疑難排解'), [1]]
+    ]
+  };
+  const arrivalSections = [
+    ['arrival-routes', L('부산역','Busan Stn.','釜山駅','釜山站','釜山站')],
+    ['arrival-walk', L('부전역 도보','Bujeon walk','釜田駅徒歩','釜田站步行','釜田站步行')],
+    ['arrival-entry', L('건물 입구','Entrance','建物入口','建筑入口','建築入口')],
+    ['arrival-luggage', L('짐·주차','Bags & parking','荷物・駐車','行李·停车','行李·停車')]
+  ];
+  function sectionMenu(sections, label){
+    return `<nav class="section-menu" aria-label="${text(label)}">${sections.map(([id,title],i)=>
+      `<button type="button" data-scroll="${id}" aria-controls="${id}"${i===0?' aria-current="location"':''}>${text(title)}</button>`
+    ).join('')}</nav>`;
+  }
   function guidePage(){
-    const g=D.guides[route];
-    const overview=`<nav class="guide-contents" aria-label="${tr('guide')}"><div>${g.cards.map((c,i)=>`<button type="button" data-scroll="${c.id?'device-'+c.id:'guide-'+route+'-'+i}">${text(c.title)}<span aria-hidden="true">↓</span></button>`).join('')}</div></nav>`;
-    return `${heading(g.label,g.title,g.lead)}<div class="guide-layout section"><div class="guide-content">${overview}${g.cards.map(guideCard).join('')}${route==='laundry'?`<div class="device-support"><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'))}</div>`:''}</div></div>${help()}${footer()}`;
+    const g=D.guides[route], sections=guideSections[route];
+    let order=0;
+    const articles=sections.map(([id,label,indices])=>
+      `<section id="${id}" aria-label="${text(label)}">${indices.map(i=>guideCard(g.cards[i],i,++order)).join('')}</section>`
+    ).join('');
+    return `${heading(g.label,g.title,g.lead)}<div class="guide-layout section"><div class="guide-content">${sectionMenu(sections,g.title)}${articles}${route==='laundry'?`<div class="device-support"><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'))}</div>`:''}</div></div>${help()}${footer()}`;
   }
   function arrivalPhotoGuide(id,title,preview,body){
-    return `<section class="arrival-photo-guide" id="${id}" aria-labelledby="title-${id}"><header class="arrival-photo-heading"><p class="eyebrow">${id==='arrival-walk'?'ON FOOT':'AT THE DOOR'}</p><h2 id="title-${id}">${text(title)}</h2><p>${preview}</p></header>${body}</section>`;
+    return `<section class="arrival-photo-guide" id="${id}" aria-labelledby="title-${id}"><header class="arrival-photo-heading"><h2 id="title-${id}">${text(title)}</h2><p>${preview}</p></header>${body}</section>`;
   }
   function busanStationGuide(){
     const stops=[[113,'부산역','Busan Station'],[114,'초량','Choryang'],[115,'부산진','Busanjin'],[116,'좌천','Jwacheon'],[117,'범일','Beomil'],[118,'범내골','Beomnaegol'],[119,'서면','Seomyeon'],[120,'부전','Bujeon']];
-    return `<section class="busan-station-guide" id="arrival-routes" aria-labelledby="busan-station-title"><p class="eyebrow">FROM BUSAN STATION</p><h2 id="busan-station-title">${text(L('부산역에서 오는 길','From Busan Station','釜山駅からのアクセス','从釜山站出发','從釜山站出發'))}</h2><p class="busan-station-lead">${text(L('KTX 부산역에서 지하철 1호선 부산역으로 이동한 뒤, 노포 방면 열차를 타세요.','From KTX Busan Station, follow signs to Metro Line 1 and board a train toward Nopo.','KTX釜山駅から地下鉄1号線の釜山駅へ進み、老圃方面に乗車してください。','从KTX釜山站前往地铁1号线釜山站，乘坐老圃方向列车。','從KTX釜山站前往地鐵1號線釜山站，搭乘老圃方向列車。'))}</p><div class="busan-line-map"><div class="busan-line-heading"><span class="busan-line-symbol" aria-hidden="true">1</span><div><strong>${text(L('1호선 · 노포 방면','Line 1 · toward Nopo','1号線・老圃方面','1号线·老圃方向','1號線・老圃方向'))}</strong><span>${text(L('환승 없음','No transfers','乗換なし','无需换乘','無需轉乘'))}</span></div></div><div class="busan-endpoints"><div class="busan-endpoint"><span class="busan-stop-code">113</span><strong>${text(L('부산역','Busan Station','釜山駅','釜山站','釜山站'))}</strong><small>${text(L('승차','Board','乗車','上车','上車'))}</small></div><svg class="busan-express-arrow" viewBox="0 0 48 20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 10h43m-8-7 8 7-8 7"/></svg><div class="busan-endpoint"><span class="busan-stop-code">120</span><strong>${text(L('부전역','Bujeon','釜田駅','釜田站','釜田站'))}</strong><small>${text(L('하차','Alight','下車','下车','下車'))}</small></div></div><div class="busan-trip-facts"><div><strong>${text(L('7정거장','7 stops','7駅','7站','7站'))}</strong><small>${text(L('부전역까지','To Bujeon','釜田駅まで','到釜田站','到釜田站'))}</small></div><div><strong>${text(L('약 12분','≈12 min','約12分','约12分钟','約12分鐘'))}</strong><small>${text(L('열차 이동','Train ride','電車の乗車時間','列车行程','列車車程'))}</small></div></div><p class="busan-time-note">${text(L('열차 탑승 기준 · 대기·도보 시간 별도','Train ride only · waiting and walking are extra','乗車時間の目安・待ち時間と徒歩は別途','仅列车行程，等候及步行另计','僅列車車程，等候及步行另計'))}</p><details class="busan-intermediate"><summary><span class="busan-stops-show">${text(L('중간 정차역 6개 보기','View 6 intermediate stops','途中の6駅を見る','查看6个中途站','查看6個中途站'))}</span><span class="busan-stops-hide">${text(L('중간 정차역 접기','Hide intermediate stops','途中駅を閉じる','收起中途站','收起中途站'))}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol class="busan-stops" aria-label="${text(L('부산역과 부전역 사이의 중간 정차역','Intermediate stations between Busan and Bujeon','釜山駅と釜田駅の間の途中駅','釜山站与釜田站之间的中途站','釜山站與釜田站之間的中途站'))}">${stops.slice(1,-1).map(([code,ko,en])=>`<li class="busan-stop"><span class="busan-stop-code">${code}</span><span class="busan-stop-name"><strong>${esc(language==='ko'?ko:en)}</strong><small lang="${language==='ko'?'en':'ko'}">${esc(language==='ko'?en:ko)}</small></span></li>`).join('')}</ol><p class="busan-stay-on">${text(L('서면역에서도 환승하지 않고, 다음 역인 부전역까지 계속 타세요.','Stay on the same train at Seomyeon; Bujeon is the next stop.','西面駅で乗り換えず、次の釜田駅までお乗りください。','在西面站不用换乘，继续乘坐一站到釜田站。','在西面站不用轉乘，繼續搭乘一站到釜田站。'))}</p></details><div class="busan-last-mile"><strong>${text(L('부전역 2번 출구 → 익스테이 전포','Bujeon Exit 2 → EXTAY JEONPO','釜田駅2番出口 → EXTAY JEONPO','釜田站2号出口 → EXTAY JEONPO','釜田站2號出口 → EXTAY JEONPO'))}</strong><span>${text(L('약 450m · 도보 5–8분','About 450 m · 5–8 min walk','約450m・徒歩5–8分','约450米·步行5–8分钟','約450公尺・步行5–8分鐘'))}</span></div></div>${ext('https://data.humetro.busan.kr/homepage/cyberstation/map.do',text(L('부산교통공사 공식 노선도','Official Busan Metro map','釜山交通公社の公式路線図','釜山交通公社官方线路图','釜山交通公社官方路線圖')),'outline-button')}</section>`;
+    return `<section class="busan-station-guide" id="arrival-routes" aria-labelledby="busan-station-title">
+      <p class="rail-direction">${text(L('지하철 1호선 · 노포 방면','Line 1 · toward Nopo','地下鉄1号線・老圃方面','地铁1号线 · 老圃方向','地鐵1號線 · 老圃方向'))}</p>
+      <h2 id="busan-station-title">${text(L('부산역 → 부전역','Busan Station → Bujeon','釜山駅 → 釜田駅','釜山站 → 釜田站','釜山站 → 釜田站'))}</h2>
+      <p class="rail-summary">${text(L('7정거장 · 약 12분 · 환승 없음','7 stops · about 12 min · direct','7駅・約12分・乗換なし','7站 · 约12分钟 · 无需换乘','7站 · 約12分鐘 · 無需轉乘'))}</p>
+      <p class="busan-station-lead">${text(L('KTX 부산역에서 지하철 1호선 부산역으로 이동한 뒤, 노포 방면 열차를 타세요.','From KTX Busan Station, follow signs to Metro Line 1 and board a train toward Nopo.','KTX釜山駅から地下鉄1号線の釜山駅へ進み、老圃方面に乗車してください。','从KTX釜山站前往地铁1号线釜山站，乘坐老圃方向列车。','從KTX釜山站前往地鐵1號線釜山站，搭乘老圃方向列車。'))}</p>
+      <details class="busan-intermediate"><summary><span class="busan-stops-show">${text(L('중간 정차역 6개 보기','View 6 intermediate stops','途中の6駅を見る','查看6个中途站','查看6個中途站'))}</span><span class="busan-stops-hide">${text(L('중간 정차역 접기','Hide intermediate stops','途中駅を閉じる','收起中途站','收起中途站'))}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol class="busan-stops" aria-label="${text(L('부산역과 부전역 사이의 중간 정차역','Intermediate stations between Busan and Bujeon','釜山駅と釜田駅の間の途中駅','釜山站与釜田站之间的中途站','釜山站與釜田站之間的中途站'))}">${stops.slice(1,-1).map(([code,ko,en])=>`<li class="busan-stop"><span class="busan-stop-code">${code}</span><span class="busan-stop-name"><strong>${esc(language==='ko'?ko:en)}</strong><small lang="${language==='ko'?'en':'ko'}">${esc(language==='ko'?en:ko)}</small></span></li>`).join('')}</ol><p class="busan-stay-on">${text(L('서면역에서도 환승하지 않고, 다음 역인 부전역까지 계속 타세요.','Stay on the same train at Seomyeon; Bujeon is the next stop.','西面駅で乗り換えず、次の釜田駅までお乗りください。','在西面站不用换乘，继续乘坐一站到釜田站。','在西面站不用轉乘，繼續搭乘一站到釜田站。'))}</p><p class="busan-time-note">${text(L('열차 탑승 기준 · 대기·도보 시간 별도','Train ride only · waiting and walking are extra','乗車時間の目安・待ち時間と徒歩は別途','仅列车行程，等候及步行另计','僅列車車程，等候及步行另計'))}</p>${ext('https://data.humetro.busan.kr/homepage/cyberstation/map.do',text(L('부산교통공사 공식 노선도','Official Busan Metro map','釜山交通公社の公式路線図','釜山交通公社官方线路图','釜山交通公社官方路線圖')),'outline-button')}</details>
+    </section>`;
   }
   function transport(){const steps=[
     [45,L('부전역 2번 출구','Bujeon Station, Exit 2','釜田駅2番出口','釜田站2号出口','釜田站2號出口'),L('부산 도시철도 1호선 부전역 2번 출구로 나옵니다. 숙소까지 약 450m, 도보 약 5–8분입니다.','Take Exit 2 at Bujeon Station on Metro Line 1. Walk about 450 m, approximately 5–8 minutes.','地下鉄1号線釜田駅2番出口から約450m、徒歩約5–8分。','地铁1号线釜田站2号出口，约450米，步行约5–8分钟。','地鐵1號線釜田站2號出口，約450公尺，步行約5–8分鐘。')],
@@ -585,7 +621,7 @@
     [50,L('푸드앤 마트 사거리','FOOD& intersection','FOOD&マートの交差点','FOOD&超市路口','FOOD&超市路口'),L('사거리에 있는 대형 식자재마트 FOOD&를 찾습니다. 횡단보도로 마트 방향으로 건넌 뒤, 마트를 끼고 왼쪽으로 약 100m 직진합니다.','Find the FOOD& supermarket at the intersection. Cross toward it, then turn left along the supermarket and walk about 100 m.','交差点のFOOD&へ横断歩道で渡り、マートを左へ約100m進みます。','找到路口FOOD&超市，过人行横道朝超市走，沿超市左转约100米。','找到路口FOOD&超市，過行人穿越道朝超市走，沿超市左轉約100公尺。')],
     [37,L('식당 옆 입구에서 5층으로','Beside the restaurant, up to 5F','食堂横の入口から5階へ','餐厅旁入口，上5楼','餐廳旁入口，上5樓'),L('하얀 5층 건물의 1층 ‘전포대패삼겹’ 식당을 찾습니다. 식당 바로 옆이 계단 입구입니다. 엘리베이터가 없으니 계단으로 5층까지 올라와 주세요.','Look for Jeonpo Daepae Samgyeop on the ground floor of a white five-storey building. The stairs are immediately beside it. Take them to the 5th floor; there is no elevator.','白い5階建て、1階「전포대패삼겹」のすぐ横が階段入口。エレベーターはなく、階段で5階へ。','找到白色5层楼房1楼“전포대패삼겹”餐厅，旁边为楼梯入口，无电梯，请上5楼。','找到白色5層樓房1樓「전포대패삼겹」餐廳，旁邊為樓梯入口，無電梯，請上5樓。')]
   ];const entry=arrivalPhotoGuide('arrival-entry',L('건물 입구','Building entrance','建物入口','建筑入口','建築入口'),text(L('전포대패삼겹 간판 왼쪽, 노란 원으로 표시한 계단 입구입니다. 계단으로 5층까지 올라와 주세요.','Use the stair entrance marked in yellow, to the left of the Jeonpo Daepae Samgyeop sign. Walk up to the 5th floor.','「전포대패삼겹」の看板左側、黄色の丸が階段入口です。階段で5階へお上がりください。','从전포대패삼겹招牌左侧黄色圆圈标出的楼梯入口进入，上5楼。','從전포대패삼겹招牌左側黃色圓圈標出的樓梯入口進入，上5樓。')),`<div class="building-photo"><button class="photo-button" data-photo="36"><span class="entrance-crop"><span class="entrance-photo-plane">${img(36,'loading="lazy"')}${entranceHighlight()}</span></span><span class="media-expand" aria-hidden="true">↗</span></button></div>`);
-  const walk=arrivalPhotoGuide('arrival-walk',L('부전역에서 익스테이 전포까지','Bujeon to EXTAY JEONPO','釜田駅からEXTAY JEONPOへ','釜田站到EXTAY JEONPO','釜田站到EXTAY JEONPO'),text(L('부전역 2번 출구 · 약 450m · 도보 5–8분','Bujeon Exit 2 · about 450 m · 5–8 min walk','釜田駅2番出口・約450m・徒歩5–8分','釜田站2号出口·约450米·步行5–8分钟','釜田站2號出口・約450公尺・步行5–8分鐘')),`<div class="walking-guide"><ol class="walking-steps">${steps.map(([photo,title,body],i)=>`<li><h3>${text(title)}</h3><p>${text(body)}</p><div class="walking-photo-frame" style="--guide-ratio:${D.photoSizes[photo][0]/D.photoSizes[photo][1]}">${guideImage({photo,title})}${walkingDirections(i)}</div></li>`).join('')}</ol></div>`);return `${heading('GETTING HERE',D.ui.transport,D.ui.address)}<section class="transport-section section"><div class="arrival-map-actions">${ext(N(D.address),tr('naver'),'outline-button')}${ext(G(D.address),tr('google'),'outline-button')}<button type="button" class="copy-button" data-copy="${esc(D.address+', 5층')}">${tr('copy')} <span aria-hidden="true">⧉</span></button></div><p class="arrival-essential-facts">${tr('stairs')} · ${tr('noParking')}</p><nav class="arrival-index" aria-label="${text(L('찾아오는 길 바로가기','Jump to arrival information','アクセス案内への移動','到达指南快捷入口','抵達指南快捷入口'))}"><button type="button" data-scroll="arrival-routes">${text(L('부산역에서','From Busan','釜山駅から','从釜山站','從釜山站'))}<span aria-hidden="true">↓</span></button><button type="button" data-scroll="arrival-walk">${text(L('도보 안내','On foot','徒歩案内','步行指引','步行指引'))}<span aria-hidden="true">↓</span></button><button type="button" data-scroll="arrival-entry">${text(L('건물 입구','Entrance','建物入口','建筑入口','建築入口'))}<span aria-hidden="true">↓</span></button></nav>${busanStationGuide()}${walk}${entry}<div class="transport-notes"><h2>${text(L('짐과 주차 안내','Luggage & parking','荷物と駐車のご案内','行李与停车','行李與停車'))}</h2><article><h3>${text(L('짐이 많다면','With luggage','大きな荷物がある場合','携带较多行李时','攜帶較多行李時'))}</h3><p>${text(D.home.floorBody)}</p><p>${text(L('호스트는 부전역 6번 출구 엘리베이터 이용을 안내하고 있습니다. 택시에는 ‘부산진구 동성로 113’을 보여주세요. 1층 계단 옆에서 체크인 전·후 무료 짐 보관이 가능합니다.','Your host recommends the elevator at Bujeon Exit 6. For a taxi, show “부산진구 동성로 113”. Free luggage storage is beside the ground-floor stairs before and after your stay.','ホストは釜田駅6番出口のエレベーターを案内しています。タクシーには「부산진구 동성로 113」を。1階で滞在前後の無料荷物預かりが可能です。','房东建议使用釜田站6号出口电梯。向出租车出示“부산진구 동성로 113”。入住前后可在1楼楼梯旁免费寄存行李。','房東建議使用釜田站6號出口電梯。向計程車出示「부산진구 동성로 113」。入住前後可在1樓樓梯旁免費寄存行李。'))}</p></article><article><h3>${text(L('차를 가져오신다면','Arriving by car','お車の場合','自驾前来时','自行開車前來時'))}</h3><p>${text(L('건물 주차는 불가능합니다. 호스트 안내: 바로 옆 명성주차장, 도보 약 30초. 시간당 3,000원 / 일 주차 20,000원. 요금과 주차 가능 여부는 현장에서 확인해 주세요.','No parking at the building. Your host suggests nearby Myeongseong Parking, about 30 seconds away on foot: KRW 3,000/hour or KRW 20,000/day. Confirm rates and availability on site.','敷地内駐車不可。隣の명성주차장は徒歩約30秒、1時間3,000ウォン・1日20,000ウォン（ホスト案内）。現地で料金と空きをご確認ください。','楼内无停车位。房东推荐旁边명성주차장，步行约30秒，3,000韩元/小时、20,000韩元/天，实际费用及空位请现场确认。','樓內無停車位。房東推薦旁邊명성주차장，步行約30秒，3,000韓元/小時、20,000韓元/天，實際費用及空位請現場確認。'))}</p>${ext(N('명성주차장 부산 전포동 동성로113'),tr('map'))}</article></div></section>${help()}${footer()}`;}
+  const walk=arrivalPhotoGuide('arrival-walk',L('부전역 2번 출구 → 익스테이 전포','Bujeon Exit 2 → EXTAY JEONPO','釜田駅2番出口 → EXTAY JEONPO','釜田站2号出口 → EXTAY JEONPO','釜田站2號出口 → EXTAY JEONPO'),text(L('도보 5–8분 · 약 450m','5–8 min walk · about 450 m','徒歩5–8分・約450m','步行5–8分钟 · 约450米','步行5–8分鐘 · 約450公尺')),`<div class="walking-guide"><ol class="walking-steps">${steps.map(([photo,title,body],i)=>`<li><h3>${text(title)}</h3>${i===0?'':`<p>${text(body)}</p>`}<div class="walking-photo-frame" style="--guide-ratio:${D.photoSizes[photo][0]/D.photoSizes[photo][1]}">${guideImage({photo,title})}${walkingDirections(i)}</div></li>`).join('')}</ol></div>`);return `${heading('GETTING HERE',D.ui.transport,D.ui.address)}<section class="transport-section section"><div class="arrival-map-actions">${ext(N(D.address),tr('naver'),'outline-button')}${ext(G(D.address),tr('google'),'outline-button')}<button type="button" class="copy-button" data-copy="${esc(D.address+', 5층')}">${tr('copy')} <span aria-hidden="true">⧉</span></button></div><p class="arrival-essential-facts">${tr('stairs')} · ${tr('noParking')}</p>${sectionMenu(arrivalSections,D.ui.transport)}${busanStationGuide()}${walk}${entry}<div class="transport-notes" id="arrival-luggage"><h2>${text(L('짐과 주차 안내','Luggage & parking','荷物と駐車のご案内','行李与停车','行李與停車'))}</h2><article><h3>${text(L('짐이 많다면','With luggage','大きな荷物がある場合','携带较多行李时','攜帶較多行李時'))}</h3><p>${text(D.home.floorBody)}</p><p>${text(L('호스트는 부전역 6번 출구 엘리베이터 이용을 안내하고 있습니다. 택시에는 ‘부산진구 동성로 113’을 보여주세요. 1층 계단 옆에서 체크인 전·후 무료 짐 보관이 가능합니다.','Your host recommends the elevator at Bujeon Exit 6. For a taxi, show “부산진구 동성로 113”. Free luggage storage is beside the ground-floor stairs before and after your stay.','ホストは釜田駅6番出口のエレベーターを案内しています。タクシーには「부산진구 동성로 113」を。1階で滞在前後の無料荷物預かりが可能です。','房东建议使用釜田站6号出口电梯。向出租车出示“부산진구 동성로 113”。入住前后可在1楼楼梯旁免费寄存行李。','房東建議使用釜田站6號出口電梯。向計程車出示「부산진구 동성로 113」。入住前後可在1樓樓梯旁免費寄存行李。'))}</p></article><article><h3>${text(L('차를 가져오신다면','Arriving by car','お車の場合','自驾前来时','自行開車前來時'))}</h3><p>${text(L('건물 주차는 불가능합니다. 호스트 안내: 바로 옆 명성주차장, 도보 약 30초. 시간당 3,000원 / 일 주차 20,000원. 요금과 주차 가능 여부는 현장에서 확인해 주세요.','No parking at the building. Your host suggests nearby Myeongseong Parking, about 30 seconds away on foot: KRW 3,000/hour or KRW 20,000/day. Confirm rates and availability on site.','敷地内駐車不可。隣の명성주차장は徒歩約30秒、1時間3,000ウォン・1日20,000ウォン（ホスト案内）。現地で料金と空きをご確認ください。','楼内无停车位。房东推荐旁边명성주차장，步行约30秒，3,000韩元/小时、20,000韩元/天，实际费用及空位请现场确认。','樓內無停車位。房東推薦旁邊명성주차장，步行約30秒，3,000韓元/小時、20,000韓元/天，實際費用及空位請現場確認。'))}</p>${ext(N('명성주차장 부산 전포동 동성로113'),tr('map'))}</article></div></section>${help()}${footer()}`;}
   const directions=x=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(D.address)+'&destination='+encodeURIComponent(x.query)+'&travelmode=transit';
   function localPhoto(id,label,cls='discovery-photo'){
     const photo=D.localPhotos[id];
@@ -688,9 +724,6 @@
       const width=Number(image.getAttribute('width')),height=Number(image.getAttribute('height'));
       if(width&&height)image.style.aspectRatio=`${width} / ${height}`;
     });
-    if(route==='transport'){
-      $('.transport-notes').id='arrival-luggage';
-    }
     if(['nearby','tours'].includes(route)){
       $('.discovery-cover')?.remove();
     }
@@ -704,21 +737,50 @@
     const update=()=>bar.classList.toggle('over-photo',cover.getBoundingClientRect().bottom>64&&cover.getBoundingClientRect().top<innerHeight);
     update();coverHeaderObserver=new IntersectionObserver(update,{rootMargin:'-64px 0px 0px',threshold:[0,1]});coverHeaderObserver.observe(cover);
   }
+  let releaseSectionMenu;
+  function bindSectionMenu(){
+    releaseSectionMenu?.();
+    const menu=$('.section-menu');
+    if(!menu)return;
+    const buttons=$$('button',menu), sections=buttons.map(b=>document.getElementById(b.dataset.scroll));
+    const header=$('.topbar');
+    let frame=0;
+    function update(){
+      frame=0;
+      const line=header.offsetHeight+menu.offsetHeight+10;
+      let current=0;
+      sections.forEach((section,i)=>{if(section.getBoundingClientRect().top<=line)current=i;});
+      // A short final section can be fully visible before it reaches the sticky menu.
+      if(window.scrollY>0 && window.scrollY+window.innerHeight>=document.documentElement.scrollHeight-1)current=sections.length-1;
+      buttons.forEach((button,i)=>{
+        if(i===current)button.setAttribute('aria-current','location');
+        else button.removeAttribute('aria-current');
+      });
+    }
+    function schedule(){if(!frame)frame=requestAnimationFrame(update);}
+    const observer=new ResizeObserver(schedule);
+    [header,menu,...sections].forEach(element=>observer.observe(element));
+    window.addEventListener('scroll',schedule,{passive:true});
+    schedule();
+    releaseSectionMenu=()=>{
+      window.removeEventListener('scroll',schedule);
+      observer.disconnect();
+      cancelAnimationFrame(frame);
+      releaseSectionMenu=null;
+    };
+  }
+  function showBelowMenu(target,menu,behavior){
+    const top=Math.ceil(window.scrollY+target.getBoundingClientRect().top-$('.topbar').offsetHeight-menu.getBoundingClientRect().height);
+    window.scrollTo({top,behavior});
+  }
   function render(focus=false,restore=false){
-    const galleryFilterOffset=$('.gallery-filters')?.scrollLeft||0;
     document.documentElement.lang={zh:'zh-CN',tw:'zh-TW'}[language]||language;
     const pages={home,gallery,guide:guideIndex,airport,transport,checkin:checkinPage,appliances:appliancesPage,nearby,tours};
     $('#main').innerHTML=(pages[route]||guidePage)();
     document.body.dataset.route=route;
     const pageTitle=route==='airport'&&airportDirection?D.airport.guide.actions[airportDirection]:applianceCard(applianceId)?.title||applianceSpace(applianceSpaceId)?.title;
     document.title=route==='home'?'EXTAY JEONPO — Busan Private Stay':`${pageTitle?t(pageTitle):tr(route)} · EXTAY JEONPO`;
-    compactPage();const galleryFilters=$('.gallery-filters');
-    if(galleryFilters){
-      galleryFilters.scrollLeft=galleryFilterOffset;
-      const active=$('[aria-pressed="true"]',galleryFilters),bounds=galleryFilters.getBoundingClientRect(),selected=active?.getBoundingClientRect();
-      if(selected&&selected.left<bounds.left)galleryFilters.scrollLeft+=selected.left-bounds.left;
-      else if(selected&&selected.right>bounds.right)galleryFilters.scrollLeft+=selected.right-bounds.right;
-    }
+    compactPage();bindSectionMenu();
     updateNavigation();bindDeviceCarousels();bindHomePhotoCarousels();bindCoverHeader();if(focus)$('#main').focus({preventScroll:true});if(restore)window.scrollTo({top:scrolls.get(pageKey())||0,behavior:'instant'});
   }
   function navigate(){
@@ -783,13 +845,42 @@
     if(e.target.closest('[data-book]')){$('#bookingDialog').showModal();return;}
     const close=e.target.closest('[data-close]');if(close){document.getElementById(close.dataset.close).close();return;}
     if(e.target.closest('.menu-button')){$('#menuDialog').showModal();$('.menu-button').setAttribute('aria-expanded','true');return;}
-    const cat=e.target.closest('[data-category]');if(cat){category=cat.dataset.category;const y=scrollY;render();window.scrollTo({top:y,behavior:'instant'});$(`[data-category="${category}"]`).focus({preventScroll:true});return;}
-    const local=e.target.closest('[data-local-category]');if(local){localCategory=local.dataset.localCategory;$$('[data-local-category]').forEach(b=>{b.classList.toggle('active',b.dataset.localCategory===localCategory);b.setAttribute('aria-pressed',String(b.dataset.localCategory===localCategory))});$('#localResults').innerHTML=localCards();compactLists();return;}
+    const filter=e.target.closest('[data-category],[data-local-category]');
+    if(filter){
+      const galleryFilter=filter.hasAttribute('data-category');
+      const results=$(galleryFilter?'.gallery-grid':'#localResults'), menu=filter.closest('.filter-tabs');
+      const wasReading=results.getBoundingClientRect().top<menu.getBoundingClientRect().bottom-2;
+      $$('button',menu).forEach(button=>{
+        button.classList.toggle('active',button===filter);
+        button.setAttribute('aria-pressed',String(button===filter));
+      });
+      if(galleryFilter){
+        category=filter.dataset.category;
+        results.innerHTML=galleryPhotos(galleryItems());
+      }else{
+        localCategory=filter.dataset.localCategory;
+        results.innerHTML=localCards();
+        compactLists();
+      }
+      if(wasReading)showBelowMenu(results,menu,'instant');
+      return;
+    }
     const copy=e.target.closest('[data-copy]');if(copy){try{await navigator.clipboard.writeText(copy.dataset.copy);showToast(tr('copied'))}catch{showToast(tr('copyFail'))}return;}
 
     if(e.target.closest('.lightbox-arrow.prev'))shiftPhoto(-1);if(e.target.closest('.lightbox-arrow.next'))shiftPhoto(1);
     const more=e.target.closest('[data-show-more]');if(more){const hidden=$$('#localResults>.discovery-item[hidden]'),batch=Number(more.dataset.showMore);hidden.slice(0,batch).forEach(card=>{card.hidden=false;});if(hidden.length<=batch)more.remove();if(hidden[0]){hidden[0].tabIndex=-1;hidden[0].focus({preventScroll:true});hidden[0].scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}return;}
-    const scroll=e.target.closest('[data-scroll]');if(scroll){const target=document.getElementById(scroll.dataset.scroll);if(target?.matches('details'))target.open=true;target?.closest('details')?.setAttribute('open','');target?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});}
+    const scroll=e.target.closest('[data-scroll]');
+    if(scroll){
+      const target=document.getElementById(scroll.dataset.scroll), menu=scroll.closest('.section-menu');
+      if(!target)return;
+      const behavior=matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth';
+      if(menu)showBelowMenu(target,menu,behavior);
+      else{
+        target.closest('details')?.setAttribute('open','');
+        target.scrollIntoView({behavior});
+      }
+      return;
+    }
     const a=e.target.closest('a[href^="#"]');if(a&&a.getAttribute('href')===location.hash&&$('#menuDialog').open)$('#menuDialog').close();
   });
   document.addEventListener('toggle',e=>{
