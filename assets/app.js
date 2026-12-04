@@ -81,13 +81,13 @@
     const key=c.id;
     visualSets[key]={title:c.title,slides};
     const figures=slides.map((slide,i)=>`<figure class="device-slide" ${i?'inert aria-hidden="true"':''}>
-      <button class="device-media-button" type="button" data-device-media="${esc(key)}:${i}" aria-label="${text(slide.title)} · ${tr('zoomIn')}">${guideImage(slide)}<span class="media-expand" aria-hidden="true">↗</span></button>
+      <button class="device-media-button" type="button" data-device-media="${esc(key)}:${i}" aria-label="${text(slide.title)} · ${tr('zoomIn')}">${guideImage(slide,slide.view)}<span class="media-expand" aria-hidden="true">↗</span></button>
       <figcaption>${text(slide.title)}</figcaption>
     </figure>`).join('');
     if(slides.length===1)return `<div class="manual-single">${figures}</div>`;
     return `<div class="device-visual">
       <div class="device-track" data-device-track="${esc(key)}" tabindex="0" role="group" aria-label="${text(c.title)} · ${tr('illustratedGuide')}">${figures}</div>
-      <div class="device-carousel-controls"><button type="button" data-guide-shift="-1" class="carousel-arrow" aria-label="${tr('guidePrevious')}" disabled>←</button><span class="device-page" data-guide-page role="status" aria-label="${tr('guidePage')}">01 / ${String(slides.length).padStart(2,'0')}</span><button type="button" data-guide-shift="1" class="carousel-arrow" aria-label="${tr('guideNext')}">→</button></div>
+      <div class="device-carousel-controls"><span class="guide-swipe-hint">${text(D.applianceUI.swipe)}</span><button type="button" data-guide-shift="-1" class="carousel-arrow" aria-label="${tr('guidePrevious')}" disabled>←</button><span class="device-page" data-guide-page role="status" aria-label="${tr('guidePage')}">01 / ${String(slides.length).padStart(2,'0')}</span><button type="button" data-guide-shift="1" class="carousel-arrow" aria-label="${tr('guideNext')}">→</button></div>
     </div>`;
   }
   function deviceSlideOffset(track,slide){return slide.offsetLeft-track.firstElementChild.offsetLeft;}
@@ -355,8 +355,9 @@
   }
   function manualGuide(c,slides,headingTag='h2'){
     if(!slides.length)return '';
+    const u=D.applianceUI,label=slides[0].manual?u.manual:slides[0].manufacturer?u.manufacturer:u.stayGuide;
     return `<section class="appliance-manual" aria-labelledby="manual-title-${c.id}">
-      <${headingTag} id="manual-title-${c.id}">${text(D.applianceUI.manual)}</${headingTag}>
+      <${headingTag} id="manual-title-${c.id}">${text(label)}</${headingTag}>
       ${c.id==='hob'?`<p class="manual-note">${text(D.applianceUI.hobManualNote)}</p>`:''}
       ${deviceCarousel(c,slides)}
     </section>`;
@@ -381,29 +382,28 @@
     const u=D.applianceUI;
     const space=applianceSpace(applianceSpaceId);
     const parent=space?`#appliances/${space.id}`:'#appliances';
-    const isAc=Object.hasOwn(u.acRooms,c.id);
-    const roomPicker=isAc?`<fieldset class="ac-room-picker"><legend>${text(u.acChoose)}</legend>
-      <div>${Object.entries(u.acRooms).map(([id,label])=>`<label>
-        <input type="radio" name="ac-room" value="${id}" aria-controls="appliance-guide" ${id===c.id?'checked':''}>
-        <span>${text(label)}</span></label>`).join('')}</div></fieldset>`:'';
+    const isAc=c.id.endsWith('-ac');
     return `<div class="appliance-detail${isAc?' ac-guide':''}"><header class="appliance-detail-top section">
       <a class="appliance-back" href="${parent}"><span aria-hidden="true">←</span>${text(space?.title||u.back)}</a>
-      <h1>${text(isAc?u.acTitle:c.title)}</h1>
-      ${isAc?roomPicker:`<p class="appliance-full-location">${tr('locationLabel')} · ${text(c.location)}</p>`}
+      <h1>${text(c.title)}</h1>
+      ${isAc?'':`<p class="appliance-full-location">${tr('locationLabel')} · ${text(c.location)}</p>`}
     </header><div class="appliance-detail-body section">
       <section id="appliance-guide" aria-label="${text(c.title)}">${applianceDeviceGuide(c)}</section>
       <aside class="appliance-support"><h2>${text(u.support)}</h2><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'),'text-link')}</aside><a class="outline-button appliance-list-return" href="${parent}"><span aria-hidden="true">←</span>${text(u.return)}</a></div></div>${footer()}`;
   }
   function applianceDeviceGuide(c){
-    const u=D.applianceUI,isAc=Object.hasOwn(u.acRooms,c.id);
+    const u=D.applianceUI,isAc=c.id.endsWith('-ac');
     const slides=D.deviceMedia[c.id];
     const primary=c.id==='coffee'?slides.find(slide=>slide.file?.endsWith('manual-coffee-buttons.svg')):slides[0];
-    const official=slides.filter(slide=>slide!==primary&&slide.manual);
-    const supporting=slides.filter(slide=>slide!==primary&&!slide.manual);
+    const official=slides.filter(slide=>slide!==primary&&(slide.manual||slide.manufacturer));
+    const supporting=slides.filter(slide=>slide!==primary&&!slide.manual&&!slide.manufacturer);
     const {controlCrop,controlMarks,controlAlt,controlGutter,controlRadius}=D.applianceCatalog[c.id]||{};
     const markedStepCount=isAc?3:controlMarks?Math.max(...controlMarks.map(([step])=>step)):c.steps.length;
     const steps=c.steps.slice(0,markedStepCount),notes=c.steps.slice(markedStepCount);
-    const photo=guideFigure(primary,{crop:controlCrop,marks:controlMarks,gutter:controlGutter,radius:controlRadius,alt:t(controlAlt||u.controlLabels[c.id]||c.title),eager:true,primary:true});
+    const view={crop:controlCrop,marks:controlMarks,gutter:controlGutter,radius:controlRadius,alt:t(controlAlt||u.controlLabels[c.id]||c.title),eager:true};
+    const staySlides=!official.length&&supporting.length;
+    const photo=staySlides?manualGuide(c,[{...primary,view,title:primary.title===D.ui.guidePhoto?(u.controlLabels[c.id]||c.title):primary.title},...supporting]):
+      guideFigure(primary,{...view,primary:true,caption:c.id==='kettle'});
     return `${isAc?`<p class="ac-remote-hint">${text(c.text)}</p>`:photo}
       <section class="appliance-instructions" aria-labelledby="appliance-instructions-title">
         <h2 id="appliance-instructions-title"${isAc?' class="sr-only"':''}>${text(u.instructions)}</h2>
@@ -414,7 +414,7 @@
       </section>
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
       ${manualGuide(c,official)}
-      ${supporting.length?`<div class="appliance-visual">${supporting.map(slide=>guideFigure(slide,{caption:slide.title!==D.ui.guidePhoto})).join('')}</div>`:''}
+      ${!staySlides&&supporting.length?`<div class="appliance-visual">${supporting.map(slide=>guideFigure(slide,{caption:slide.title!==D.ui.guidePhoto})).join('')}</div>`:''}
       ${applianceSources(c)}`;
   }
   function appliancesPage(){
@@ -446,7 +446,7 @@
             const destination=group.listedIds.length===1?group.listedIds[0]:group.id;
             return `<li><a class="appliance-card appliance-room-link" href="#appliances/${destination}" id="appliance-room-${group.id}" data-appliance-entry>
               <span class="appliance-room-icon">${applianceIcon(group.id)}</span>
-              <span class="appliance-card-copy"><strong>${text(group.title)}</strong><small>${group.listedIds.map(id=>text(applianceCard(id).title)).join(' · ')}</small></span>
+              <span class="appliance-card-copy"><strong>${text(group.title)}</strong></span>
               <span class="appliance-row-arrow">${applianceIcon('next')}</span>
             </a></li>`;
           }).join('')}
@@ -463,13 +463,13 @@
     return `<article class="info-article" id="${id}" tabindex="-1">
       <div class="article-heading"><span>${String(i+1).padStart(2,'0')}</span><h2>${text(c.title)}</h2></div>
       ${c.location?`<p class="device-location">${tr('locationLabel')} · ${text(c.location)}</p>`:''}
-      ${controls?guideFigure(controls,{alt:t(c.title),primary:true}):''}
+      ${controls&&!controls.manual?guideFigure(controls,{alt:t(c.title),primary:true}):''}
       <p>${text(c.text)}</p>
       ${route==='wifi'&&i===0?`<div class="wifi-network-grid">${D.wifiNetworks.map(n=>`<div class="wifi-network"><small>${esc(n.band)}</small><code>${esc(n.name)}</code><button class="copy-button" data-copy="${esc(n.name)}">${tr('copyNetwork')} <span aria-hidden="true">⧉</span></button></div>`).join('')}</div>`:''}
       ${c.steps.length?`<ol class="steps">${c.steps.map(s=>`<li>${text(s)}</li>`).join('')}</ol>`:''}
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
       ${photo!==null?guideFigure({photo,title:D.captions[photo]},{crop:photo===57?[118,497,1158,432]:photo===58?[105,90,1140,340]:undefined}):''}
-      ${manualGuide(c,slides.filter(slide=>slide!==controls&&slide.manual),'h3')}
+      ${manualGuide(c,slides.filter(slide=>slide.manual),'h3')}
       ${applianceSources(c)}</article>`;
   }
   function checkinPage(){
@@ -683,7 +683,19 @@
   }
   function showToast(message){clearTimeout(toastTimer);$('.toast').textContent=message;$('.toast').classList.add('visible');toastTimer=setTimeout(()=>$('.toast').classList.remove('visible'),3300);}
   function openPhoto(id){lightboxItems=route==='gallery'?galleryItems().map(x=>x.id):route==='transport'?[36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53]:D.guides[route]?[...new Set([D.guides[route].image,...D.guides[route].cards.flatMap(x=>[x.image,...(x.photos||[])]).filter(x=>x!==null)])]:D.gallery.map(x=>x.id);if(!lightboxItems.includes(id))lightboxItems.push(id);lightboxIndex=lightboxItems.indexOf(id);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);}
-  function updatePhoto(){photoZoom=1;const item=lightboxItems[lightboxIndex],isFile=typeof item==='object';$('#lightboxImage').src=isFile?guideMediaUrl(item.file):`assets/images/photo-${String(item).padStart(2,'0')}.webp`;$('#lightboxImage').alt=isFile?item.caption:t(D.captions[item]);$('#lightboxRouteOverlay').innerHTML=item===36?entranceHighlight():'';$('#lightboxCaption').textContent=isFile?item.caption:t(D.captions[item]);$('#lightboxCaption').hidden=route==='gallery';$('.lightbox-counter').textContent=`${String(lightboxIndex+1).padStart(2,'0')} / ${String(lightboxItems.length).padStart(2,'0')}`;requestAnimationFrame(fitPhoto);}
+  function updatePhoto(){
+    photoZoom=1;
+    const item=lightboxItems[lightboxIndex],isFile=typeof item==='object';
+    const caption=isFile?item.caption:t(D.captions[item]);
+    const photo=$('#lightboxImage');
+    photo.src=isFile?guideMediaUrl(item.file):`assets/images/photo-${String(item).padStart(2,'0')}.webp`;
+    photo.alt=caption;
+    $('#lightboxRouteOverlay').innerHTML=item.slide?.view?.crop?guideImage(item.slide,item.slide.view):item===36?entranceHighlight():'';
+    $('#lightboxCaption').textContent=caption;
+    $('#lightboxCaption').hidden=route==='gallery';
+    $('.lightbox-counter').textContent=`${String(lightboxIndex+1).padStart(2,'0')} / ${String(lightboxItems.length).padStart(2,'0')}`;
+    requestAnimationFrame(fitPhoto);
+  }
   function shiftPhoto(n){lightboxIndex=(lightboxIndex+n+lightboxItems.length)%lightboxItems.length;updatePhoto();}
 
   document.addEventListener('click',async e=>{
@@ -703,7 +715,12 @@
     const homeShift=e.target.closest('[data-home-shift]');if(homeShift){const root=homeShift.closest('[data-home-carousel]');moveHomePhotoCarousel(root,homePhotoIndices[root.dataset.homeCarousel]+Number(homeShift.dataset.homeShift));return;}
     const homeIndex=e.target.closest('[data-home-index]');if(homeIndex){moveHomePhotoCarousel(homeIndex.closest('[data-home-carousel]'),Number(homeIndex.dataset.homeIndex));return;}
     const airportClose=e.target.closest('[data-close-airport]');if(airportClose){const card=document.getElementById(airportClose.dataset.closeAirport);card.open=false;const summary=$('summary',card);summary.focus({preventScroll:true});summary.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
-    const device=e.target.closest('[data-device-media]');if(device){const[id,index]=device.dataset.deviceMedia.split(':'),set=visualSets[id];lightboxItems=set.slides.map(s=>({file:s.photo!==undefined?'assets/images/photo-'+String(s.photo).padStart(2,'0')+'.webp':s.file,caption:t(set.title)+' · '+t(s.title)+(s.keys?' · '+s.keys.map((k,i)=>(i+1)+'. '+t(k)).join(' / '):'')}));lightboxIndex=Number(index);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;}
+    const device=e.target.closest('[data-device-media]');
+    if(device){
+      const [id,index]=device.dataset.deviceMedia.split(':'),set=visualSets[id];
+      lightboxItems=set.slides.map(slide=>({slide,file:slide.photo!==undefined?`assets/images/photo-${String(slide.photo).padStart(2,'0')}.webp`:slide.file,caption:slide.view?.alt||t(slide.title)}));
+      lightboxIndex=Number(index);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;
+    }
     const guideShift=e.target.closest('[data-guide-shift]');if(guideShift){const root=guideShift.closest('.device-visual'),track=$('[data-device-track]',root);moveDeviceCarousel(root,Number(track.dataset.active||0)+Number(guideShift.dataset.guideShift));return;}
     const localPhoto=e.target.closest('[data-local-photo]');if(localPhoto){const id=localPhoto.dataset.localPhoto,places=(route==='nearby'?D.dining:D.sights).filter(place=>D.localPhotos[place.id]);lightboxItems=places.map(place=>({file:D.localPhotos[place.id].file,caption:t(place.title)}));lightboxIndex=places.findIndex(place=>place.id===id);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;}
     const photo=e.target.closest('[data-photo]');if(photo){openPhoto(Number(photo.dataset.photo));return;}
@@ -731,17 +748,6 @@
       requestAnimationFrame(()=>$$('[data-device-track]',card).forEach(track=>{syncDeviceCarousel(track);fitDeviceTrack(track);}));
     }else airportOpenGuides.delete(card.dataset.airportGuide);
   },true);
-  document.addEventListener('change',e=>{
-    if(!e.target.matches('.ac-room-picker input:checked'))return;
-    const c=applianceCard(e.target.value);
-    applianceId=c.id;
-    history.replaceState(history.state,'','#'+pageKey());
-    const panel=$('#appliance-guide');
-    panel.setAttribute('aria-label',t(c.title));
-    panel.innerHTML=applianceDeviceGuide(c);
-    document.title=t(c.title)+' · EXTAY JEONPO';
-    bindDeviceCarousels();
-  });
   $('#language').addEventListener('change',e=>{const y=scrollY;language=e.target.value;try{localStorage.setItem('extayjeonpo-language',language)}catch{}render();window.scrollTo({top:y,behavior:'instant'})});
   document.addEventListener('input',e=>{if(e.target.id==='localSearch'){query=e.target.value;$('#localResults').innerHTML=localCards();compactLists()}});
   $('#menuDialog').addEventListener('close',()=>$('.menu-button').setAttribute('aria-expanded','false'));
@@ -751,8 +757,11 @@
   let photoZoom=1;
   function fitPhoto(){
     const stage=$('#lightboxStage'),photo=$('#lightboxImage'),frame=$('#lightboxPhoto');if(!$('#lightbox').open||!photo.naturalWidth||!stage.clientWidth||!stage.clientHeight)return;
-    const factor=Math.min(stage.clientWidth/photo.naturalWidth,stage.clientHeight/photo.naturalHeight);
-    const width=photo.naturalWidth*factor*photoZoom,height=photo.naturalHeight*factor*photoZoom;
+    const view=lightboxItems[lightboxIndex]?.slide?.view;
+    const naturalWidth=view?.crop?view.crop[2]+2*(view.gutter||0):photo.naturalWidth;
+    const naturalHeight=view?.crop?view.crop[3]:photo.naturalHeight;
+    const factor=Math.min(stage.clientWidth/naturalWidth,stage.clientHeight/naturalHeight);
+    const width=naturalWidth*factor*photoZoom,height=naturalHeight*factor*photoZoom;
     stage.classList.toggle('is-zoomed',photoZoom>1);frame.style.width=`${width}px`;frame.style.height=`${height}px`;
     frame.style.marginLeft=photoZoom>1?`${Math.max(0,(stage.clientWidth-width)/2)}px`:'0';
     frame.style.marginTop=photoZoom>1?`${Math.max(0,(stage.clientHeight-height)/2)}px`:'0';

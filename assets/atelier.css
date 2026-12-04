@@ -450,8 +450,6 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-room-link{grid-template-columns:62px minmax(0,1fr) 18px;gap:10px;min-height:76px;padding:9px 10px}
 .appliance-room-icon{display:grid;place-items:center;width:62px;height:56px;background:var(--sand);color:var(--accent)}
 .appliance-room-icon svg{display:block;width:38px;height:38px}
-.appliance-room-link .appliance-card-copy{gap:4px}
-.appliance-room-link .appliance-card-copy>small{word-break:keep-all;overflow-wrap:anywhere}
 @media(max-width:359px){
   .appliance-list-heading{padding-block:18px 14px}
   .appliance-quick>h2,.appliance-rooms>h2{margin-bottom:8px}
@@ -508,7 +506,13 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-manual .device-media-button{border:1px solid var(--line);background:#fff}
 .appliance-manual .device-media-button .guide-image{min-height:0;max-height:390px;padding:8px;object-fit:contain}
 .appliance-manual .device-slide figcaption{padding:8px 0 0;font-size:13px;font-weight:700;line-height:1.55}
-.appliance-manual .device-carousel-controls{margin-top:8px}
+.appliance-manual .device-carousel-controls{grid-template-columns:minmax(0,1fr) 44px auto 44px;gap:8px;margin-top:4px}
+.guide-swipe-hint{color:var(--muted);font-size:13px;font-weight:600}
+.appliance-manual .device-media-button .guide-image{height:auto}
+.appliance-manual .media-expand{width:24px;height:24px;bottom:3px;right:3px;font-size:16px}
+.ac-guide .appliance-manual{margin-top:12px;padding-top:0;border:0}
+.ac-guide .appliance-manual .guide-image{max-height:clamp(215px,34svh,305px)}
+.lightbox-route-overlay>.guide-image{width:100%;height:100%;background:var(--paper)}
 .appliance-sources{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
 .manual-source-list{list-style:none;margin:0;padding:0}
 .manual-source-list a{min-height:44px;font-size:13px;font-weight:600;text-underline-offset:3px}
@@ -569,17 +573,6 @@ body:is([data-route="rules"],[data-route="laundry"]) .guide-contents button,
 .gallery-facts :is(th,td){border-color:color-mix(in srgb,var(--accent) 25%,var(--oak))}
 
 .ac-guide .appliance-detail-top{padding-bottom:0}
-.ac-room-picker{min-width:0;margin:14px 0 0;padding:0;border:0}
-.ac-room-picker legend{padding:0 0 8px;font-size:15px;font-weight:700;color:var(--accent)}
-.ac-room-picker>div{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
-.ac-room-picker label{
-  display:flex;align-items:center;justify-content:center;gap:7px;min-height:46px;padding:6px 8px;
-  background:var(--paper);color:var(--accent);border:1px solid var(--muted);border-radius:3px;
-  font-size:16px;font-weight:700;cursor:pointer;
-}
-.ac-room-picker label:has(:checked){background:var(--oak);border-color:var(--accent)}
-.ac-room-picker label:has(:focus-visible){outline:2px solid var(--accent);outline-offset:2px}
-.ac-room-picker input{appearance:auto;accent-color:var(--accent);flex:none;width:16px;height:16px;margin:0}
 .ac-remote-hint{margin:12px 0;font-size:15px;font-weight:600;line-height:1.5}
 .ac-guide .guide-figure-primary{--guide-image-height:clamp(205px,31svh,280px)}
 .ac-guide .control-marker text{font-size:18px}
@@ -600,7 +593,6 @@ body:is([data-route="rules"],[data-route="laundry"]) .guide-contents button,
   .ac-guide .appliance-detail-top{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:4px 8px}
   .ac-guide .appliance-detail-top h1{grid-area:1/1;font-size:24px}
   .ac-guide .appliance-back{grid-area:1/2;max-width:12ch;margin:0;font-size:13px;line-height:1.35}
-  .ac-guide .ac-room-picker{grid-column:1/-1;margin-top:4px}
   .ac-remote-hint{margin:7px 0}
   .ac-guide .appliance-instructions .steps{margin:0 0 8px}
 }

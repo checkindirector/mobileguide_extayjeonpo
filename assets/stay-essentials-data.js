@@ -34,7 +34,7 @@
   D.guides.appliances.cards=[
     c('living-ac',L('거실 에어컨','Living-room air conditioner','リビングのエアコン','客厅空调','客廳冷氣'),'SAMSUNG',living,55,L('거실 리모컨 세 개 중 흰색 삼성 리모컨을 사용하세요.','Use the white Samsung remote from the three living-room remotes.','リビングのリモコン3台のうち、白いSamsung製を使います。','请使用客厅三个遥控器中白色的三星遥控器。','請使用客廳三支遙控器中白色的三星遙控器。'),[
       L('전원 누르기','Press Power','電源を入れる','按电源键','按電源鍵'),
-      L('모드 선택·확인','Select and check Mode','モードを選んで確認','选择并确认模式','選擇並確認模式'),
+      L('모드 버튼으로 냉방 선택','Press Mode to select Cool','モードで冷房を選ぶ','按模式键选择制冷','按模式鍵選擇冷氣'),
       L('온도 +/− · 바람 ∧/∨ 조절','Set temp +/− and fan ∧/∨','温度 +/−・風量 ∧/∨ を調節','调温 +/−、风量 ∧/∨','調溫 +/−、風量 ∧/∨'),
       L('외출·퇴실 시 전원 버튼으로 꺼주세요.','Turn it off before going out or checking out.','外出・退室時は電源を切ってください。','外出、退房时请关闭电源。','外出、退房時請關閉電源。')]),
     c('bedroom-ac',L('침실 1 · 2 에어컨','Bedroom air conditioners','寝室1・2のエアコン','卧室1·2空调','臥室1・2冷氣'),'CARRIER',L('각 침실 벽면','Each bedroom wall','各寝室の壁','各卧室墙面','各臥室牆面'),15,L('침실마다 벽걸이 에어컨이 있습니다. 그 방에 놓인 전용 리모컨을 사용하세요.','Each bedroom has a wall-mounted AC. Use the remote in that bedroom.','各寝室に壁掛けエアコンがあります。その部屋の専用リモコンを使ってください。','每间卧室都有壁挂式空调，请使用该卧室的专用遥控器。','每間臥室都有壁掛式冷氣，請使用該臥室的專用遙控器。'),[
