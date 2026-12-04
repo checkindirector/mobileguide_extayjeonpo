@@ -67,9 +67,11 @@ test('all dining recommendations have distinct real photographs saved locally',(
  assert.equal(files.size,20);
 });
 
-test('coffee starts with the official C30 diagram and old schematic placeholders are unused',()=>{
- const slides=d.deviceMedia.coffee;assert.equal(slides.length,4);assert.match(slides[0].file,/manual-coffee-overview.svg$/);
- for(const slide of slides)assert.equal(new URL(slide.source).hostname,'www.nespresso.com');
+test('coffee opens with an illustration and retains all four official C30 diagrams',()=>{
+ const [illustration,...manual]=d.deviceMedia.coffee;
+ assert.equal(illustration.illustration,true);assert.equal(illustration.manual,undefined);
+ assert.equal(manual.length,4);assert.match(manual[0].file,/manual-coffee-overview.svg$/);
+ for(const slide of manual){assert.ok(slide.manual);assert.equal(new URL(slide.source).hostname,'www.nespresso.com')}
  for(const [device,media] of Object.entries(d.deviceMedia))for(const slide of media)assert.ok(!slide.file?.startsWith('assets/diagrams/'),device);
  for(const device of ['hob','washer','dryer'])assert.ok(d.deviceMedia[device][0].source,device);
 });

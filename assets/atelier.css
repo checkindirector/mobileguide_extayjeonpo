@@ -497,21 +497,31 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .info-article>.guide-figure{margin-block:12px}
 .airport-boarding>.guide-figure{--guide-image-height:460px;margin-block:14px}
 .appliance-manual{margin-top:26px;padding-top:20px;border-top:1px solid var(--line)}
-.appliance-manual :is(h2,h3){margin:0 0 12px;font-size:18px;font-weight:800;line-height:1.45}
-.manual-note{margin-bottom:12px;font-size:14px;font-weight:600;line-height:1.55;color:var(--muted)}
+#appliance-guide>.appliance-manual:first-child{margin-top:0;padding-top:0;border:0}
+.guide-deck-heading{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-bottom:8px}
+.guide-deck-heading :is(h2,h3){margin:0;font-size:18px;font-weight:800;line-height:1.45}
+.guide-total{flex:none;font-size:14px;font-weight:700;color:var(--accent);font-variant-numeric:tabular-nums}
+.manual-note{margin-top:10px;font-size:14px;font-weight:600;line-height:1.55;color:var(--muted)}
 .appliance-manual .device-visual{margin:0;padding:0;border:0}
-.appliance-manual .device-track{--manual-peek:28px;gap:10px}
-.appliance-manual .device-track::after{content:'';flex:0 0 var(--manual-peek)}
-.appliance-manual .device-track .device-slide{flex-basis:calc(100% - var(--manual-peek) - 10px)}
-.appliance-manual .device-media-button{border:1px solid var(--line);background:#fff}
-.appliance-manual .device-media-button .guide-image{min-height:0;max-height:390px;padding:8px;object-fit:contain}
+.appliance-manual .device-track{gap:12px;touch-action:pan-x pan-y pinch-zoom}
+.appliance-manual .device-track::after{content:'';flex:0 0 40px}
+.appliance-manual .device-track .device-slide{flex-basis:calc(100% - 52px)}
+.appliance-manual .device-media-button{border:0;border-radius:8px;overflow:hidden;background:#fff;cursor:zoom-in}
+.appliance-manual .device-media-button:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.appliance-manual .device-media-button .guide-image{height:auto;max-height:380px;padding:0;background:#fff;object-fit:contain}
+.appliance-manual .device-track .guide-image{height:clamp(208px,62vw,320px);padding:7px 7px 29px}
+.appliance-manual[data-media-kind=photos] .guide-image{background:var(--soft)}
+.guide-card-number{position:absolute;right:10px;bottom:7px;padding:4px 8px;border-radius:999px;background:#35332fee;color:white;font:600 11px/1.15 var(--latin);letter-spacing:.06em;font-variant-numeric:tabular-nums;pointer-events:none}
 .appliance-manual .device-slide figcaption{padding:8px 0 0;font-size:13px;font-weight:700;line-height:1.55}
-.appliance-manual .device-carousel-controls{grid-template-columns:minmax(0,1fr) 44px auto 44px;gap:8px;margin-top:4px}
-.guide-swipe-hint{color:var(--muted);font-size:13px;font-weight:600}
-.appliance-manual .device-media-button .guide-image{height:auto}
-.appliance-manual .media-expand{width:24px;height:24px;bottom:3px;right:3px;font-size:16px}
-.ac-guide .appliance-manual{margin-top:12px;padding-top:0;border:0}
-.ac-guide .appliance-manual .guide-image{max-height:clamp(215px,34svh,305px)}
+.guide-swipe-row{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:0 0 8px}
+.guide-swipe-hint{display:inline-flex;align-items:center;gap:6px;color:var(--muted);font:600 10px/1.2 var(--latin);letter-spacing:.09em}
+.guide-swipe-hint svg{width:20px;height:16px}
+.guide-pointer-nav{display:none}
+@media(pointer:fine){
+  .guide-pointer-nav{display:flex;gap:4px;margin-right:auto}
+  .guide-pointer-nav button{min-width:36px;min-height:32px;border:1px solid var(--line);border-radius:4px}
+  .guide-pointer-nav button:disabled{opacity:.35}
+}
 .lightbox-route-overlay>.guide-image{width:100%;height:100%;background:var(--paper)}
 .appliance-sources{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
 .manual-source-list{list-style:none;margin:0;padding:0}

@@ -77,17 +77,21 @@
   function entranceHighlight(){
     return '<svg class="entrance-highlight" viewBox="0 0 1350 1800" fill="none" aria-hidden="true" focusable="false"><circle class="entrance-ring-halo" cx="635" cy="1492" r="150"/><circle class="entrance-ring" cx="635" cy="1492" r="150"/></svg>';
   }
-  function deviceCarousel(c,slides){
-    const key=c.id;
+  function deviceCarousel(key,c,slides,label){
     visualSets[key]={title:c.title,slides};
-    const figures=slides.map((slide,i)=>`<figure class="device-slide" ${i?'inert aria-hidden="true"':''}>
-      <button class="device-media-button" type="button" data-device-media="${esc(key)}:${i}" aria-label="${text(slide.title)} · ${tr('zoomIn')}">${guideImage(slide,slide.view)}<span class="media-expand" aria-hidden="true">↗</span></button>
+    const total=String(slides.length).padStart(2,'0'),multiple=slides.length>1;
+    const figures=slides.map((slide,i)=>`<figure class="device-slide">
+      <button class="device-media-button" type="button" data-device-media="${esc(key)}:${i}" tabindex="${i?-1:0}" aria-label="${i+1} / ${slides.length} · ${text(slide.title)} · ${tr('zoomIn')}">${guideImage(slide,slide.view)}${multiple?`<span class="guide-card-number" aria-hidden="true">${String(i+1).padStart(2,'0')} / ${total}</span>`:''}</button>
       <figcaption>${text(slide.title)}</figcaption>
     </figure>`).join('');
-    if(slides.length===1)return `<div class="manual-single">${figures}</div>`;
+    if(!multiple)return `<div class="manual-single">${figures}</div>`;
     return `<div class="device-visual">
-      <div class="device-track" data-device-track="${esc(key)}" tabindex="0" role="group" aria-label="${text(c.title)} · ${tr('illustratedGuide')}">${figures}</div>
-      <div class="device-carousel-controls"><span class="guide-swipe-hint">${text(D.applianceUI.swipe)}</span><button type="button" data-guide-shift="-1" class="carousel-arrow" aria-label="${tr('guidePrevious')}" disabled>←</button><span class="device-page" data-guide-page role="status" aria-label="${tr('guidePage')}">01 / ${String(slides.length).padStart(2,'0')}</span><button type="button" data-guide-shift="1" class="carousel-arrow" aria-label="${tr('guideNext')}">→</button></div>
+      <div class="guide-swipe-row">
+        <div class="guide-pointer-nav"><button type="button" data-guide-shift="-1" aria-label="${tr('guidePrevious')}" disabled>←</button><button type="button" data-guide-shift="1" aria-label="${tr('guideNext')}">→</button></div>
+        <span class="guide-swipe-hint" aria-hidden="true" lang="en">SWIPE <svg viewBox="0 0 24 18" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M2 9h20M7 4 2 9l5 5m10-10 5 5-5 5"/></svg> LEFT / RIGHT</span>
+      </div>
+      <div class="device-track" data-device-track="${esc(key)}" tabindex="0" role="region" aria-label="${text(c.title)} · ${text(label)} · ${text(D.applianceUI.swipe)}">${figures}</div>
+      <span class="sr-only" data-guide-page role="status" aria-label="${tr('guidePage')}">01 / ${total}</span>
     </div>`;
   }
   function deviceSlideOffset(track,slide){return slide.offsetLeft-track.firstElementChild.offsetLeft;}
@@ -99,7 +103,7 @@
     const root=track.closest('.device-visual');
     $('[data-guide-page]',root).textContent=`${String(index+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
     $('[data-guide-shift="-1"]',root).disabled=index===0;$('[data-guide-shift="1"]',root).disabled=index===slides.length-1;
-    slides.forEach((slide,i)=>{slide.inert=i!==index;slide.setAttribute('aria-hidden',String(i!==index))});
+    slides.forEach((slide,i)=>{$('.device-media-button',slide).tabIndex=i===index?0:-1});
     fitDeviceTrack(track);
   }
   function moveDeviceCarousel(root,index){
@@ -353,15 +357,19 @@
     const [width,height]=crop?crop.slice(2):slide.photo!==undefined?D.photoSizes[slide.photo]:[slide.width,slide.height];
     return `<figure class="guide-figure${primary?' guide-figure-primary':''}" style="--guide-ratio:${(width+gutter*2)/height}">${guideImage(slide,{crop,alt,eager,marks,radius,gutter})}${caption?`<figcaption>${text(slide.title)}</figcaption>`:''}</figure>`;
   }
-  function manualGuide(c,slides,headingTag='h2'){
+  function manualGuide(c,slides,photos=false,headingTag='h2'){
     if(!slides.length)return '';
-    const u=D.applianceUI,label=slides[0].manual?u.manual:slides[0].manufacturer?u.manufacturer:u.stayGuide;
-    return `<section class="appliance-manual" aria-labelledby="manual-title-${c.id}">
-      <${headingTag} id="manual-title-${c.id}">${text(label)}</${headingTag}>
-      ${c.id==='hob'?`<p class="manual-note">${text(D.applianceUI.hobManualNote)}</p>`:''}
-      ${deviceCarousel(c,slides)}
+    const u=D.applianceUI,key=photos?c.id+'-photos':c.id;
+    const hasManual=slides.some(slide=>slide.manual),hasIllustration=slides.some(slide=>slide.illustration);
+    const label=photos?u.photos:hasManual?(hasIllustration?u.illustratedManual:u.manual):slides[0].manufacturer?u.manufacturer:u.stayGuide;
+    return `<section class="appliance-manual" data-media-kind="${photos?'photos':'guide'}" aria-labelledby="manual-title-${key}">
+      <div class="guide-deck-heading"><${headingTag} id="manual-title-${key}">${text(label)}</${headingTag}>
+        ${slides.length>1?`<span class="guide-total">${text(u.total).replace('{n}',String(slides.length))}</span>`:''}</div>
+      ${deviceCarousel(key,c,slides,label)}
+      ${c.id==='hob'&&!photos?`<p class="manual-note">${text(u.hobManualNote)}</p>`:''}
     </section>`;
   }
+  const guideArtwork=slide=>slide.manual||slide.manufacturer||slide.illustration;
   function applianceSources(c){
     if(!c.model&&!c.links?.length)return '';
     return `<div class="appliance-sources">
@@ -394,27 +402,26 @@
   function applianceDeviceGuide(c){
     const u=D.applianceUI,isAc=c.id.endsWith('-ac');
     const slides=D.deviceMedia[c.id];
-    const primary=c.id==='coffee'?slides.find(slide=>slide.file?.endsWith('manual-coffee-buttons.svg')):slides[0];
-    const official=slides.filter(slide=>slide!==primary&&(slide.manual||slide.manufacturer));
-    const supporting=slides.filter(slide=>slide!==primary&&!slide.manual&&!slide.manufacturer);
+    const artwork=slides.filter(guideArtwork);
+    const photos=slides.filter(slide=>!guideArtwork(slide));
     const {controlCrop,controlMarks,controlAlt,controlGutter,controlRadius}=D.applianceCatalog[c.id]||{};
     const markedStepCount=isAc?3:controlMarks?Math.max(...controlMarks.map(([step])=>step)):c.steps.length;
     const steps=c.steps.slice(0,markedStepCount),notes=c.steps.slice(markedStepCount);
     const view={crop:controlCrop,marks:controlMarks,gutter:controlGutter,radius:controlRadius,alt:t(controlAlt||u.controlLabels[c.id]||c.title),eager:true};
-    const staySlides=!official.length&&supporting.length;
-    const photo=staySlides?manualGuide(c,[{...primary,view,title:primary.title===D.ui.guidePhoto?(u.controlLabels[c.id]||c.title):primary.title},...supporting]):
-      guideFigure(primary,{...view,primary:true,caption:c.id==='kettle'});
-    return `${isAc?`<p class="ac-remote-hint">${text(c.text)}</p>`:photo}
+    if(photos.length&&controlCrop){
+      const first=photos[0];
+      photos[0]={...first,view,title:first.title===D.ui.guidePhoto?(u.controlLabels[c.id]||c.title):first.title};
+    }
+    return `${manualGuide(c,artwork)}
+      ${isAc?`<p class="ac-remote-hint">${text(c.text)}</p>`:''}
       <section class="appliance-instructions" aria-labelledby="appliance-instructions-title">
         <h2 id="appliance-instructions-title"${isAc?' class="sr-only"':''}>${text(u.instructions)}</h2>
         <ol class="steps${controlMarks?' control-steps':''}" role="list">${steps.map(step=>`<li>${text(step)}</li>`).join('')}</ol>
-        ${isAc?photo:''}
         ${notes.map(note=>`<p class="control-note">${text(note)}</p>`).join('')}
         ${isAc?'':`<p class="appliance-intro">${text(c.text)}</p>`}
       </section>
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
-      ${manualGuide(c,official)}
-      ${!staySlides&&supporting.length?`<div class="appliance-visual">${supporting.map(slide=>guideFigure(slide,{caption:slide.title!==D.ui.guidePhoto})).join('')}</div>`:''}
+      ${manualGuide(c,photos,true)}
       ${applianceSources(c)}`;
   }
   function appliancesPage(){
@@ -457,19 +464,17 @@
   function guideCard(c,i){
     const id=c.id?'device-'+c.id:'guide-'+route+'-'+i;
     const slides=D.deviceMedia[c.id]||[];
-    const [controls]=slides;
-    const installed=slides.find(slide=>slide!==controls&&slide.photo!==undefined);
-    const photo=installed?.photo??(controls?null:c.image);
+    const installed=slides.filter(slide=>!guideArtwork(slide)).map(slide=>slide.photo===58?{...slide,view:{crop:[105,90,1140,340]}}:slide);
     return `<article class="info-article" id="${id}" tabindex="-1">
       <div class="article-heading"><span>${String(i+1).padStart(2,'0')}</span><h2>${text(c.title)}</h2></div>
       ${c.location?`<p class="device-location">${tr('locationLabel')} · ${text(c.location)}</p>`:''}
-      ${controls&&!controls.manual?guideFigure(controls,{alt:t(c.title),primary:true}):''}
+      ${manualGuide(c,slides.filter(guideArtwork),false,'h3')}
       <p>${text(c.text)}</p>
       ${route==='wifi'&&i===0?`<div class="wifi-network-grid">${D.wifiNetworks.map(n=>`<div class="wifi-network"><small>${esc(n.band)}</small><code>${esc(n.name)}</code><button class="copy-button" data-copy="${esc(n.name)}">${tr('copyNetwork')} <span aria-hidden="true">⧉</span></button></div>`).join('')}</div>`:''}
       ${c.steps.length?`<ol class="steps">${c.steps.map(s=>`<li>${text(s)}</li>`).join('')}</ol>`:''}
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
-      ${photo!==null?guideFigure({photo,title:D.captions[photo]},{crop:photo===57?[118,497,1158,432]:photo===58?[105,90,1140,340]:undefined}):''}
-      ${manualGuide(c,slides.filter(slide=>slide.manual),'h3')}
+      ${manualGuide(c,installed,true,'h3')}
+      ${!slides.length&&c.image!=null?guideFigure({photo:c.image,title:D.captions[c.image]},{crop:c.image===57?[118,497,1158,432]:undefined}):''}
       ${applianceSources(c)}</article>`;
   }
   function checkinPage(){

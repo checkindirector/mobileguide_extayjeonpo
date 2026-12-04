@@ -81,6 +81,7 @@
   for(const c of [...cards,...D.guides.laundry.cards].filter(c=>c.id)){
     const slides=[];
     if(c.id==='coffee'){
+      slides.push({file:'assets/images/guide-coffee-c30-illustration.webp',width:1128,height:752,illustration:true,title:L('에센자 미니 C30 · 본체 일러스트','Essenza Mini C30 · machine illustration','エッセンサ ミニ C30・本体イラスト','Essenza Mini C30 · 机身插画','Essenza Mini C30 · 機身插畫')});
       const figures=[['overview',304,235,L('공식 설명서 · 에센자 미니 C30 구성','Official manual · Essenza Mini C30 overview','公式説明書・Essenza Mini C30の構成','官方说明书・Essenza Mini C30结构','官方說明書・Essenza Mini C30結構')],['capsule',98,115,L('레버를 올리고 캡슐 1개 넣기','Lift the lever and insert one capsule','レバーを上げてカプセルを1個入れる','抬起手柄放入一颗胶囊','抬起手把放入一顆膠囊')],['cup',94,115,L('레버를 닫고 컵 놓기','Close the lever and place a cup','レバーを閉じてカップを置く','合上手柄并放好杯子','合上手把並放好杯子')],['buttons',86,62,L('작은 컵 40mL · 큰 컵 110mL','Small cup 40 mL · large cup 110 mL','小カップ40mL・大カップ110mL','小杯40mL・大杯110mL','小杯40mL・大杯110mL')]];
       for(const [name,width,height,title] of figures)slides.push({file:`assets/images/manual-coffee-${name}.svg`,width,height,title,source:c.links[0].url,manual:true});
     }else if(manuals[c.id]){
@@ -93,7 +94,7 @@
     }
     else if(c.image!==null)slides.push({photo:c.image,title:D.ui.guidePhoto,keys:manuals[c.id]?undefined:D.deviceDiagrams[c.id]});
     if(c.id==='microwave')slides.push({photo:12,title:L('위쪽 TIME · 아래쪽 POWER','TIME above · POWER below','上段 TIME・下段 POWER','上方 TIME · 下方 POWER','上方 TIME · 下方 POWER')});
-    if(c.id==='kettle')slides.push({file:'assets/images/guide-kettle-illustration.webp',width:1536,height:1024,title:L('기본 사용 예시 · 안내 일러스트','Basic use · guide illustration','基本的な使い方・案内イラスト','基本使用示意图','基本使用示意圖'),keys:D.deviceDiagrams.kettle});
+    if(c.id==='kettle')slides.push({file:'assets/images/guide-kettle-illustration.webp',width:1536,height:1024,illustration:true,title:L('기본 사용 예시 · 안내 일러스트','Basic use · guide illustration','基本的な使い方・案内イラスト','基本使用示意图','基本使用示意圖'),keys:D.deviceDiagrams.kettle});
     if(c.id==='water')slides.push({file:'assets/images/guide-water-official.webp',width:1000,height:1000,title:L('제조사 공식 제품 사진 · 출수 조작부','Official product image · dispensing controls','メーカー公式写真・出水操作部','厂商官方产品图・出水控制区','廠商官方產品圖・出水控制區'),source:c.links[0].url,keys:D.deviceDiagrams[c.id]});
     D.deviceMedia[c.id]=slides;
   }
@@ -121,8 +122,11 @@
     manufacturer:L('제조사 조작 안내','Manufacturer’s guide','メーカーの操作ガイド','厂商操作指南','廠商操作指南'),
     stayGuide:L('숙소 사용 안내','Guide for this stay','宿での使い方','住宿使用指南','住宿使用指南'),
     swipe:L('좌우로 넘겨 보기','Swipe to browse','左右にスワイプ','左右滑动查看','左右滑動查看'),
+    total:L('총 {n}장','{n} images','全{n}枚','共{n}张','共{n}張'),
+    photos:L('실물 사진','Device photos','実物写真','实物照片','實物照片'),
+    illustratedManual:L('일러스트와 공식 설명서','Illustration & official manual','イラストと公式説明書','插画与官方说明书','插畫與官方說明書'),
     source:L('제조사 자료','Manufacturer references','メーカー資料','厂商资料','廠商資料'),
-    hobManualNote:L('설명서의 작동 예시입니다. 숙소에서는 위에 보이는 2구 조작부를 사용하세요.','The manual illustrates the operating sequence. Use the two-zone panel shown above at the stay.','説明書の操作例です。宿では上にある2口コンロの操作部を使ってください。','说明书展示操作示例。请使用上方所示的住宿内双灶操作面板。','說明書展示操作示例。請使用上方所示的住宿內雙爐操作面板。'),
+    hobManualNote:L('숙소에서는 2구 조작부를 사용합니다. 실제 조작부는 아래 사진에서 확인하세요.','The stay has a two-zone hob. See the installed hob in the photo below.','宿では2口コンロを使います。実際の操作部は下の写真で確認できます。','住宿内使用双灶，请参看下方实物照片。','住宿內使用雙爐，請參看下方實物照片。'),
     support:L('작동이 어렵다면','Need help using it?','操作にお困りの場合','使用遇到问题？','使用遇到問題？')
   };
   D.applianceSpaces=[
