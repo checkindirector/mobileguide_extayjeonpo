@@ -107,15 +107,24 @@
     s('f1963','F1963','F1963','culture','SUYEONG','부산 수영구 구락로123번길 20',L('옛 와이어 공장이 전시와 책, 카페가 있는 문화 공간으로.','A former wire factory with art, books and cafés.','ワイヤー工場跡にアート、本、カフェが集う文化空間。','旧钢丝厂变成展览、书店与咖啡馆的文化空间。','舊鋼絲廠變成展覽、書店與咖啡館的文化空間。'),indoor,visit(372,'201001001000')),
     s('maritime','국립해양박물관','Korea National Maritime Museum','culture','YEONGDO','부산 영도구 해양로301번길 45',L('바다의 역사와 문화를 알아보는 실내 나들이.','An indoor outing through maritime history and culture.','海の歴史と文化に出会う屋内のお出かけ。','在室内了解海洋的历史与文化。','在室內了解海洋的歷史與文化。'),indoor,visit(257,'201001001000'))
   ];
+  // Walking ranges refer to the journey between stops, excluding time spent sightseeing.
+  const onFoot=minutes=>L(`도보 약 ${minutes}분`,`Walk · about ${minutes} min`,`徒歩 約${minutes}分`,`步行约${minutes}分钟`,`步行約${minutes}分鐘`);
+  D.courseWaypoints={
+    park:{title:L('부산시민공원 남문','Busan Citizens Park · South Gate','釜山市民公園 南門','釜山市民公园南门','釜山市民公園南門'),query:'부산시민공원 남문'},
+    blueline:{title:L('블루라인파크 미포정거장','Blueline Park · Mipo Station','ブルーラインパーク 尾浦駅','蓝线公园尾浦站','藍線公園尾浦站'),query:'해운대 블루라인파크 미포정거장'}
+  };
   D.dayCourses=[
-    {shortTitle:L('전포 골목','Jeonpo walk','田浦の街歩き','田浦街区','田浦街區'),cover:'jeonpo',title:L('가까운 동네에서 하루','A day near home','近所で過ごす一日','在附近度过一天','在附近度過一天'),
-      lead:L('부전시장에서 간식을 고르고, 공원 산책 끝에 전포 골목에서 커피 한 잔.','Pick up a snack at Bujeon Market, stroll through the park and finish with coffee in Jeonpo.','釜田市場でおやつを買い、公園を散歩したら田浦の路地でコーヒーを。','在釜田市场买点小吃，穿过公园，到田浦巷子里喝杯咖啡。','在釜田市場買點小吃，穿過公園，到田浦巷子裡喝杯咖啡。'),stops:['market','park','jeonpo']},
-    {shortTitle:L('해운대 바다','Haeundae coast','海雲台の海辺','海云台海岸','海雲臺海岸'),cover:'blueline',title:L('해운대에서 바다 산책','A Haeundae coastal day','海雲台で海辺の散歩','海云台海边散步','海雲臺海邊散步'),
-      lead:L('동백섬의 솔길과 해운대 백사장을 거쳐, 바다열차 창가에서 다시 보는 해안선.','Follow the pines on Dongbaekseom and the sand at Haeundae, then see the coastline from the beach train.','冬柏島の松林と海雲台の砂浜を歩き、海辺列車の窓から海岸線をもう一度。','走过冬柏岛的松林与海云台沙滩，再从海岸列车的窗边看海。','走過冬柏島的松林與海雲臺沙灘，再從海岸列車的窗邊看海。'),stops:['dongbaek','haeundae','blueline']},
-    {shortTitle:L('남포 시장','Nampo markets','南浦の市場','南浦市场','南浦市場'),cover:'gukje',title:L('시장과 오래된 골목','Markets and old-town lanes','市場と古い路地','市场与老巷','市場與老巷'),
-      lead:L('자갈치의 생선 가판대에서 깡통시장 먹거리 골목으로. 마지막엔 용두산공원으로 올라보세요.','Browse the fish stalls at Jagalchi and the food lanes of Kkangtong Market, then head up to Yongdusan Park.','チャガルチの魚売り場からカントン市場の食べ歩き通りへ。最後は龍頭山公園に上ります。','从札嘎其的鱼摊逛到罐头市场的小吃巷，最后登上龙头山公园。','從札嘎其的魚攤逛到罐頭市場的小吃巷，最後登上龍頭山公園。'),stops:['jagalchi','gukje','bupyeong','yongdusan']},
-    {shortTitle:L('영도 산책','Yeongdo culture','影島の文化散歩','影岛文化漫步','影島文化漫步'),cover:'huinnyeoul',title:L('영도의 문화와 바다','Culture and coast on Yeongdo','影島の文化と海','影岛的文化与海','影島的文化與海'),
-      lead:L('흰여울 골목에서 바다를 내려다보고, 국립해양박물관에서 부산의 바다 이야기를 만나는 오후.','Look out to sea from Huinnyeoul’s hillside lanes, then explore maritime stories at the National Maritime Museum.','ヒンヨウルの路地から海を眺め、国立海洋博物館で海の物語に触れる午後。','从白浅文化村的巷子俯瞰大海，再到国立海洋博物馆了解海洋故事。','從白淺文化村的巷子俯瞰大海，再到國立海洋博物館了解海洋故事。'),stops:['huinnyeoul','maritime']}
+    {cover:'jeonpo',title:L('시장에서 전포 카페까지','Market to Jeonpo cafés','市場から田浦のカフェへ','从市场到田浦咖啡街','從市場到田浦咖啡街'),
+      stops:['market','park','jeonpo'],legs:[onFoot('10–15'),onFoot('20–30')]},
+    {cover:'blueline',title:L('해운대에서 바다 산책','A Haeundae coast walk','海雲台で海辺の散歩','海云台海边散步','海雲臺海邊散步'),
+      stops:['dongbaek','haeundae','blueline'],legs:[onFoot('20–30'),onFoot('15–25')]},
+    {cover:'gukje',title:L('시장과 오래된 골목','Markets and old lanes','市場と古い路地','市场与老巷','市場與老巷'),
+      stops:['jagalchi','gukje','bupyeong','yongdusan'],legs:[onFoot('8–12'),onFoot('3–5'),onFoot('10–15')]},
+    {cover:'huinnyeoul',title:L('흰여울과 영도의 바다','The coast of Yeongdo','ヒンヨウルと影島の海','白浅村与影岛海岸','白淺村與影島海岸'),
+      stops:['huinnyeoul','maritime'],
+      legs:[L('시티투어버스 그린라인 · 약 24분','City Tour Green Line bus · about 24 min','シティツアーバス グリーンライン 約24分','城市观光巴士绿线 · 约24分钟','城市觀光巴士綠線 · 約24分鐘')],
+      note:L('수–일 운행 · 전용 승차권 필요 · 대기시간 별도','Wed–Sun · Tour ticket required · Allow for waiting','水〜日運行・専用乗車券が必要・待ち時間別','周三至周日运营 · 需观光车票 · 不含候车时间','週三至週日行駛 · 需觀光車票 · 不含候車時間'),
+      timetable:'https://citytourbusan.com/m/01course/04.php'}
   ];
   D.localPhotos={
     jeonpo:{file:'assets/images/local-jeonpo.webp',source:'https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA012039',credit:'하이픈그룹 · 부산관광공사'},
