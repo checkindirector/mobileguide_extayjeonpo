@@ -115,12 +115,16 @@
   };
   D.dayCourses=[
     {cover:'jeonpo',title:L('시장에서 전포 카페까지','Market to Jeonpo cafés','市場から田浦のカフェへ','从市场到田浦咖啡街','從市場到田浦咖啡街'),
+      meta:L('전포 · 도보','Jeonpo · Walk','田浦 · 徒歩','田浦 · 步行','田浦 · 步行'),
       stops:['market','park','jeonpo'],legs:[onFoot('10–15'),onFoot('20–30')]},
     {cover:'blueline',title:L('해운대에서 바다 산책','A Haeundae coast walk','海雲台で海辺の散歩','海云台海边散步','海雲臺海邊散步'),
+      meta:L('해운대 · 도보','Haeundae · Walk','海雲台 · 徒歩','海云台 · 步行','海雲臺 · 步行'),
       stops:['dongbaek','haeundae','blueline'],legs:[onFoot('20–30'),onFoot('15–25')]},
     {cover:'gukje',title:L('시장과 오래된 골목','Markets and old lanes','市場と古い路地','市场与老巷','市場與老巷'),
+      meta:L('남포 · 도보','Nampo · Walk','南浦 · 徒歩','南浦 · 步行','南浦 · 步行'),
       stops:['jagalchi','gukje','bupyeong','yongdusan'],legs:[onFoot('8–12'),onFoot('3–5'),onFoot('10–15')]},
     {cover:'huinnyeoul',title:L('흰여울과 영도의 바다','The coast of Yeongdo','ヒンヨウルと影島の海','白浅村与影岛海岸','白淺村與影島海岸'),
+      meta:L('영도 · 버스','Yeongdo · Bus','影島 · バス','影岛 · 巴士','影島 · 巴士'),
       stops:['huinnyeoul','maritime'],
       legs:[L('시티투어버스 그린라인 · 약 24분','City Tour Green Line bus · about 24 min','シティツアーバス グリーンライン 約24分','城市观光巴士绿线 · 约24分钟','城市觀光巴士綠線 · 約24分鐘')],
       note:L('수–일 운행 · 전용 승차권 필요 · 대기시간 별도','Wed–Sun · Tour ticket required · Allow for waiting','水〜日運行・専用乗車券が必要・待ち時間別','周三至周日运营 · 需观光车票 · 不含候车时间','週三至週日行駛 · 需觀光車票 · 不含候車時間'),
