@@ -10,7 +10,7 @@
 
 | 기기 | 확인 모델 | 공식 자료 및 적용 범위 |
 | --- | --- | --- |
-| 거실 에어컨 | 삼성, 설치 모델 미기재 | [삼성 시스템 에어컨 리모컨 안내](https://www.samsungsvc.co.kr/solution/1861712), 숙소 실제 리모컨 사진 기준 |
+| 거실 에어컨 | 삼성, 설치 모델 미기재 | [삼성 시스템 에어컨 냉방·온도·풍량 안내](https://www.samsungsvc.co.kr/solution/189484), 숙소 실제 리모컨 사진 기준 |
 | 침실 에어컨 | 캐리어, 설치 모델 미기재 | [캐리어 공식 설명서 검색](https://www.carriercs.co.kr/manual), 특정 모델 PDF로 단정하지 않음 |
 | 실링팬 | 기기 모델 미기재, 리모컨 DAYON 표기 | 실제 리모컨 사진으로 풍속·정지·조명·전체종료 안내 |
 | 바닥 온열기 | UTH-170 | [우리엘 공식 제품 안내](https://uriel.kr/products?category=heating&id=DEVICE_d04c79f9-9a1b-4582-b907-1e7f19ec081c), 실제 조작부 사진 |
@@ -26,6 +26,10 @@
 | 건조기 | Samsung DV20CB8600BW | [공식 모델 지원](https://www.samsung.com/sec/support/model/DV20CB8600BW/)에서 연결된 [공식 제품군 PDF](https://downloadcenter.samsung.com/content/UM/202610/20261013140944003/OID64570_IB_DV8000CK_SimpleUX_KO_261006.pdf), 21쪽 조작부 그림 발췌·캐러셀 적용 |
 
 모든 기기에 정확한 모델의 공식 PDF가 확보된 상태는 아니다. 모델 미기재 또는 PDF 미공개 기기는 현장 사진과 확인 가능한 기본 조작을 사용했다. 추후 실물 모델 라벨·종이 설명서가 확보되면 해당 자료로 보완할 수 있다.
+
+## 2026-12-05 본문 반영
+
+제조사 자료가 연결된 기기 10종의 게스트용 조작 설명을 상세 화면에 넣었다. 기존 출처 URL은 기기 데이터에 보관한다. 커피머신 종료 방법은 [네스프레소 에센자 미니 설명서 8쪽](https://www.nespresso.com/shared_res/manuals/essenza-mini/2017/UM_NESPRESSO_ESSENZA_MINI_BREVILLE_PROD_WEB_2017_02_20.pdf#page=8), 쿡탑 잠금 해제는 하츠 설명서 본문 15쪽, 바닥난방 표시등은 UTH-170 설명서 PDF 4쪽을 참고했다.
 
 ## 관광 사진
 

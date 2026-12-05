@@ -220,11 +220,23 @@ body[data-route="transport"] .travel-alert>strong{font-size:14px;font-weight:800
 .search-field{padding:5px 12px;background:var(--soft);border:0;border-radius:3px}
 .search-field:focus-within{outline:2px solid var(--gold);outline-offset:2px}
 .search-field input{font-size:15px;font-weight:600}
-.day-courses{background:var(--soft)}
+.day-courses{padding-block:24px 32px;background:var(--soft)}
 .day-courses>h2,.discovery-list-title{font-size:24px;font-weight:800;line-height:1.4}
-.course-accordion summary,.course-accordion summary>span:not(.course-preview){font-size:16px;font-weight:800;line-height:1.5}
-.course-accordion summary>span.course-preview{font-size:13px;font-weight:600;line-height:1.6}
-.course-accordion li{font-size:15px;font-weight:600;line-height:1.75}
+.course-skip{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0;color:var(--gold);font-size:14px;font-weight:700}
+.course-cards{display:grid;gap:22px;margin-top:6px}
+.course-card{min-width:0;background:var(--paper);border-radius:6px;overflow:hidden}
+.course-photo{display:block;width:100%;padding:0;cursor:zoom-in}
+.course-photo img{display:block;width:100%;height:auto;aspect-ratio:2 / 1;object-fit:cover}
+.course-photo:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.course-body{padding:17px 16px 10px}
+.course-kicker{color:var(--gold);font:700 11px/1.45 var(--latin);letter-spacing:.1em}
+.course-body h3{margin:4px 0 6px;font-size:21px;line-height:1.35;font-weight:800}
+.course-lead{margin:0;color:var(--ink);font-size:15px;line-height:1.6;word-break:keep-all}
+.course-stops{display:flex;flex-wrap:wrap;gap:0 14px;margin:12px 0 0;padding:5px 0 0;border-top:1px solid var(--line);list-style:none}
+.course-stops li{min-width:0;max-width:100%}
+.course-stops a{display:inline-flex;align-items:center;gap:5px;min-height:44px;font-size:13px;font-weight:700;line-height:1.4;color:var(--accent)}
+.course-sequence{display:grid;place-items:center;flex:none;width:18px;height:18px;border-radius:50%;background:var(--gold-tint);font:700 11px/1 var(--latin)}
+.course-stops i{color:var(--gold);font-style:normal}
 .gallery-section.section{padding:28px var(--gutter) 38px}
 .gallery-reference-head{margin:0 0 12px;padding:0;border:0}
 .gallery-reference-head>p{font-family:var(--latin);font-size:12px;font-weight:600;line-height:1.5;color:var(--accent);margin-bottom:12px}
@@ -541,9 +553,10 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
   .guide-pointer-nav button:disabled{opacity:.35}
 }
 .lightbox-route-overlay>.guide-image{width:100%;height:100%;background:var(--paper)}
-.appliance-sources{margin-top:20px;padding-top:12px;border-top:1px solid var(--line)}
-.manual-source-list{list-style:none;margin:0;padding:0}
-.manual-source-list a{min-height:44px;font-size:13px;font-weight:600;text-underline-offset:3px}
+.device-tip{margin-top:18px;padding:16px;background:var(--soft);border-radius:4px}
+.device-tip h3{margin:0 0 6px;font-size:16px;line-height:1.45;font-weight:800}
+.device-tip p{margin:0;font-size:15px;line-height:1.65;word-break:keep-all}
+#appliance-guide>.appliance-model,.guide-content .info-article>p.appliance-model{margin:14px 0 0;color:var(--muted);font-size:13px}
 .appliance-support{margin-top:26px;padding:18px 16px;background:var(--soft)}
 .appliance-support h2{font-size:18px;font-weight:800;line-height:1.4}
 .appliance-support p{margin:10px 0;font-size:15px;font-weight:600;line-height:1.65;color:var(--muted)}

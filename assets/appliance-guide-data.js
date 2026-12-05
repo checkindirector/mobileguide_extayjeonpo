@@ -42,7 +42,7 @@
   find('kettle').model='HUBIC · DUAL HAND DRIP';find('kettle').links=[];
   const washer=D.guides.laundry.cards.find(c=>c.id==='washer');washer.links=[link('https://gscs-b2c.lge.com/open/downloadFile?fileId=GPTVVT8wITxbHeWAQIOYsA',L('LG F9WTB 공식 설명서 PDF','LG F9WTB official manual PDF','LG F9WTB公式説明書PDF','LG F9WTB官方说明书PDF','LG F9WTB官方說明書PDF'))];
   const dryer=D.guides.laundry.cards.find(c=>c.id==='dryer');dryer.links=[link('https://downloadcenter.samsung.com/content/UM/202610/20261013140944003/OID64570_IB_DV8000CK_SimpleUX_KO_261006.pdf',L('삼성 DV20CB8600BW 공식 설명서 PDF','Samsung DV20CB8600BW official manual PDF','Samsung DV20CB8600BW公式説明書PDF','三星DV20CB8600BW官方说明书PDF','三星DV20CB8600BW官方說明書PDF'))];
-  washer.steps[2]=L('문을 닫고 전원을 켠 뒤 표준 또는 쾌속 코스를 고릅니다. 시작/일시정지 버튼을 1초간 눌러 세탁을 시작합니다.','Close the door, turn on the washer and choose Standard or Quick Wash. Hold Start/Pause for one second.','ドアを閉めて電源を入れ、標準またはスピードコースを選び、スタート／一時停止を1秒押します。','关门并开机，选择标准或快速洗涤，长按启动／暂停键1秒。','關門並開機，選擇標準或快速洗滌，長按啟動／暫停鍵1秒。');
+  washer.steps[2]=L('문을 닫고 전원을 켠 뒤 코스를 고릅니다. 시작/일시정지 버튼을 1초간 눌러 세탁을 시작합니다.','Close the door, switch on and choose a cycle. Hold Start/Pause for one second.','ドアを閉め、電源を入れてコースを選び、スタート／一時停止を1秒押します。','关门开机，选择程序，再按住启动／暂停键一秒。','關門開機，選擇行程，再按住啟動／暫停鍵一秒。');
   dryer.steps[2]=L('의류를 넣고 문을 닫은 뒤 전원을 켭니다. 다이얼로 건조 코스를 고르고 동작/일시정지 버튼을 길게 누릅니다.','Load the dryer, close the door and turn it on. Select a cycle with the dial, then press and hold Start/Pause.','洗濯物を入れてドアを閉め、電源を入れます。ダイヤルでコースを選び、運転／一時停止を長押しします。','放入衣物，关门并开机。转动旋钮选择程序，长按启动／暂停键。','放入衣物，關門並開機。轉動旋鈕選擇行程，長按啟動／暫停鍵。');
   const key=(ko,en,ja,zh,tw)=>L(ko,en,ja,zh,tw);
   const power=key('전원 켜기·끄기','Power on / off','電源入・切','开启或关闭电源','開啟或關閉電源');
@@ -117,7 +117,7 @@
       coffee:L('작은 컵 · 큰 컵 버튼','Espresso & Lungo buttons','小カップ・大カップボタン','小杯・大杯按钮','小杯・大杯按鈕'),
       'hot-water':L('욕실 수전 손잡이','Bathroom tap handle','洗面台の水栓レバー','浴室龙头手柄','浴室龍頭把手')
     },
-    model:L('기기 모델','Device model','機器の型番','设备型号','設備型號'),
+    model:L('기기 정보','Device information','機器情報','设备信息','設備資訊'),
     manual:L('공식 사용설명서','Official manual','公式取扱説明書','官方使用说明书','官方使用說明書'),
     manufacturer:L('제조사 조작 안내','Manufacturer’s guide','メーカーの操作ガイド','厂商操作指南','廠商操作指南'),
     stayGuide:L('숙소 사용 안내','Guide for this stay','宿での使い方','住宿使用指南','住宿使用指南'),
@@ -236,4 +236,48 @@
       D.deviceMedia[id].push({file:`assets/images/manual-${id}-${name}.webp`,width,height,title,showCaption:name!=='panel',manual,manufacturer:!manual,source:find(id).links[0].url});
     }
   }
+
+  // Guest-facing answers from the same source materials as the guide images.
+  D.deviceTips={
+    'living-ac':{
+      title:L('바람만 나오고 시원하지 않을 때','If the air is blowing but not cool','風は出るのに涼しくないとき','有风但不凉时','有風但不涼時'),
+      body:L('흰색 리모컨의 모드를 여러 번 눌러 화면에 ‘냉방’이 뜨면 멈추세요. 온도 −로 실내보다 낮게 맞추세요. 오른쪽 ‘바람’은 온도와 별개로 바람의 세기를 바꿉니다.','On the white remote, press Mode until the display shows 냉방 (Cool). Lower the target below room temperature with 온도 −. The 바람 rocker on the right changes fan speed independently.','白いリモコンのモードを繰り返し押し、「냉방」（冷房）で止めます。「온도 −」で室温より低く設定し、風量は右の「바람」で調節します。','反复按白色遥控器的模式键，直到显示「냉방」（制冷）。用「온도 −」把设定温度调到室温以下。右侧「바람」单独调节风速。','重複按白色遙控器的模式鍵，直到顯示「냉방」（冷氣）。用「온도 −」把設定溫度調到室溫以下。右側「바람」可單獨調整風速。')
+    },
+    floor:{
+      title:L('설정한 숫자가 다시 바뀌면','When the displayed number changes back','設定した温度と違う数字に戻ったら','设好的数字又变了','設定的數字又變了'),
+      body:L('▲·▼를 누를 때는 SET 표시와 함께 설정값이 뜹니다. 온도 조절 방식에서는 약 3초 뒤 현재 바닥 센서 온도로 돌아갑니다. 빨간 RUN이 켜져 있으면 가열 중입니다.','While you use ▲ or ▼, SET shows the value you are choosing. In temperature mode the display returns to the floor sensor reading after about three seconds. A red RUN light means heating.','▲・▼の操作中はSETが点灯し、設定値が表示されます。温度モードでは約3秒後に床センサーの現在温度に戻ります。赤いRUNは加熱中の印です。','按 ▲ 或 ▼ 时，SET 灯亮并显示设定值。温控模式下约三秒后会重新显示地板传感器温度。红色 RUN 灯亮表示正在加热。','按 ▲ 或 ▼ 時，SET 燈亮並顯示設定值。溫控模式下約三秒後會重新顯示地板感測器溫度。紅色 RUN 燈亮表示正在加熱。')
+    },
+    tv:{
+      title:L('HDMI나 ‘신호 없음’이 보일 때','If HDMI or “No signal” appears','HDMIや「信号なし」が表示されたら','出现 HDMI 或“无信号”时','出現 HDMI 或「無訊號」時'),
+      body:L('검정 삼성 리모컨의 집 모양 버튼을 누르면 홈 메뉴로 돌아갑니다. 하단 메뉴에서 시청할 앱을 고르세요. 찾는 앱이 보이지 않으면 Apps를 열어 보세요.','Press the house button on the black Samsung remote to return to Home. Choose an app from the bottom menu, or open Apps to find it.','黒いSamsungリモコンの家のボタンでホームに戻り、下のメニューからアプリを選びます。見つからないときはAppsを開きます。','按黑色三星遥控器的房子键返回主页。在底部菜单选择应用，找不到时打开 Apps。','按黑色三星遙控器的房子鍵回到首頁。在底部選單選擇應用程式，找不到時打開 Apps。')
+    },
+    'mobile-tv':{
+      title:L('전용 버튼이 없는 앱을 보려면','To open an app without a shortcut button','専用ボタンのないアプリを開くには','打开没有快捷键的应用','開啟沒有快捷鍵的應用程式'),
+      body:L('흰색 리모컨의 홈 버튼을 누른 뒤, 화면 상단의 ‘앱’으로 이동하세요. ‘내 앱’에서 원하는 서비스를 골라 가운데 확인 버튼을 누르세요.','Press Home on the white remote and move to Apps at the top of the screen. Under Your apps, highlight a service and press the center button.','白いリモコンのホームを押し、画面上部の「アプリ」へ。「マイアプリ」でサービスを選び、中央の決定ボタンを押します。','按白色遥控器的主页键，移到屏幕上方的“应用”。在“我的应用”中选中服务，按中间确认键。','按白色遙控器的首頁鍵，移到螢幕上方的「應用程式」。在「我的應用程式」中選好服務，按中央確認鍵。')
+    },
+    hob:{
+      title:L('전원만 눌리고 화력이 조절되지 않을 때','If only the power button responds','電源以外のボタンが反応しないとき','只有电源键有反应时','只有電源鍵有反應時'),
+      body:L('오른쪽 전원 버튼 옆에 자물쇠 표시가 켜져 있는지 보세요. 자물쇠 버튼을 약 2초 눌러 잠금을 풀고, 사용할 화구의 + 또는 −를 누르세요.','Look for the lock indicator beside the power button on the right. If lit, hold the lock for about two seconds, then adjust your cooking zone with + or −.','右端の電源の隣で鍵マークが点灯していたら、鍵ボタンを約2秒押して解除し、使うヒーターの＋・−で調節します。','查看右侧电源键旁的锁定指示灯。如果亮着，按住锁键约两秒解锁，再用对应炉区的 + 或 − 调节火力。','查看右側電源鍵旁的鎖定指示燈。如果亮著，按住鎖鍵約兩秒解鎖，再用對應爐區的 + 或 − 調整火力。')
+    },
+    microwave:{
+      title:L('두 다이얼의 눈금 읽기','Reading the two dials','2つのダイヤルの目盛り','两个旋钮的刻度','兩個旋鈕的刻度'),
+      body:L('아래 POWER의 DEFROST는 해동, M.HIGH는 일반 조리용입니다. 위 TIME의 숫자는 분 단위이고 눈금 한 칸은 2분입니다. 시간이 끝나면 종이 울리고 가열이 멈춥니다.','On the lower POWER dial use DEFROST for thawing or M.HIGH for regular cooking. The upper TIME dial is in minutes, with two minutes per marked interval. A bell rings when heating stops.','下のPOWERのDEFROSTは解凍、M.HIGHは通常の調理です。上のTIMEは分表示で1目盛りが2分です。終了するとベルが鳴り、加熱が止まります。','下方 POWER 的 DEFROST 用于解冻，M.HIGH 用于普通烹调。上方 TIME 以分钟计，每格两分钟，铃响即停止加热。','下方 POWER 的 DEFROST 用於解凍，M.HIGH 用於一般烹調。上方 TIME 以分鐘計，每格兩分鐘，鈴響即停止加熱。')
+    },
+    coffee:{
+      title:L('한 잔 내린 뒤 전원을 끄려면','To switch off after your coffee','抽出後に電源を切るには','萃取结束后如何关机','萃取結束後如何關機'),
+      body:L('커피가 다 나온 뒤 작은 컵과 큰 컵 버튼을 동시에 짧게 누르세요. 두 버튼의 불이 꺼지면 전원이 꺼진 상태입니다.','After the coffee has finished flowing, briefly press the small and large cup buttons together. Both lights go out when the machine switches off.','抽出が終わったら、小カップと大カップのボタンを同時に短く押します。両方のランプが消えたら電源は切れています。','咖啡流完后，同时短按小杯和大杯键。两个灯都熄灭即为关机。','咖啡流完後，同時短按小杯和大杯鍵。兩個燈都熄滅即為關機。')
+    },
+    water:{
+      title:L('컵에 맞는 물 받기','Match the portion to your cup','カップに合わせて注ぐには','按杯子大小接水','依杯子大小接水'),
+      body:L('파란 표시등은 냉수, 초록은 정수입니다. 작은 컵에는 120mL부터, 큰 컵이나 물병에는 용량을 확인한 뒤 250mL 또는 550mL를 선택하세요.','Blue indicates cold water and green indicates room-temperature water. Start at 120 mL for a small cup. Choose 250 or 550 mL only if your cup or bottle holds that much.','青いランプは冷水、緑は常温水です。小さなカップは120mLから。250mLや550mLは容器に入る量を確認してから選びます。','蓝灯是冷水，绿灯是常温水。小杯从120毫升开始，确认杯子或水瓶够大后再选择250或550毫升。','藍燈是冷水，綠燈是常溫水。小杯從120毫升開始，確認杯子或水瓶夠大後再選擇250或550毫升。')
+    },
+    washer:{
+      title:L('표준과 스피드워시 중 고르기','Choosing Standard or Speed Wash','標準とスピードウォッシュの選び方','选择标准或快速洗涤','選擇標準或快速洗滌'),
+      body:L('평소 세탁물은 전원을 켜면 선택되는 ‘표준’을 쓰세요. 가볍게 입은 셔츠 몇 벌처럼 오염이 적은 소량 세탁물은 ‘스피드워시’로 세탁할 수 있습니다. 이 코스는 최대 3kg입니다.','Standard is selected at power-on for everyday laundry. For a few lightly soiled items, choose 스피드워시 (Speed Wash), up to 3 kg.','普段の洗濯は電源を入れたときの「표준」（標準）で。軽い汚れのシャツ数枚なら「스피드워시」（スピードウォッシュ）が使えます。上限は3kgです。','日常衣物用开机默认的「표준」（标准）。少量轻污衣物可选「스피드워시」（快洗），此程序最多3公斤。','日常衣物可用開機預設的「표준」（標準）。少量輕污衣物可選「스피드워시」（快洗），此行程最多3公斤。')
+    },
+    dryer:{
+      title:L('건조가 끝났는데 일부가 축축하면','If part of a garment is still damp','一部がまだ湿っていたら','衣物局部仍然潮湿时','衣物局部仍然潮濕時'),
+      body:L('건조기 사용이 가능한 옷인지 라벨을 확인하세요. 축축한 부분을 바깥쪽으로 뒤집고 ‘시간건조’ 20분으로 추가 건조한 뒤 상태를 확인하세요.','Check that the garment allows tumble drying. Turn the damp part outward and select 시간건조 (Time Dry) for 20 minutes, then check again.','タンブル乾燥が可能な衣類か確認し、湿った部分を表に返します。「시간건조」（時間乾燥）を20分にして追加乾燥し、仕上がりを確認します。','确认衣物标签允许滚筒烘干。把潮湿处翻到外面，选择「시간건조」（定时烘干）20分钟，再检查干燥情况。','確認衣物標籤允許滾筒烘乾。把潮濕處翻到外面，選擇「시간건조」（定時烘乾）20分鐘，再檢查乾燥情況。')
+    }
+  };
 })();

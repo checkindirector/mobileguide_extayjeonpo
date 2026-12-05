@@ -429,12 +429,12 @@
     </div>`;
   }
   const guideArtwork=slide=>slide.manual||slide.manufacturer||slide.illustration;
-  function applianceSources(c){
-    if(!c.model&&!c.links?.length)return '';
-    return `<div class="appliance-sources">
-      ${c.model?`<p class="appliance-model">${text(D.applianceUI.model)} · ${esc(c.model)}</p>`:''}
-      ${c.links?.length?`<ul class="manual-source-list" aria-label="${text(D.applianceUI.source)}">${c.links.map(x=>`<li>${ext(x.url,text(x.title))}</li>`).join('')}</ul>`:''}
-    </div>`;
+  function deviceTip(c){
+    const tip=D.deviceTips[c.id];
+    return tip?`<aside class="device-tip"><h3>${text(tip.title)}</h3><p>${text(tip.body)}</p></aside>`:'';
+  }
+  function deviceModel(c){
+    return c.model?`<p class="appliance-model">${text(D.applianceUI.model)} · ${esc(c.model)}</p>`:'';
   }
   function applianceRow(id){
     const c=applianceCard(id);
@@ -476,7 +476,7 @@
       </section>
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
       ${manualGuide(c,photos,true)}
-      ${applianceSources(c)}`;
+      ${deviceTip(c)}${deviceModel(c)}`;
   }
   function appliancesPage(){
     const selected=applianceCard(applianceId);if(selected)return applianceDetail(selected);
@@ -527,7 +527,7 @@
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
       ${manualGuide(c,installed,true)}
       ${!slides.length&&c.image!=null?guideFigure({photo:c.image,title:D.captions[c.image]},{crop:c.image===57?[118,497,1158,432]:undefined}):''}
-      ${applianceSources(c)}</article>`;
+      ${deviceTip(c)}${deviceModel(c)}</article>`;
   }
   function checkinPage(){
     const g=D.guides.checkin,[arrival,luggage,departure]=g.cards;
@@ -650,11 +650,29 @@
     return total+items.map(x=>`<article class="discovery-item" id="place-${esc(x.id)}"><div class="discovery-meta"><span>${String(all.indexOf(x)+1).padStart(2,'0')} / ${esc(x.area)}</span><span>${text(categories[x.category])}</span></div><h2>${text(x.title)}</h2><p class="place-original" lang="${language==='ko'?'en':'ko'}">${esc(language==='ko'?x.nameEn:x.nameKo===t(x.title)?x.nameEn:x.nameKo)}</p>${D.localPhotos[x.id]?localPhoto(x.id,t(x.title),'place-feature-photo'):''}${x.menu?`<p class="place-menu">${text(x.menu)}</p>`:''}<p class="place-body">${text(x.body)}</p><div class="place-map-links">${ext(N(x.query),tr('naver'),'outline-button')}${ext(directions(x),tr('directions'),'outline-button')}</div><details class="place-details"><summary>${text(L('주소 · 영업정보','Address & opening information','住所・営業情報','地址与营业信息','地址與營業資訊'))}</summary><dl class="place-facts"><div><dt>${tr('addressLabel')}</dt><dd lang="ko">${esc(x.address)}</dd></div>${x.tip?`<div><dt>${tr('visitTip')}</dt><dd>${text(x.tip)}</dd></div>`:''}<div><dt>${tr('hoursLabel')}</dt><dd>${D.venueHours?.[x.id]?`<span class="hours-value">${esc(D.venueHours[x.id])}</span>`:''}${tr('checkOnMap')}</dd></div></dl>${ext(G(x.query),tr('google'))}${ext(x.source,tr('officialInfo'))}</details></article>`).join('');
   }
   function dayCourses(){
-    return `<section class="day-courses section"><p class="eyebrow">A DAY, WELL SPENT</p><h2>${tr('courses')}</h2><div class="course-accordion">${D.dayCourses.map(c=>`<details><summary><small>${esc(c.label)}</small><span>${text(c.title)}</span><span class="course-preview">${c.stops.map(id=>text(D.sights.find(x=>x.id===id).title)).join(' → ')}</span></summary><ol>${c.stops.map(id=>{const place=D.sights.find(x=>x.id===id);return `<li>${ext(N(place.query),text(place.title))}</li>`}).join('')}</ol></details>`).join('')}</div></section>`;
+    const cards=D.dayCourses.map(course=>{
+      const stops=course.stops.map(id=>D.sights.find(place=>place.id===id));
+      const cover=stops.find(place=>place.id===course.cover);
+      const photo=D.localPhotos[cover.id];
+      return `<article class="course-card">
+        <button class="course-photo" type="button" data-local-photo="${esc(cover.id)}" aria-label="${text(cover.title)} · ${tr('zoomIn')}">
+          <img src="${esc(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${text(cover.title)}" loading="lazy" decoding="async">
+        </button>
+        <div class="course-body"><p class="course-kicker" lang="en">${esc(course.label)}</p>
+          <h3>${text(course.title)}</h3><p class="course-lead">${text(course.lead)}</p>
+          <ol class="course-stops">${stops.map((place,i)=>`<li><a href="${esc(N(place.query))}" target="_blank" rel="noopener noreferrer" aria-label="${text(place.title)} · ${tr('naver')}"><span class="course-sequence" aria-hidden="true">${i+1}</span>${text(place.title)}<i aria-hidden="true">↗</i></a></li>`).join('')}</ol>
+        </div>
+      </article>`;
+    });
+    return `<section class="day-courses section" aria-labelledby="day-courses-title">
+      <p class="eyebrow">A DAY, WELL SPENT</p><h2 id="day-courses-title">${tr('courses')}</h2>
+      <button class="course-skip" type="button" data-scroll="sights-directory" aria-controls="sights-directory">${tr('explorePlaces')} <span aria-hidden="true">↓</span></button>
+      <div class="course-cards">${cards.join('')}</div>
+    </section>`;
   }
   function discoveryPage(dining){
     const categories=D.placeCategories[dining?'dining':'sights'];
-    return `${heading(dining?'LOCAL NOTES / FOOD & CAFÉS':'LOCAL NOTES / BUSAN',dining?D.ui.diningIntro:D.ui.sightsIntro,dining?D.ui.diningLead:D.ui.sightsLead)}<section class="discovery-cover section">${localPhoto(dining?'jeonpo':'sea',dining?t(D.sights[0].title):t(D.sights.find(x=>x.id==='sea').title))}<div class="discovery-intro"><p class="eyebrow">${dining?'20 TABLES & COFFEE STOPS':'20 PLACES, YOUR OWN PACE'}</p><p>${tr('sourceNote')}</p><small>${tr('updated')}</small></div><div class="local-page-links">${link(dining?'tours':'nearby',tr(dining?'tours':'nearby'))}</div></section>${dining?'':dayCourses()}<section class="discovery-list section"><h2 class="discovery-list-title">${dining?tr('nearby'):tr('explorePlaces')}</h2><label class="search-field">${icon('nearby')}<input type="search" id="localSearch" placeholder="${tr(dining?'placeSearch':'sightSearch')}" aria-label="${tr(dining?'placeSearch':'sightSearch')}" value="${esc(query)}"></label><div class="filter-tabs" role="group" aria-label="${tr(dining?'nearby':'tours')}">${Object.entries(categories).map(([id,label])=>`<button type="button" class="${localCategory===id?'active':''}" data-local-category="${id}" aria-pressed="${localCategory===id}">${text(label)}</button>`).join('')}</div><div id="localResults">${localCards()}</div></section>${help()}${footer()}`;
+    return `${heading(dining?'LOCAL NOTES / FOOD & CAFÉS':'LOCAL NOTES / BUSAN',dining?D.ui.diningIntro:D.ui.sightsIntro,dining?D.ui.diningLead:D.ui.sightsLead)}<section class="discovery-cover section">${localPhoto(dining?'jeonpo':'sea',dining?t(D.sights[0].title):t(D.sights.find(x=>x.id==='sea').title))}<div class="discovery-intro"><p class="eyebrow">${dining?'20 TABLES & COFFEE STOPS':'20 PLACES, YOUR OWN PACE'}</p><p>${tr('sourceNote')}</p><small>${tr('updated')}</small></div><div class="local-page-links">${link(dining?'tours':'nearby',tr(dining?'tours':'nearby'))}</div></section>${dining?'':dayCourses()}<section class="discovery-list section"><h2 class="discovery-list-title"${dining?'':' id="sights-directory" tabindex="-1"'}>${dining?tr('nearby'):tr('explorePlaces')}</h2><label class="search-field">${icon('nearby')}<input type="search" id="localSearch" placeholder="${tr(dining?'placeSearch':'sightSearch')}" aria-label="${tr(dining?'placeSearch':'sightSearch')}" value="${esc(query)}"></label><div class="filter-tabs" role="group" aria-label="${tr(dining?'nearby':'tours')}">${Object.entries(categories).map(([id,label])=>`<button type="button" class="${localCategory===id?'active':''}" data-local-category="${id}" aria-pressed="${localCategory===id}">${text(label)}</button>`).join('')}</div><div id="localResults">${localCards()}</div></section>${help()}${footer()}`;
   }
   function nearby(){return discoveryPage(true);}
   function tours(){return discoveryPage(false);}
@@ -900,6 +918,7 @@
       if(menu)showBelowMenu(target,menu,behavior);
       else{
         target.closest('details')?.setAttribute('open','');
+        if(target.hasAttribute('tabindex'))target.focus({preventScroll:true});
         target.scrollIntoView({behavior});
       }
       return;

@@ -19,6 +19,17 @@ test('booking opens the supplied accommodation and all external sources use HTTP
 test('curated local routes resolve to distinct real places with official sources',()=>{
  for(const list of [d.dining,d.sights]){assert.equal(list.length,20);assert.equal(new Set(list.map(x=>x.id)).size,20);for(const x of list){assert.ok(x.address.startsWith('부산'));assert.match(new URL(x.source).hostname,/(^|\.)visitbusan\.net$/)}}
  for(const course of d.dayCourses)for(const stop of course.stops)assert.ok(d.sights.some(x=>x.id===stop),stop);
+ assert.equal(new Set(d.dayCourses.map(course=>d.localPhotos[course.cover].file)).size,4);
+ for(const course of d.dayCourses)assert.ok(course.stops.includes(course.cover),course.cover);
+});
+test('device references have guest instructions in every supported language',()=>{
+ const devices=[...d.guides.appliances.cards,...d.guides.laundry.cards];
+ for(const device of devices.filter(card=>card.links?.length)){
+  const tip=d.deviceTips[device.id];
+  for(const lang of ['ko','en','ja','zh','tw']){
+   assert.ok(tip?.title[lang]?.trim() && tip.body[lang]?.trim(),device.id+' '+lang);
+  }
+ }
 });
 test('airport and device guidance keeps services and actual models separate',()=>{
  assert.equal(d.airport.options.length,3);
