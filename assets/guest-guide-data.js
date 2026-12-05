@@ -109,13 +109,56 @@
   ];
   // Walking ranges refer to the journey between stops, excluding time spent sightseeing.
   const onFoot=minutes=>L(`도보 약 ${minutes}분`,`Walk · about ${minutes} min`,`徒歩 約${minutes}分`,`步行约${minutes}分钟`,`步行約${minutes}分鐘`);
-  // Street entrance at 113 Dongseong-ro. First-leg estimates include walking to and from transit.
-  D.stayCoordinates='35.159861,129.066499';
+  // Naver Map route points use longitude,latitude (WGS84).
+  D.routeCoordinates={
+    'stay':'129.066499,35.159861',
+    'airport':'128.947477,35.172077',
+    'bao':'129.063348,35.154896',
+    'sayeobaek':'129.067305,35.158734',
+    'fruto':'129.067022,35.156434',
+    'yeon':'129.062719,35.153591',
+    'haian':'129.064611,35.155122',
+    'songjeong':'129.058541,35.155581',
+    'pohang':'129.058551,35.155803',
+    'gijang-noodles':'129.058148,35.155668',
+    'chunha':'129.055515,35.161477',
+    'taehwa':'129.056971,35.159225',
+    'tete':'129.066408,35.152615',
+    'halmae-nakji':'129.060138,35.142148',
+    'gaegeum':'129.025085,35.152426',
+    'mugunghwa':'129.055487,35.156815',
+    'letemps':'129.055166,35.172516',
+    'bonjeon':'129.041391,35.116596',
+    'choryang':'129.040594,35.117337',
+    'hapcheon':'128.980448,35.161909',
+    'leejaemo':'129.030589,35.102100',
+    'gaya':'129.031228,35.098941',
+    'jeonpo':'129.063595,35.156258',
+    'market':'129.061467,35.162789',
+    'park':'129.054359,35.167220',
+    'songsang':'129.065136,35.164161',
+    'sea':'129.118524,35.153787',
+    'haeundae':'129.160284,35.159107',
+    'dongbaek':'129.151329,35.152353',
+    'blueline':'129.172823,35.158158',
+    'oryukdo':'129.123130,35.101456',
+    'songdo':'129.018049,35.076820',
+    'taejongdae':'129.079806,35.059695',
+    'yonggungsa':'129.223227,35.188555',
+    'jagalchi':'129.030584,35.096614',
+    'gukje':'129.028184,35.101541',
+    'bupyeong':'129.026025,35.101553',
+    'yongdusan':'129.032405,35.100831',
+    'gamcheon':'129.010604,35.097493',
+    'huinnyeoul':'129.043589,35.079887',
+    'f1963':'129.115573,35.176226',
+    'maritime':'129.080245,35.078563'
+  };
   D.courseAccess={
-    market:{coordinates:'35.162789,129.061467',mode:'walk',summary:onFoot('10–15')},
-    dongbaek:{coordinates:'35.152353,129.151329',mode:'traffic',summary:L('지하철 2호선·도보 약 60–75분','Metro Line 2 + walk · about 60–75 min','地下鉄2号線＋徒歩 約60〜75分','地铁2号线＋步行约60–75分钟','地鐵2號線＋步行約60–75分鐘')},
-    jagalchi:{coordinates:'35.096614,129.030584',mode:'traffic',summary:L('지하철 1호선·도보 약 35–45분','Metro Line 1 + walk · about 35–45 min','地下鉄1号線＋徒歩 約35〜45分','地铁1号线＋步行约35–45分钟','地鐵1號線＋步行約35–45分鐘')},
-    huinnyeoul:{coordinates:'35.079887,129.043589',mode:'traffic',summary:L('지하철 1호선·버스 약 45–60분','Metro Line 1 + bus · about 45–60 min','地下鉄1号線＋バス 約45〜60分','地铁1号线＋巴士约45–60分钟','地鐵1號線＋巴士約45–60分鐘')}
+    market:{mode:'walk',summary:onFoot('10–15')},
+    dongbaek:{mode:'transit',summary:L('지하철 2호선·도보 약 60–75분','Metro Line 2 + walk · about 60–75 min','地下鉄2号線＋徒歩 約60〜75分','地铁2号线＋步行约60–75分钟','地鐵2號線＋步行約60–75分鐘')},
+    jagalchi:{mode:'transit',summary:L('지하철 1호선·도보 약 35–45분','Metro Line 1 + walk · about 35–45 min','地下鉄1号線＋徒歩 約35〜45分','地铁1号线＋步行约35–45分钟','地鐵1號線＋步行約35–45分鐘')},
+    huinnyeoul:{mode:'transit',summary:L('지하철 1호선·버스 약 45–60분','Metro Line 1 + bus · about 45–60 min','地下鉄1号線＋バス 約45〜60分','地铁1号线＋巴士约45–60分钟','地鐵1號線＋巴士約45–60分鐘')}
   };
   D.courseWaypoints={
     park:{title:L('부산시민공원 남문','Busan Citizens Park · South Gate','釜山市民公園 南門','釜山市民公园南门','釜山市民公園南門'),query:'부산시민공원 남문'},

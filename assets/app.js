@@ -638,7 +638,14 @@
     [37,L('식당 옆 입구에서 5층으로','Beside the restaurant, up to 5F','食堂横の入口から5階へ','餐厅旁入口，上5楼','餐廳旁入口，上5樓'),L('하얀 5층 건물의 1층 ‘전포대패삼겹’ 식당을 찾습니다. 식당 바로 옆이 계단 입구입니다. 엘리베이터가 없으니 계단으로 5층까지 올라와 주세요.','Look for Jeonpo Daepae Samgyeop on the ground floor of a white five-storey building. The stairs are immediately beside it. Take them to the 5th floor; there is no elevator.','白い5階建て、1階「전포대패삼겹」のすぐ横が階段入口。エレベーターはなく、階段で5階へ。','找到白色5层楼房1楼“전포대패삼겹”餐厅，旁边为楼梯入口，无电梯，请上5楼。','找到白色5層樓房1樓「전포대패삼겹」餐廳，旁邊為樓梯入口，無電梯，請上5樓。')]
   ];const entry=arrivalPhotoGuide('arrival-entry',L('건물 입구','Building entrance','建物入口','建筑入口','建築入口'),text(L('전포대패삼겹 간판 왼쪽, 노란 원으로 표시한 계단 입구입니다. 계단으로 5층까지 올라와 주세요.','Use the stair entrance marked in yellow, to the left of the Jeonpo Daepae Samgyeop sign. Walk up to the 5th floor.','「전포대패삼겹」の看板左側、黄色の丸が階段入口です。階段で5階へお上がりください。','从전포대패삼겹招牌左侧黄色圆圈标出的楼梯入口进入，上5楼。','從전포대패삼겹招牌左側黃色圓圈標出的樓梯入口進入，上5樓。')),`<div class="building-photo"><button class="photo-button" data-photo="36"><span class="entrance-crop"><span class="entrance-photo-plane">${img(36,'loading="lazy"')}${entranceHighlight()}</span></span><span class="media-expand" aria-hidden="true">↗</span></button></div>`);
   const walk=arrivalPhotoGuide('arrival-walk',L('부전역 2번 출구 → 익스테이 전포','Bujeon Exit 2 → EXTAY JEONPO','釜田駅2番出口 → EXTAY JEONPO','釜田站2号出口 → EXTAY JEONPO','釜田站2號出口 → EXTAY JEONPO'),text(L('도보 5–8분 · 약 450m','5–8 min walk · about 450 m','徒歩5–8分・約450m','步行5–8分钟 · 约450米','步行5–8分鐘 · 約450公尺')),`<div class="walking-guide"><ol class="walking-steps">${steps.map(([photo,title,body],i)=>`<li><h3>${text(title)}</h3>${i===0?'':`<p>${text(body)}</p>`}<div class="walking-photo-frame" style="--guide-ratio:${D.photoSizes[photo][0]/D.photoSizes[photo][1]}">${guideImage({photo,title})}${walkingDirections(i)}</div></li>`).join('')}</ol></div>`);return `${arrivalCard()}<section class="transport-section section">${sectionMenu(arrivalSections,D.ui.transport)}${busanStationGuide()}${walk}${entry}<div class="transport-notes" id="arrival-luggage"><h2>${text(L('짐과 주차 안내','Luggage & parking','荷物と駐車のご案内','行李与停车','行李與停車'))}</h2><article><h3>${text(L('짐이 많다면','With luggage','大きな荷物がある場合','携带较多行李时','攜帶較多行李時'))}</h3><p>${text(D.home.floorBody)}</p><p>${text(L('호스트는 부전역 6번 출구 엘리베이터 이용을 안내하고 있습니다. 택시에는 ‘부산진구 동성로 113’을 보여주세요. 1층 계단 옆에서 체크인 전·후 무료 짐 보관이 가능합니다.','Your host recommends the elevator at Bujeon Exit 6. For a taxi, show “부산진구 동성로 113”. Free luggage storage is beside the ground-floor stairs before and after your stay.','ホストは釜田駅6番出口のエレベーターを案内しています。タクシーには「부산진구 동성로 113」を。1階で滞在前後の無料荷物預かりが可能です。','房东建议使用釜田站6号出口电梯。向出租车出示“부산진구 동성로 113”。入住前后可在1楼楼梯旁免费寄存行李。','房東建議使用釜田站6號出口電梯。向計程車出示「부산진구 동성로 113」。入住前後可在1樓樓梯旁免費寄存行李。'))}</p></article><article><h3>${text(L('차를 가져오신다면','Arriving by car','お車の場合','自驾前来时','自行開車前來時'))}</h3><p>${text(L('건물 주차는 불가능합니다. 호스트 안내: 바로 옆 명성주차장, 도보 약 30초. 시간당 3,000원 / 일 주차 20,000원. 요금과 주차 가능 여부는 현장에서 확인해 주세요.','No parking at the building. Your host suggests nearby Myeongseong Parking, about 30 seconds away on foot: KRW 3,000/hour or KRW 20,000/day. Confirm rates and availability on site.','敷地内駐車不可。隣の명성주차장は徒歩約30秒、1時間3,000ウォン・1日20,000ウォン（ホスト案内）。現地で料金と空きをご確認ください。','楼内无停车位。房东推荐旁边명성주차장，步行约30秒，3,000韩元/小时、20,000韩元/天，实际费用及空位请现场确认。','樓內無停車位。房東推薦旁邊명성주차장，步行約30秒，3,000韓元/小時、20,000韓元/天，實際費用及空位請現場確認。'))}</p>${ext(N('명성주차장 부산 전포동 동성로113'),tr('map'))}</article></div></section>${help()}${footer()}`;}
-  const directions=x=>'https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(D.address)+'&destination='+encodeURIComponent(x.query)+'&travelmode=transit';
+  const stayName=()=>language==='ko'?'익스테이 전포':'EXTAY JEONPO';
+  // Naver separates route fields with commas, even after decoding a place name.
+  const routePoint=(id,name)=>`${D.routeCoordinates[id]},${encodeURIComponent(name.replaceAll(',','，'))},,`;
+  function naverDirections(from,to,mode='transit'){
+    return `https://map.naver.com/p/directions/${from}/${to}/-/${mode}`;
+  }
+  const stayPoint=()=>routePoint('stay',stayName());
+  const directions=(place,mode='transit')=>naverDirections(stayPoint(),routePoint(place.id,t(place.title)),mode);
   function localPhoto(id,label,cls='discovery-photo'){
     const photo=D.localPhotos[id];
     return `<figure class="${cls}"><button class="photo-button place-photo" type="button" data-local-photo="${esc(id)}" aria-label="${esc(label)} · ${tr('zoomIn')}"><img src="${esc(photo.file)}" alt="${esc(label)}" loading="lazy" width="${photo.width}" height="${photo.height}"><span class="photo-open" aria-hidden="true">↗</span></button>${cls==='place-feature-photo'?'':`<figcaption>${esc(label)}</figcaption>`}</figure>`;
@@ -655,10 +662,10 @@
     const mapLabel=text(L('지도','Map','地図','地图','地圖'));
     const places=course.stops.map(id=>D.courseWaypoints[id]||D.sights.find(place=>place.id===id));
     const firstTitle=t(places[0].title);
-    const stay=language==='ko'?'익스테이 전포':'EXTAY JEONPO';
+    const stay=stayName();
     const access=D.courseAccess[course.stops[0]];
-    const firstRoute=`https://map.kakao.com/link/by/${access.mode}/${encodeURIComponent(stay)},${D.stayCoordinates}/${encodeURIComponent(firstTitle)},${access.coordinates}`;
-    const directionsLabel=text(L('길찾기','Directions','ルート','路线','路線'));
+    const firstRoute=naverDirections(stayPoint(),routePoint(course.stops[0],firstTitle),access.mode);
+    const directionsLabel=text(L('네이버 길찾기','Naver route','NAVERルート','NAVER路线','NAVER路線'));
     const stops=places.map((place,i)=>{
       const leg=course.legs[i];
       return `<li><a href="${esc(N(place.query))}" target="_blank" rel="noopener noreferrer" aria-label="${text(place.title)} · ${tr('naver')}"><span class="course-sequence" aria-hidden="true">${i+1}</span><span>${text(place.title)}</span><span class="course-map-label">${icon('nearby')}${mapLabel}</span></a>
@@ -749,7 +756,8 @@
   }
   function airportPanel(method,direction){
     const a=D.airport,g=a.guide,u=g.labels,x=a.options.find(x=>x.id===method),j=g.journeys[direction][method],outbound=direction==='departure';
-    const metroMap='https://www.google.com/maps/dir/?api=1&origin='+encodeURIComponent(outbound?D.address:'김해국제공항')+'&destination='+encodeURIComponent(outbound?'김해국제공항':D.address)+'&travelmode=transit';
+    const airportPoint=routePoint('airport',t(outbound?j.to:j.from));
+    const metroMap=outbound?naverDirections(stayPoint(),airportPoint):naverDirections(airportPoint,stayPoint());
     const walkMap=j.walkMap;
     const mapLabel=L('대중교통 길찾기','Transit directions','公共交通ルート','公共交通路线','公共交通路線');
     const actions=x.id==='bus'?`${ext('https://www.bustago.or.kr',text(u.book),'primary-button')}${ext(walkMap,text(outbound?u.walkToStop:u.walkToStay),'outline-button')}`:x.id==='rail'?`${ext(metroMap,text(mapLabel),'primary-button')}${link('transport',text(u.walkPhotos),'outline-button')}`:'';

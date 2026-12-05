@@ -18,11 +18,14 @@ test('booking opens the supplied accommodation and all external sources use HTTP
 });
 test('curated local routes resolve to distinct real places with official sources',()=>{
  for(const list of [d.dining,d.sights]){assert.equal(list.length,20);assert.equal(new Set(list.map(x=>x.id)).size,20);for(const x of list){assert.ok(x.address.startsWith('부산'));assert.match(new URL(x.source).hostname,/(^|\.)visitbusan\.net$/)}}
+ for(const id of ['stay','airport',...d.dining.map(x=>x.id),...d.sights.map(x=>x.id)]){
+  const [lng,lat]=d.routeCoordinates[id].split(',').map(Number);
+  assert.ok(lng>128.8 && lng<129.4 && lat>35 && lat<35.4,id);
+ }
  for(const course of d.dayCourses){
   for(const stop of course.stops)assert.ok(d.sights.some(x=>x.id===stop),stop);
   const firstLeg=d.courseAccess[course.stops[0]];
-  assert.ok(['walk','traffic'].includes(firstLeg.mode));
-  assert.match(firstLeg.coordinates,/^35\.\d+,129\.\d+$/);
+  assert.ok(['walk','transit'].includes(firstLeg.mode));
   for(const lang of ['ko','en','ja','zh','tw'])assert.match(firstLeg.summary[lang],/\d/);
   assert.equal(course.legs.length,course.stops.length-1);
   for(const leg of course.legs)for(const lang of ['ko','en','ja','zh','tw'])assert.match(leg[lang],/[1-9]/);
