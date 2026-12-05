@@ -92,7 +92,7 @@
     s('songsang','송상현광장','Song Sang-hyeon Square','local','JEONPO','부산 부산진구 중앙대로 818',L('도심의 나무와 작은 물길을 따라 걷는 짧은 코스.','A short city walk beside trees and a stream.','都心の木々と小川をたどる短い散歩。','沿着市区的树木与小溪轻松漫步。','沿著市區的樹木與小溪輕鬆漫步。'),walk,visit(343,'201001001000')),
     s('sea','광안리해수욕장','Gwangalli Beach','sea','GWANGALLI','부산 수영구 광안해변로 219',L('해변 산책 뒤 광안대교의 야경을 기다리는 저녁.','A beach walk and an evening view of Gwangan Bridge.','海辺の散歩と広安大橋の夜景を。','海边散步后，等广安大桥亮起灯光。','海邊散步後，等廣安大橋亮起燈光。'),coast,'https://www.visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA004634'),
     s('haeundae','해운대해수욕장','Haeundae Beach','sea','HAEUNDAE','부산 해운대구 해운대해변로 264',L('넓게 열린 백사장과 해운대의 활기.','A broad sandy beach and Haeundae’s lively streets.','広い砂浜と海雲台のにぎわい。','感受宽阔沙滩与海云台的活力。','感受寬闊沙灘與海雲臺的活力。'),coast,visit(487,'202002001000')),
-    s('dongbaek','동백섬 · 누리마루','Dongbaek Island · Nurimaru','sea','HAEUNDAE','부산 해운대구 동백로 99',L('바다와 숲을 함께 걷는 해운대 해안 산책.','A coastal walk between woodland and the sea.','森と海を一緒に楽しむ海辺の散歩。','在树林与海岸间散步。','在樹林與海岸間散步。'),coast,visit(284,'201001001000')),
+    s('dongbaek','동백섬 · 누리마루','Dongbaek Island · Nurimaru','sea','HAEUNDAE','부산 해운대구 동백로 116',L('바다와 숲을 함께 걷는 해운대 해안 산책.','A coastal walk between woodland and the sea.','森と海を一緒に楽しむ海辺の散歩。','在树林与海岸间散步。','在樹林與海岸間散步。'),coast,visit(284,'201001001000')),
     s('blueline','해운대 블루라인파크','Haeundae Blueline Park','sea','HAEUNDAE','부산 해운대구 달맞이길62번길 13 미포정거장',L('해변열차와 스카이캡슐로 보는 동부산의 해안선.','See the east coast by beach train or Sky Capsule.','海辺の列車やスカイカプセルで東釜山へ。','搭乘海岸列车或天空胶囊看海。','搭乘海岸列車或天空膠囊看海。'),L('열차와 캡슐은 다른 상품입니다. 출발역·시간·탑승권을 미리 확인해 주세요.','Train and capsule tickets differ; confirm your departure station, time and ticket.','列車とカプセルは別商品です。出発駅・時間・券種をご確認ください。','列车与胶囊是不同产品，请确认出发站、时间及票种。','列車與膠囊是不同產品，請確認出發站、時間及票種。'),'https://visitbusan.net/archive/dataSearch/view.nm?dataSid=METADATA009585'),
     s('oryukdo','오륙도 스카이워크','Oryukdo Skywalk','sea','NAM-GU','부산 남구 오륙도로 137',L('해안 절벽과 유리 전망대에서 만나는 탁 트인 바다.','Open sea views from coastal cliffs and a glass skywalk.','海岸の崖とガラスの展望台から海を一望。','在海岸峭壁与玻璃观景台眺望大海。','在海岸峭壁與玻璃觀景臺眺望大海。'),L('강풍·우천 시 전망대 운영이 제한될 수 있습니다.','The skywalk may close in strong wind or rain.','強風・雨天時は展望台が休止する場合があります。','大风、下雨时观景台可能暂停开放。','大風、下雨時觀景臺可能暫停開放。'),visit(282,'202002001000')),
     s('songdo','송도해수욕장','Songdo Beach','sea','SONGDO','부산 서구 송도해변로 100',L('해변과 구름산책로를 함께 둘러보는 바닷가.','Explore the beach and its over-water walkway.','砂浜と海上の散歩道を巡る海辺。','把海滩与海上步道串成一次散步。','把海灘與海上步道串成一次散步。'),coast,visit(286,'201001001000')),
@@ -109,6 +109,14 @@
   ];
   // Walking ranges refer to the journey between stops, excluding time spent sightseeing.
   const onFoot=minutes=>L(`도보 약 ${minutes}분`,`Walk · about ${minutes} min`,`徒歩 約${minutes}分`,`步行约${minutes}分钟`,`步行約${minutes}分鐘`);
+  // Street entrance at 113 Dongseong-ro. First-leg estimates include walking to and from transit.
+  D.stayCoordinates='35.159861,129.066499';
+  D.courseAccess={
+    market:{coordinates:'35.162789,129.061467',mode:'walk',summary:onFoot('10–15')},
+    dongbaek:{coordinates:'35.152353,129.151329',mode:'traffic',summary:L('지하철 2호선·도보 약 60–75분','Metro Line 2 + walk · about 60–75 min','地下鉄2号線＋徒歩 約60〜75分','地铁2号线＋步行约60–75分钟','地鐵2號線＋步行約60–75分鐘')},
+    jagalchi:{coordinates:'35.096614,129.030584',mode:'traffic',summary:L('지하철 1호선·도보 약 35–45분','Metro Line 1 + walk · about 35–45 min','地下鉄1号線＋徒歩 約35〜45分','地铁1号线＋步行约35–45分钟','地鐵1號線＋步行約35–45分鐘')},
+    huinnyeoul:{coordinates:'35.079887,129.043589',mode:'traffic',summary:L('지하철 1호선·버스 약 45–60분','Metro Line 1 + bus · about 45–60 min','地下鉄1号線＋バス 約45〜60分','地铁1号线＋巴士约45–60分钟','地鐵1號線＋巴士約45–60分鐘')}
+  };
   D.courseWaypoints={
     park:{title:L('부산시민공원 남문','Busan Citizens Park · South Gate','釜山市民公園 南門','釜山市民公园南门','釜山市民公園南門'),query:'부산시민공원 남문'},
     blueline:{title:L('블루라인파크 미포정거장','Blueline Park · Mipo Station','ブルーラインパーク 尾浦駅','蓝线公园尾浦站','藍線公園尾浦站'),query:'해운대 블루라인파크 미포정거장'}

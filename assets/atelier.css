@@ -242,6 +242,11 @@ body[data-route="transport"] .travel-alert>strong{font-size:14px;font-weight:800
 .course-detail>header{display:flex;flex-wrap:wrap;align-items:center;gap:2px 8px;justify-content:space-between}
 .course-detail h2{flex:1 1 9rem;margin:0;font-size:20px;font-weight:800;line-height:1.35;text-wrap:balance}
 .course-close{display:inline-flex;align-items:center;gap:5px;min-height:44px;padding-inline:8px;border-radius:4px;color:var(--ink);background:var(--soft);font-size:13px;font-weight:700;line-height:1.35}
+.course-access{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:2px 10px;margin:10px 0 6px;padding:10px 12px;background:var(--soft);border-radius:5px}
+.course-access p{grid-column:1/-1;font-size:15px;line-height:1.45;color:var(--ink);overflow-wrap:anywhere}
+.course-access p>span{font-size:13px;color:var(--muted)}
+.course-access-summary{font-size:14px;font-weight:650;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere}
+.course-access a{display:inline-flex;align-items:center;justify-content:center;gap:4px;min-height:44px;padding:0 10px;background:var(--gold);color:var(--white);font-size:14px;font-weight:700;border-radius:4px}
 .course-enlarge svg{width:17px;height:17px}
 .course-enlarge{font-size:13px}
 @media(max-height:525px) and (orientation:portrait){

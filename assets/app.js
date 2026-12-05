@@ -653,14 +653,24 @@
   }
   function courseDetail(course){
     const mapLabel=text(L('지도','Map','地図','地图','地圖'));
-    const stops=course.stops.map((id,i)=>{
-      const place=D.courseWaypoints[id]||D.sights.find(place=>place.id===id);
+    const places=course.stops.map(id=>D.courseWaypoints[id]||D.sights.find(place=>place.id===id));
+    const firstTitle=t(places[0].title);
+    const stay=language==='ko'?'익스테이 전포':'EXTAY JEONPO';
+    const access=D.courseAccess[course.stops[0]];
+    const firstRoute=`https://map.kakao.com/link/by/${access.mode}/${encodeURIComponent(stay)},${D.stayCoordinates}/${encodeURIComponent(firstTitle)},${access.coordinates}`;
+    const directionsLabel=text(L('길찾기','Directions','ルート','路线','路線'));
+    const stops=places.map((place,i)=>{
       const leg=course.legs[i];
       return `<li><a href="${esc(N(place.query))}" target="_blank" rel="noopener noreferrer" aria-label="${text(place.title)} · ${tr('naver')}"><span class="course-sequence" aria-hidden="true">${i+1}</span><span>${text(place.title)}</span><span class="course-map-label">${icon('nearby')}${mapLabel}</span></a>
         ${leg?`<span class="course-leg">${text(leg)}</span>`:''}</li>`;
     });
     return `<header><h2 id="course-detail-title" tabindex="-1">${text(course.title)}</h2>
       <button type="button" class="course-close" data-close-course><span aria-hidden="true">↑</span>${text(L('코스 다시 고르기','Choose again','コースを選び直す','重选路线','重選路線'))}</button></header>
+      <div class="course-access">
+        <p><span>${esc(stay)} →</span> <strong>${esc(firstTitle)}</strong></p>
+        <span class="course-access-summary">${text(access.summary)}</span>
+        <a href="${esc(firstRoute)}" target="_blank" rel="noopener noreferrer" aria-label="${esc(stay)} → ${esc(firstTitle)} · ${directionsLabel}">${directionsLabel}<span aria-hidden="true">↗</span></a>
+      </div>
       <ol class="course-stops">${stops.join('')}</ol>
       ${course.note?`<p class="course-travel-note">${text(course.note)} ${ext(course.timetable,text(L('시간표','Timetable','時刻表','时刻表','時刻表')))}</p>`:''}
       <button class="course-enlarge" type="button" data-local-photo="${esc(course.cover)}">${icon('gallery')}${text(L('코스 사진 확대','Enlarge course photo','コース写真を拡大','放大路线照片','放大路線照片'))}</button>`;
@@ -774,7 +784,12 @@
     $('.desktop-nav').innerHTML=[['gallery','gallery'],['guide','guide'],['nearby','local']].map(([r,k])=>`<a href="#${r}" ${route===r?'aria-current="page"':''}>${tr(k)}</a>`).join('');
     $('.header-book').textContent=tr('book');
     $('.bottom-nav').innerHTML=[['home','home','home'],['gallery','space','gallery'],['guide','guide','guide'],['nearby','local','nearby'],['book','book','book']].map(([r,k,i])=>r==='book'?`<button data-book>${icon(i)}<span>${tr(k)}</span></button>`:`<a href="#${r}" ${route===r||(r==='guide'&&['airport','transport',...Object.keys(D.guides)].includes(route))||(r==='nearby'&&route==='tours')?'aria-current="page"':''}>${icon(i)}<span>${tr(k)}</span></a>`).join('');
-    $('.drawer-nav').innerHTML=['home','gallery','guide','airport','transport','checkin','wifi','appliances','laundry','rules','nearby','tours'].map(r=>`<a href="#${r}" ${route===r?'aria-current="page"':''}><span class="drawer-icon" aria-hidden="true">${icon(r)}</span><span class="drawer-copy"><strong>${esc(tr(r))}</strong><span class="drawer-subtitle">${text(D.menuDescriptions[r])}</span></span><i aria-hidden="true">${route===r?'✓':'↗'}</i></a>${r==='checkin'?`<aside class="drawer-journal"><p>EXTAY JEONPO JOURNAL</p><strong>${lines(L('도시를 바라보고,\n우리답게 머무는 곳.','A view of the city.\nA stay of your own.','街を眺めて、\n自分たちらしく滞在。','望见城市，\n自在相聚。','望見城市，\n自在相聚。'))}</strong><small>BUSAN · JEONPO<br>A PRIVATE STAY, TOGETHER.</small></aside>`:''}`).join('');
+    const drawerTitles={
+      transport:L('숙소 찾아오기','Getting to the stay','宿へのアクセス','前往住宿','前往住宿'),
+      checkin:L('체크인·체크아웃·짐보관','Check-in, checkout & luggage','チェックイン・チェックアウト・荷物預かり','入住、退房与行李寄存','入住、退房與行李寄存')
+    };
+    const drawerLinks=['home','gallery','airport','transport','checkin','wifi','appliances','laundry','rules','nearby','tours'].map(r=>`<a href="#${r}" ${route===r?'aria-current="page"':''}><span class="drawer-icon" aria-hidden="true">${icon(r)}</span><span class="drawer-copy"><strong>${text(drawerTitles[r]||D.ui[r])}</strong><span class="drawer-subtitle">${text(D.menuDescriptions[r])}</span></span><i aria-hidden="true">${route===r?'✓':'↗'}</i></a>`).join('');
+    $('.drawer-nav').innerHTML=drawerLinks+`<aside class="drawer-journal"><p>EXTAY JEONPO JOURNAL</p><strong>${lines(L('도시를 바라보고,\n우리답게 머무는 곳.','A view of the city.\nA stay of your own.','街を眺めて、\n自分たちらしく滞在。','望见城市，\n自在相聚。','望見城市，\n自在相聚。'))}</strong><small>BUSAN · JEONPO<br>A PRIVATE STAY, TOGETHER.</small></aside>`;
     $('#language').value=language;$('#languageLabel').textContent=tr('language');$('.skip-link').textContent=tr('skip');$('.menu-button').setAttribute('aria-label',tr('menu'));$('.bottom-nav').setAttribute('aria-label',tr('quick'));
     $('#zoomIn').setAttribute('aria-label',tr('zoomIn'));$('#zoomOut').setAttribute('aria-label',tr('zoomOut'));$('#zoomReset').setAttribute('aria-label',tr('zoomReset'));
     $$('[data-close]').forEach(b=>b.setAttribute('aria-label',tr('close')));$('.prev').setAttribute('aria-label',tr('previous'));$('.next').setAttribute('aria-label',tr('next'));
