@@ -7,6 +7,7 @@
   let route='home',category='all',localCategory='all',query='',applianceId='',applianceSpaceId='',lightboxItems=[],lightboxIndex=0,toastTimer,deviceResizeObserver;
   const heroPhotos=[1,9,8], scrolls=new Map();
   const applianceSelections=new Map();
+  let selectedCourse=null;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
   const t=v=>typeof v==='object'&&v!==null?(v[language]??v.en??v.ko??''):String(v??'');
   const tr=k=>t(D.ui[k]);
@@ -649,30 +650,57 @@
     if(!items.length)return total+`<p class="empty-state">${tr('empty')}</p>`;
     return total+items.map(x=>`<article class="discovery-item" id="place-${esc(x.id)}"><div class="discovery-meta"><span>${String(all.indexOf(x)+1).padStart(2,'0')} / ${esc(x.area)}</span><span>${text(categories[x.category])}</span></div><h2>${text(x.title)}</h2><p class="place-original" lang="${language==='ko'?'en':'ko'}">${esc(language==='ko'?x.nameEn:x.nameKo===t(x.title)?x.nameEn:x.nameKo)}</p>${D.localPhotos[x.id]?localPhoto(x.id,t(x.title),'place-feature-photo'):''}${x.menu?`<p class="place-menu">${text(x.menu)}</p>`:''}<p class="place-body">${text(x.body)}</p><div class="place-map-links">${ext(N(x.query),tr('naver'),'outline-button')}${ext(directions(x),tr('directions'),'outline-button')}</div><details class="place-details"><summary>${text(L('주소 · 영업정보','Address & opening information','住所・営業情報','地址与营业信息','地址與營業資訊'))}</summary><dl class="place-facts"><div><dt>${tr('addressLabel')}</dt><dd lang="ko">${esc(x.address)}</dd></div>${x.tip?`<div><dt>${tr('visitTip')}</dt><dd>${text(x.tip)}</dd></div>`:''}<div><dt>${tr('hoursLabel')}</dt><dd>${D.venueHours?.[x.id]?`<span class="hours-value">${esc(D.venueHours[x.id])}</span>`:''}${tr('checkOnMap')}</dd></div></dl>${ext(G(x.query),tr('google'))}${ext(x.source,tr('officialInfo'))}</details></article>`).join('');
   }
+  function courseDetail(course){
+    const stops=course.stops.map(id=>D.sights.find(place=>place.id===id));
+    return `<header><h2 id="course-detail-title" tabindex="-1">${text(course.title)}</h2>
+      <button type="button" class="course-close" data-close-course aria-label="${tr('close')}">×</button></header>
+      <p class="course-lead">${text(course.lead)}</p>
+      <ol class="course-stops">${stops.map((place,i)=>`<li><a href="${esc(N(place.query))}" target="_blank" rel="noopener noreferrer" aria-label="${text(place.title)} · ${tr('naver')}"><span class="course-sequence" aria-hidden="true">${i+1}</span>${text(place.title)}<i aria-hidden="true">↗</i></a></li>`).join('')}</ol>
+      <button class="course-enlarge" type="button" data-local-photo="${esc(course.cover)}">${icon('gallery')}${text(L('코스 사진 확대','Enlarge course photo','コース写真を拡大','放大路线照片','放大路線照片'))}</button>`;
+  }
   function dayCourses(){
     const cards=D.dayCourses.map(course=>{
-      const stops=course.stops.map(id=>D.sights.find(place=>place.id===id));
-      const cover=stops.find(place=>place.id===course.cover);
-      const photo=D.localPhotos[cover.id];
-      return `<article class="course-card">
-        <button class="course-photo" type="button" data-local-photo="${esc(cover.id)}" aria-label="${text(cover.title)} · ${tr('zoomIn')}">
-          <img src="${esc(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${text(cover.title)}" loading="lazy" decoding="async">
-        </button>
-        <div class="course-body"><p class="course-kicker" lang="en">${esc(course.label)}</p>
-          <h3>${text(course.title)}</h3><p class="course-lead">${text(course.lead)}</p>
-          <ol class="course-stops">${stops.map((place,i)=>`<li><a href="${esc(N(place.query))}" target="_blank" rel="noopener noreferrer" aria-label="${text(place.title)} · ${tr('naver')}"><span class="course-sequence" aria-hidden="true">${i+1}</span>${text(place.title)}<i aria-hidden="true">↗</i></a></li>`).join('')}</ol>
-        </div>
-      </article>`;
+      const photo=D.localPhotos[course.cover];
+      return `<button type="button" class="course-choice" data-course="${esc(course.cover)}" aria-controls="course-detail" aria-expanded="${course===selectedCourse}">
+        <img src="${esc(photo.file)}" width="${photo.width}" height="${photo.height}" alt="" decoding="async">
+        <span>${text(course.shortTitle)}<i aria-hidden="true"></i></span>
+      </button>`;
     });
     return `<section class="day-courses section" aria-labelledby="day-courses-title">
-      <p class="eyebrow">A DAY, WELL SPENT</p><h2 id="day-courses-title">${tr('courses')}</h2>
-      <button class="course-skip" type="button" data-scroll="sights-directory" aria-controls="sights-directory">${tr('explorePlaces')} <span aria-hidden="true">↓</span></button>
-      <div class="course-cards">${cards.join('')}</div>
+      <div class="course-heading"><p class="eyebrow">${tr('tours')}</p>
+        <button class="course-skip" type="button" data-scroll="sights-directory" aria-controls="sights-directory">${text(L('명소 목록','All sights','観光地一覧','景点列表','景點列表'))} <span aria-hidden="true">↓</span></button>
+      </div>
+      <h1 id="day-courses-title">${tr('courses')}</h1>
+      <div class="course-choices">${cards.join('')}</div>
+      <div class="course-detail" id="course-detail"${selectedCourse?'':' hidden'}>${selectedCourse?courseDetail(selectedCourse):''}</div>
     </section>`;
+  }
+  function chooseCourse(button){
+    const previous=$('.course-choice[aria-expanded="true"]');
+    const panel=$('#course-detail');
+    selectedCourse=button && button!==previous?D.dayCourses.find(course=>course.cover===button.dataset.course):null;
+    previous?.setAttribute('aria-expanded','false');
+    panel.hidden=!selectedCourse;
+    if(!selectedCourse){
+      panel.replaceChildren();
+      previous?.focus({preventScroll:true});
+      const choices=$('.course-choices');
+      if(choices.getBoundingClientRect().top<$('.topbar').getBoundingClientRect().bottom)
+        choices.scrollIntoView({block:'start',behavior:'instant'});
+      return;
+    }
+    button.setAttribute('aria-expanded','true');
+    panel.innerHTML=courseDetail(selectedCourse);
+    $('#course-detail-title').focus({preventScroll:true});
+    const bounds=panel.getBoundingClientRect();
+    const overlap=bounds.bottom-$('.bottom-nav').getBoundingClientRect().top+8;
+    const distance=Math.min(overlap,bounds.top-$('.topbar').getBoundingClientRect().bottom-8);
+    if(distance>0)window.scrollBy({top:distance,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
   }
   function discoveryPage(dining){
     const categories=D.placeCategories[dining?'dining':'sights'];
-    return `${heading(dining?'LOCAL NOTES / FOOD & CAFÉS':'LOCAL NOTES / BUSAN',dining?D.ui.diningIntro:D.ui.sightsIntro,dining?D.ui.diningLead:D.ui.sightsLead)}<section class="discovery-cover section">${localPhoto(dining?'jeonpo':'sea',dining?t(D.sights[0].title):t(D.sights.find(x=>x.id==='sea').title))}<div class="discovery-intro"><p class="eyebrow">${dining?'20 TABLES & COFFEE STOPS':'20 PLACES, YOUR OWN PACE'}</p><p>${tr('sourceNote')}</p><small>${tr('updated')}</small></div><div class="local-page-links">${link(dining?'tours':'nearby',tr(dining?'tours':'nearby'))}</div></section>${dining?'':dayCourses()}<section class="discovery-list section"><h2 class="discovery-list-title"${dining?'':' id="sights-directory" tabindex="-1"'}>${dining?tr('nearby'):tr('explorePlaces')}</h2><label class="search-field">${icon('nearby')}<input type="search" id="localSearch" placeholder="${tr(dining?'placeSearch':'sightSearch')}" aria-label="${tr(dining?'placeSearch':'sightSearch')}" value="${esc(query)}"></label><div class="filter-tabs" role="group" aria-label="${tr(dining?'nearby':'tours')}">${Object.entries(categories).map(([id,label])=>`<button type="button" class="${localCategory===id?'active':''}" data-local-category="${id}" aria-pressed="${localCategory===id}">${text(label)}</button>`).join('')}</div><div id="localResults">${localCards()}</div></section>${help()}${footer()}`;
+    const introduction=dining?heading('LOCAL NOTES / FOOD & CAFÉS',D.ui.diningIntro,D.ui.diningLead):dayCourses();
+    return `${introduction}<section class="discovery-list section"><h2 class="discovery-list-title"${dining?'':' id="sights-directory" tabindex="-1"'}>${dining?tr('nearby'):tr('explorePlaces')}</h2><label class="search-field">${icon('nearby')}<input type="search" id="localSearch" placeholder="${tr(dining?'placeSearch':'sightSearch')}" aria-label="${tr(dining?'placeSearch':'sightSearch')}" value="${esc(query)}"></label><div class="filter-tabs" role="group" aria-label="${tr(dining?'nearby':'tours')}">${Object.entries(categories).map(([id,label])=>`<button type="button" class="${localCategory===id?'active':''}" data-local-category="${id}" aria-pressed="${localCategory===id}">${text(label)}</button>`).join('')}</div><div id="localResults">${localCards()}</div></section>${help()}${footer()}`;
   }
   function nearby(){return discoveryPage(true);}
   function tours(){return discoveryPage(false);}
@@ -756,9 +784,6 @@
       const width=Number(image.getAttribute('width')),height=Number(image.getAttribute('height'));
       if(width&&height)image.style.aspectRatio=`${width} / ${height}`;
     });
-    if(['nearby','tours'].includes(route)){
-      $('.discovery-cover')?.remove();
-    }
     compactLists();
   }
 
@@ -820,7 +845,7 @@
     clearTimeout(toastTimer);
     $('.toast').classList.remove('visible');
     scrolls.set(previousPage,window.scrollY);
-    if(route!==next.route){localCategory='all';query='';}
+    if(route!==next.route){localCategory='all';query='';selectedCourse=null;}
     route=next.route;applianceId=next.id;applianceSpaceId=next.space;airportDirection=next.direction||'';
     $$('dialog[open]').forEach(dialog=>dialog.close());
     render(true,true);
@@ -874,6 +899,8 @@
       lightboxIndex=Number(index);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;
     }
     const guideShift=e.target.closest('[data-guide-shift]');if(guideShift){const root=guideShift.closest('.device-visual'),track=$('[data-device-track]',root);moveDeviceCarousel(root,Number(track.dataset.active||0)+Number(guideShift.dataset.guideShift));return;}
+    const courseChoice=e.target.closest('[data-course],[data-close-course]');
+    if(courseChoice){chooseCourse(courseChoice.hasAttribute('data-course')?courseChoice:null);return;}
     const localPhoto=e.target.closest('[data-local-photo]');if(localPhoto){const id=localPhoto.dataset.localPhoto,places=(route==='nearby'?D.dining:D.sights).filter(place=>D.localPhotos[place.id]);lightboxItems=places.map(place=>({file:D.localPhotos[place.id].file,caption:t(place.title)}));lightboxIndex=places.findIndex(place=>place.id===id);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;}
     const photo=e.target.closest('[data-photo]');if(photo){openPhoto(Number(photo.dataset.photo));return;}
     if(e.target.closest('[data-book]')){$('#bookingDialog').showModal();return;}

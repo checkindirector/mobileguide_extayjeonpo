@@ -108,13 +108,13 @@
     s('maritime','국립해양박물관','Korea National Maritime Museum','culture','YEONGDO','부산 영도구 해양로301번길 45',L('바다의 역사와 문화를 알아보는 실내 나들이.','An indoor outing through maritime history and culture.','海の歴史と文化に出会う屋内のお出かけ。','在室内了解海洋的历史与文化。','在室內了解海洋的歷史與文化。'),indoor,visit(257,'201001001000'))
   ];
   D.dayCourses=[
-    {label:'STAY LOCAL',cover:'jeonpo',title:L('가까운 동네에서 하루','A day near home','近所で過ごす一日','在附近度过一天','在附近度過一天'),
+    {shortTitle:L('전포 골목','Jeonpo walk','田浦の街歩き','田浦街区','田浦街區'),cover:'jeonpo',title:L('가까운 동네에서 하루','A day near home','近所で過ごす一日','在附近度过一天','在附近度過一天'),
       lead:L('부전시장에서 간식을 고르고, 공원 산책 끝에 전포 골목에서 커피 한 잔.','Pick up a snack at Bujeon Market, stroll through the park and finish with coffee in Jeonpo.','釜田市場でおやつを買い、公園を散歩したら田浦の路地でコーヒーを。','在釜田市场买点小吃，穿过公园，到田浦巷子里喝杯咖啡。','在釜田市場買點小吃，穿過公園，到田浦巷子裡喝杯咖啡。'),stops:['market','park','jeonpo']},
-    {label:'BY THE SEA',cover:'blueline',title:L('해운대에서 바다 산책','A Haeundae coastal day','海雲台で海辺の散歩','海云台海边散步','海雲臺海邊散步'),
+    {shortTitle:L('해운대 바다','Haeundae coast','海雲台の海辺','海云台海岸','海雲臺海岸'),cover:'blueline',title:L('해운대에서 바다 산책','A Haeundae coastal day','海雲台で海辺の散歩','海云台海边散步','海雲臺海邊散步'),
       lead:L('동백섬의 솔길과 해운대 백사장을 거쳐, 바다열차 창가에서 다시 보는 해안선.','Follow the pines on Dongbaekseom and the sand at Haeundae, then see the coastline from the beach train.','冬柏島の松林と海雲台の砂浜を歩き、海辺列車の窓から海岸線をもう一度。','走过冬柏岛的松林与海云台沙滩，再从海岸列车的窗边看海。','走過冬柏島的松林與海雲臺沙灘，再從海岸列車的窗邊看海。'),stops:['dongbaek','haeundae','blueline']},
-    {label:'OLD TOWN',cover:'gukje',title:L('시장과 오래된 골목','Markets and old-town lanes','市場と古い路地','市场与老巷','市場與老巷'),
+    {shortTitle:L('남포 시장','Nampo markets','南浦の市場','南浦市场','南浦市場'),cover:'gukje',title:L('시장과 오래된 골목','Markets and old-town lanes','市場と古い路地','市场与老巷','市場與老巷'),
       lead:L('자갈치의 생선 가판대에서 깡통시장 먹거리 골목으로. 마지막엔 용두산공원으로 올라보세요.','Browse the fish stalls at Jagalchi and the food lanes of Kkangtong Market, then head up to Yongdusan Park.','チャガルチの魚売り場からカントン市場の食べ歩き通りへ。最後は龍頭山公園に上ります。','从札嘎其的鱼摊逛到罐头市场的小吃巷，最后登上龙头山公园。','從札嘎其的魚攤逛到罐頭市場的小吃巷，最後登上龍頭山公園。'),stops:['jagalchi','gukje','bupyeong','yongdusan']},
-    {label:'A SLOW AFTERNOON',cover:'huinnyeoul',title:L('영도의 문화와 바다','Culture and coast on Yeongdo','影島の文化と海','影岛的文化与海','影島的文化與海'),
+    {shortTitle:L('영도 산책','Yeongdo culture','影島の文化散歩','影岛文化漫步','影島文化漫步'),cover:'huinnyeoul',title:L('영도의 문화와 바다','Culture and coast on Yeongdo','影島の文化と海','影岛的文化与海','影島的文化與海'),
       lead:L('흰여울 골목에서 바다를 내려다보고, 국립해양박물관에서 부산의 바다 이야기를 만나는 오후.','Look out to sea from Huinnyeoul’s hillside lanes, then explore maritime stories at the National Maritime Museum.','ヒンヨウルの路地から海を眺め、国立海洋博物館で海の物語に触れる午後。','从白浅文化村的巷子俯瞰大海，再到国立海洋博物馆了解海洋故事。','從白淺文化村的巷子俯瞰大海，再到國立海洋博物館了解海洋故事。'),stops:['huinnyeoul','maritime']}
   ];
   D.localPhotos={
