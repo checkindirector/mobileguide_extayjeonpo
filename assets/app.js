@@ -450,7 +450,7 @@
     const u=D.applianceUI;
     const isAc=c.id.endsWith('-ac');
     return `<div class="appliance-detail${isAc?' ac-guide':''}"><header class="appliance-detail-top section">
-      <h1>${text(c.title)}</h1>
+      <h1><span class="appliance-symbol">${applianceIcon(c.id)}</span><span>${text(c.title)}</span></h1>
     </header><div class="appliance-detail-body section">
       <section id="appliance-guide" aria-label="${text(c.title)}">${applianceDeviceGuide(c)}</section>
       <aside class="appliance-support"><h2>${text(u.support)}</h2><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'),'text-link')}</aside></div></div>${footer()}`;

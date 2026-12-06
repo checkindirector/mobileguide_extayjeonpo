@@ -485,38 +485,41 @@ body[data-route="transport"] .transport-notes>article{padding:0;border:0}
 /* Give quick links, device rows, and the reference image a shared treatment. */
 body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-list-heading{padding-top:24px;padding-bottom:18px}
+.appliance-list-heading h1,.appliance-detail-top h1{font-size:40px;font-weight:700;line-height:1.12;overflow-wrap:anywhere}
+@media(max-width:380px){
+  .appliance-list-heading h1,.appliance-detail-top h1{font-size:35px}
+}
 .appliance-catalog{padding-top:0;padding-bottom:32px}
 .appliance-quick>h2,.appliance-rooms>h2{margin:0 0 10px;font-size:21px;font-weight:800;line-height:1.35}
-.appliance-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.appliance-shortcuts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
 .appliance-shortcuts>a{
-  display:grid;grid-template-columns:auto minmax(0,1fr) 12px;align-content:center;
-  align-items:center;gap:6px;min-height:62px;padding:9px 7px;
-  border:1px solid var(--line);background:var(--soft);color:var(--ink);
+  display:grid;grid-template-columns:1fr auto;align-content:start;
+  align-items:center;gap:7px;min-height:94px;padding:11px;
+  border:1px solid var(--line);background:var(--appliance-surface);color:var(--ink);
 }
-.appliance-shortcuts strong{grid-column:2;grid-row:1;font-size:15px;font-weight:800;line-height:1.3;word-break:keep-all;overflow-wrap:anywhere}
+.appliance-shortcuts strong{grid-column:1/-1;font-size:18px;font-weight:650;line-height:1.25;word-break:keep-all;overflow-wrap:anywhere}
 .appliance-rooms{margin-top:22px}
 .appliance-rows{list-style:none;margin:0;padding:0;border:1px solid var(--line);background:var(--appliance-surface)}
 .appliance-rows>li+li{border-top:1px solid var(--line)}
 .appliance-card{
-  display:grid;grid-template-columns:38px minmax(0,1fr) 18px;align-items:center;
-  gap:12px;min-height:60px;padding:10px 12px;color:var(--ink);
+  display:grid;grid-template-columns:40px minmax(0,1fr) 18px;align-items:center;
+  gap:12px;min-height:66px;padding:10px 12px;color:var(--ink);
 }
-.appliance-symbol{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--sand);color:var(--accent)}
-.appliance-symbol svg{display:block;width:23px;height:23px}
-.appliance-shortcuts .appliance-symbol{grid-column:1;grid-row:1;width:29px;height:29px}
-.appliance-shortcuts .appliance-symbol svg{width:19px;height:19px}
+.appliance-symbol{display:grid;place-items:center;width:40px;height:40px;border-radius:50%;background:var(--gold-tint);color:var(--accent)}
+.appliance-symbol svg{display:block;width:30px;height:30px;stroke-width:1.7}
 .appliance-row-arrow{justify-self:end;color:var(--accent)}
 .appliance-row-arrow svg{display:block;width:18px;height:18px}
-.appliance-shortcuts .appliance-row-arrow{grid-column:3;grid-row:1}
-.appliance-shortcuts .appliance-row-arrow svg{width:13px}
 .appliance-card-copy{display:grid;gap:2px;min-width:0}
-.appliance-card-copy>strong{font-size:17px;font-weight:800;line-height:1.35}
+.appliance-card-copy>strong{font-size:18px;font-weight:650;line-height:1.35;overflow-wrap:anywhere}
 .appliance-card-copy>small{font-size:14px;font-weight:600;line-height:1.45;color:var(--muted)}
 .appliance-room-link{grid-template-columns:62px minmax(0,1fr) 18px;gap:10px;min-height:76px;padding:9px 10px}
 .appliance-room-icon{display:grid;place-items:center;width:62px;height:56px;background:var(--gold-tint);color:var(--accent)}
 .appliance-room-icon svg{display:block;width:38px;height:38px}
-@media(max-width:359px){
+@media(max-width:380px),(max-height:700px){
   .appliance-list-heading{padding-block:18px 14px}
+  .appliance-shortcuts>a{min-height:82px;padding:8px;gap:5px}
+  .appliance-shortcuts .appliance-symbol{width:36px;height:36px}
+  .appliance-shortcuts .appliance-symbol svg{width:27px;height:27px}
   .appliance-quick>h2,.appliance-rooms>h2{margin-bottom:8px}
   .appliance-rooms{margin-top:17px}
   .appliance-room-link{grid-template-columns:52px minmax(0,1fr) 16px;gap:8px;min-height:68px;padding:8px}
@@ -527,20 +530,22 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-shortcuts>a:is(:hover,:focus-visible){background:var(--sand)}
 .appliance-catalog a:focus-visible,.appliance-detail :is(a,button,summary):focus-visible{outline:2px solid var(--gold);outline-offset:-2px}
 .appliance-detail-top{padding-top:20px;padding-bottom:16px}
-.appliance-detail-top h1{font-size:32px;font-weight:600;line-height:1.25}
+.appliance-detail .appliance-detail-top h1{display:grid;grid-template-columns:auto minmax(0,1fr);align-items:center;gap:10px;font-size:clamp(30px,9vw,39px);text-wrap:balance}
+.appliance-detail-top .appliance-symbol{width:46px;height:46px}
+.appliance-detail-top .appliance-symbol svg{width:32px;height:32px}
 .appliance-model{margin:0;font-size:13px;font-weight:600;line-height:1.6;color:var(--muted);overflow-wrap:anywhere}
 .appliance-detail-body{padding-top:0;padding-bottom:28px}
 .appliance-visual{display:grid;gap:16px;margin-top:24px}
 .appliance-instructions{margin:18px 0 0;padding:0;border:0}
 .appliance-instructions>h2{font-size:21px;font-weight:800;line-height:1.4}
-.appliance-intro{margin-top:14px;font-size:16px;font-weight:600;line-height:1.65}
+.appliance-intro{margin-top:14px;font-size:17px;font-weight:600;line-height:1.6}
 .appliance-instructions .steps{margin-top:10px}
-.appliance-instructions .steps>li{padding:12px 0 12px 34px;font-size:16px;font-weight:600;line-height:1.65}
+.appliance-instructions .steps>li{padding:11px 0 11px 34px;font-size:17px;font-weight:600;line-height:1.6;word-break:keep-all;overflow-wrap:anywhere}
 .appliance-instructions .steps>li::before{
   display:grid;place-items:center;width:23px;height:23px;top:13px;border-radius:50%;
-  background:var(--gold-tint);color:var(--accent);font-size:11px;line-height:1;
+  background:var(--gold-tint);color:var(--accent);font-size:13px;line-height:1;
 }
-.appliance-instructions .control-steps>li::before{
+.appliance-instructions .control-steps>li::before,.ac-guide .appliance-instructions .steps>li::before{
   content:counter(step);background:var(--gold);color:var(--white);font-size:13px;font-weight:800;
 }
 .control-marker path,.control-marker circle{vector-effect:non-scaling-stroke}
@@ -549,7 +554,8 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .control-marker-line{stroke:var(--gold);stroke-width:1.25px}
 .control-marker circle{fill:var(--gold);stroke:var(--white);stroke-width:1.25px}
 .control-marker text{fill:var(--white);font-family:var(--body);font-weight:800}
-.control-note{margin-top:10px;font-size:14px;font-weight:600;line-height:1.6;color:var(--muted)}
+.control-note{margin-top:10px;font-size:16px;font-weight:600;line-height:1.6;color:var(--ink)}
+.appliance-detail .device-caution :is(p,strong){font-size:16px}
 .guide-figure{--guide-image-height:340px;width:min(100%,calc(var(--guide-ratio) * var(--guide-image-height)));margin:0 auto}
 .guide-figure-primary{--guide-image-height:clamp(300px,100vw,410px)}
 .guide-image{display:block;width:100%;height:auto}
@@ -575,6 +581,7 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-manual[data-media-kind=photos] .guide-image{background:var(--soft)}
 .guide-card-number{position:absolute;right:10px;bottom:7px;padding:4px 8px;border-radius:999px;background:var(--accent);color:var(--white);font:600 11px/1.15 var(--latin);letter-spacing:.06em;font-variant-numeric:tabular-nums;pointer-events:none}
 .appliance-manual .device-slide figcaption{padding:8px 0 0;font-size:13px;font-weight:700;line-height:1.55}
+.appliance-detail .appliance-manual :is(.device-slide figcaption,.guide-swipe-hint){font-size:14px}
 .guide-swipe-row{display:flex;justify-content:flex-end;align-items:center;gap:12px;margin:0 0 8px}
 @font-face{font-family:'Guide Swipe Symbols';src:url('fonts/material-symbols-outlined.woff2') format('woff2');font-weight:300;font-display:block}
 .guide-swipe-hint{display:inline-flex;align-items:center;gap:7px;min-height:30px;color:var(--accent);font:600 13px/1.35 var(--body)}
@@ -588,11 +595,11 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .lightbox-route-overlay>.guide-image{width:100%;height:100%;background:var(--paper)}
 .device-tip{margin-top:18px;padding:16px;background:var(--soft);border-radius:4px}
 .device-tip h3{margin:0 0 6px;font-size:16px;line-height:1.45;font-weight:800}
-.device-tip p{margin:0;font-size:15px;line-height:1.65;word-break:keep-all}
+.device-tip p{margin:0;font-size:16px;line-height:1.65;word-break:keep-all}
 #appliance-guide>.appliance-model,.guide-content .info-article>p.appliance-model{margin:14px 0 0;color:var(--muted);font-size:13px}
 .appliance-support{margin-top:26px;padding:18px 16px;background:var(--soft)}
 .appliance-support h2{font-size:18px;font-weight:800;line-height:1.4}
-.appliance-support p{margin:10px 0;font-size:15px;font-weight:600;line-height:1.65;color:var(--muted)}
+.appliance-support p{margin:10px 0;font-size:16px;font-weight:600;line-height:1.65;color:var(--muted)}
 
 body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
 .airport-choice-list{
@@ -633,9 +640,7 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
 .gallery-facts :is(th,td){color:inherit;border:0}
 .guide-message,
 .drawer-journal,
-.airport-destination-icon,
-.appliance-shortcuts .appliance-symbol,
-.appliance-rows .appliance-symbol{
+.airport-destination-icon{
   background-color:var(--gold-tint);
   color:var(--accent);
 }
@@ -687,24 +692,14 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
 .walking-steps li:first-child .walking-photo-frame{margin-top:8px}
 
 .ac-guide .appliance-detail-top{padding-bottom:0}
-.ac-remote-hint{margin:12px 0;font-size:15px;font-weight:600;line-height:1.5}
+.ac-remote-hint{margin:12px 0;font-size:17px;font-weight:600;line-height:1.55}
 .ac-guide .guide-figure-primary{--guide-image-height:clamp(205px,31svh,280px)}
 .ac-guide .control-marker text{font-size:18px}
 .ac-guide .appliance-instructions{margin-top:0}
-.ac-guide .steps{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;
-  margin:0 0 12px;border:0;counter-reset:step;
-}
-.ac-guide .appliance-instructions .steps>li{
-  display:grid;align-content:start;gap:4px;padding:6px 0;border:0;
-  font-size:14px;font-weight:700;line-height:1.35;word-break:keep-all;overflow-wrap:anywhere;
-}
-.ac-guide .appliance-instructions .steps>li::before{
-  position:static;content:counter(step);width:21px;height:21px;
-  background:var(--gold);color:var(--white);font-size:12px;font-weight:700;
-}
+.ac-guide .appliance-instructions .steps>li{padding-block:7px}
+.ac-guide .appliance-instructions .steps>li::before{top:9px}
+.ac-guide .appliance-instructions+.appliance-manual{margin-top:16px;padding-top:10px}
 @media(max-height:700px){
-  .ac-guide .appliance-detail-top h1{font-size:24px}
   .ac-remote-hint{margin:7px 0}
   .ac-guide .appliance-instructions .steps{margin:0 0 8px}
 }
