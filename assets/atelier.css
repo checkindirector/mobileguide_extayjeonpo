@@ -165,7 +165,8 @@ body[data-route="home"] .booking-section{padding:42px var(--gutter);background:v
 .drawer-icon{display:grid;place-items:center;width:32px;height:32px;color:var(--accent)}
 .drawer-icon svg{width:22px;height:22px}
 .drawer-copy>strong{font-family:var(--body);font-size:18px;font-weight:800;line-height:1.3;color:var(--accent)}
-.drawer-nav .drawer-subtitle{display:block;margin-top:6px;font-family:var(--body);font-size:13px;font-weight:600;line-height:1.45;color:#514E49}
+.drawer-nav .drawer-subtitle{display:block;margin-top:6px;font-family:var(--body);font-size:14px;font-weight:600;line-height:1.45;color:#514E49;text-wrap:balance}
+.drawer-nav .drawer-subtitle:is(:lang(ja),:lang(zh)){word-break:keep-all;overflow-wrap:anywhere}
 .drawer-nav a>i{font-size:17px;font-weight:600;font-style:normal;color:var(--muted)}
 .drawer-nav>a[aria-current="page"]{
   --accent:var(--white);--muted:var(--white);
@@ -314,7 +315,7 @@ body[data-route="transport"] .travel-alert>strong{font-size:14px;font-weight:800
 .airport-route-endpoints small,.airport-method-facts small,.airport-method-best,.airport-timeline p,.airport-route-infographic .airport-key-note,.airport-shell>.airport-comparison-basis{font-weight:600}
 @media(max-width:380px){
   .drawer-copy>strong{font-size:17px}
-  .drawer-nav .drawer-subtitle{font-size:12px}
+  .drawer-nav .drawer-subtitle{font-size:13px}
 }
 
 /* Show the choice criteria before guests expand a route. */
