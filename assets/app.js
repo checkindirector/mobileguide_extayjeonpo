@@ -5,7 +5,7 @@
   const guideMediaUrl=file=>file.startsWith('assets/diagrams/')?`${file}?v=20261113-pine1`:file;
   let language='ko';try{const saved=localStorage.getItem('extayjeonpo-language');if(languages.includes(saved))language=saved;}catch{}
   let route='home',category='all',localCategory='all',query='',applianceId='',applianceSpaceId='',lightboxItems=[],lightboxIndex=0,toastTimer,deviceResizeObserver;
-  const heroPhotos=[9,1,8], scrolls=new Map();
+  const scrolls=new Map();
   const applianceSelections=new Map();
   let selectedCourse=null;
   let courseCardTop=0;
@@ -33,7 +33,7 @@
   const footer=()=>`<footer class="footer"><small>© ${new Date().getFullYear()} EXTAY JEONPO<br>YOUR STAY, YOUR MOMENT.</small></footer>`;
   const heading=(label,title,lead='')=>`<div class="page-heading"><p class="eyebrow">${label}</p><h1>${lines(title)}</h1>${lead?`<p class="lead">${text(lead)}</p>`:''}</div>`;
   const mapButtons=(q=D.address)=>`<div class="button-row">${ext(N(q),tr('naver'),'outline-button')}${ext(G(q),tr('google'),'outline-button')}</div>`;
-  const guideRows=()=>['airport','transport','checkin','wifi','appliances','laundry','rules'].map((r,i)=>`<a href="#${r}" class="guide-row"><span class="row-number">0${i+1}</span>${icon(r)}<span class="guide-row-copy"><strong>${tr(r)}</strong><small>${text(D.menuDescriptions[r])}</small></span><span aria-hidden="true">↗</span></a>`).join('');
+  const guideRows=()=>['airport','transport','checkin','wifi','appliances','rules'].map((r,i)=>`<a href="#${r}" class="guide-row"><span class="row-number">0${i+1}</span>${icon(r)}<span class="guide-row-copy"><strong>${tr(r)}</strong><small>${text(D.menuDescriptions[r])}</small></span><span aria-hidden="true">↗</span></a>`).join('');
   const visualSets={};
   function playBrandIntro(){
     const root=document.documentElement,intro=$('#brandIntro');
@@ -181,111 +181,6 @@
     $$('.device-slide').forEach(slide=>deviceResizeObserver.observe(slide));
   }
   function fitDeviceTrack(track){const current=track.children[Number(track.dataset.active||0)];if(track.clientWidth&&current?.offsetHeight)track.style.height=current.offsetHeight+'px';}
-  const homePhotoSets={
-    hero:heroPhotos.map(id=>({id,label:''})),
-    spaces:[{id:15,label:'BEDROOM 01'},{id:29,label:'THE TERRACE'},{id:2,label:'LITTLE DETAILS'}]
-  };
-  const homePhotoIndices={hero:0,spaces:0};
-  let homePhotoObserver;
-  const homeHeroAutoDelay=1680;
-  let homeHeroAutoComplete=false,disposeHomeHeroAutoplay=()=>{};
-  function homePhotoCarousel(key){
-    const items=homePhotoSets[key],active=homePhotoIndices[key];
-    const label=key==='hero'?L('익스테이 전포 공간 사진','EXTAY JEONPO space photographs','EXTAY JEONPOの空間写真','EXTAY JEONPO空间照片','EXTAY JEONPO空間照片'):D.home.galleryTitle;
-    const carouselLabel=L('사진 캐러셀','Photo carousel','写真カルーセル','照片轮播','照片輪播');
-    const slideLabel=L('사진','Photograph','写真','照片','照片');
-    const selectLabel=L('사진 선택','Choose a photograph','写真を選択','选择照片','選擇照片');
-    return `<div class="home-photo-carousel ${key==='hero'?'hero-photo':''}" data-home-carousel="${key}" role="region" aria-roledescription="${text(carouselLabel)}" aria-label="${text(label)}">
-      <div class="home-photo-track" data-home-track tabindex="0" role="group" aria-label="${text(L('좌우로 넘기거나 방향키로 사진을 바꿔보세요','Swipe or use the arrow keys to change photographs','スワイプまたは矢印キーで写真を切り替えます','左右滑动或使用方向键切换照片','左右滑動或使用方向鍵切換照片'))}">
-        ${items.map((item,i)=>`<figure class="home-photo-slide" role="group" aria-roledescription="${text(slideLabel)}" aria-label="${i+1} / ${items.length}" ${i!==active?'inert aria-hidden="true"':''}>
-          <button class="photo-button" type="button" data-home-photo="${key}:${i}" aria-label="${text(D.captions[item.id])} · ${tr('zoomIn')}">${img(item.id,key==='hero'?(i===active?'fetchpriority="high" loading="eager"':'loading="eager"'):'loading="lazy"')}<span class="photo-open" aria-hidden="true">↗</span></button>
-          ${key==='hero'?'':`<figcaption>${item.label?`<small>${esc(item.label)}</small>`:''}<p>${text(D.captions[item.id])}</p></figcaption>`}
-        </figure>`).join('')}
-      </div>
-      <div class="home-carousel-controls">
-        <button class="carousel-arrow" type="button" data-home-shift="-1" aria-label="${tr('previous')}" ${active===0?'disabled':''}>←</button>
-        <div class="home-carousel-position"><span data-home-count role="status" aria-live="polite" aria-atomic="true">${String(active+1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</span><div class="home-carousel-dots" role="group" aria-label="${text(selectLabel)}">${items.map((item,i)=>`<button type="button" data-home-index="${i}" aria-label="${text(slideLabel)} ${i+1} · ${text(D.captions[item.id])}" aria-current="${i===active}"><span aria-hidden="true"></span></button>`).join('')}</div></div>
-        <button class="carousel-arrow" type="button" data-home-shift="1" aria-label="${tr('next')}" ${active===items.length-1?'disabled':''}>→</button>
-      </div>
-    </div>`;
-  }
-  function fitHomePhotoTrack(track){
-    const root=track.closest('[data-home-carousel]'),index=homePhotoIndices[root.dataset.homeCarousel];
-    const current=track.children[index];
-    if(track.clientWidth&&current?.offsetHeight)track.style.height=Math.ceil(current.getBoundingClientRect().height)+'px';
-  }
-  function syncHomePhotoCarousel(track){
-    const root=track.closest('[data-home-carousel]'),key=root.dataset.homeCarousel;
-    const index=Math.max(0,Math.min(track.children.length-1,Math.round(track.scrollLeft/Math.max(1,track.getBoundingClientRect().width))));
-    homePhotoIndices[key]=index;if(key==='hero')document.body.dataset.hero=String(index);
-    if(track.dataset.active!==String(index)){
-      if(track.contains(document.activeElement)&&document.activeElement!==track&&!track.children[index].contains(document.activeElement))track.focus({preventScroll:true});
-      track.dataset.active=String(index);
-      [...track.children].forEach((figure,i)=>{figure.inert=i!==index;figure.setAttribute('aria-hidden',String(i!==index));});
-      $('[data-home-count]',root).textContent=`${String(index+1).padStart(2,'0')} / ${String(track.children.length).padStart(2,'0')}`;
-      $('[data-home-shift="-1"]',root).disabled=index===0;
-      $('[data-home-shift="1"]',root).disabled=index===track.children.length-1;
-      $$('[data-home-index]',root).forEach((button,i)=>button.setAttribute('aria-current',String(i===index)));
-    }
-    fitHomePhotoTrack(track);
-  }
-  function moveHomePhotoCarousel(root,index){
-    const track=$('[data-home-track]',root),next=Math.max(0,Math.min(track.children.length-1,index));
-    track.scrollTo({left:track.children[next].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
-  }
-  function bindHomeHeroAutoplay(root){
-    disposeHomeHeroAutoplay();disposeHomeHeroAutoplay=()=>{};
-    if(!root||homeHeroAutoComplete)return;
-    const track=$('[data-home-track]',root),last=homePhotoSets.hero.length-1,events=new AbortController();
-    let timer=0,visible=false,disposed=false,visibilityObserver;
-    const clear=()=>{clearTimeout(timer);timer=0;};
-    const stop=()=>{homeHeroAutoComplete=true;clear();};
-    const canPlay=()=>!disposed&&!homeHeroAutoComplete&&visible&&!document.hidden&&!$('dialog[open]')&&!document.documentElement.classList.contains('brand-intro-pending');
-    const schedule=()=>{
-      clear();if(!canPlay())return;
-      if(homePhotoIndices.hero>=last){stop();return;}
-      if($$('img',track).some(image=>!image.complete||!image.naturalWidth))return;
-      timer=setTimeout(()=>{
-        timer=0;if(!canPlay())return;
-        const next=homePhotoIndices.hero+1;
-        moveHomePhotoCarousel(root,next);
-        if(next>=last)stop();else schedule();
-      },homeHeroAutoDelay);
-    };
-    // One pass, like Another House: 1 → 2 → 3, then leave manual navigation in charge.
-    root.addEventListener('pointerdown',stop,{passive:true,signal:events.signal});
-    root.addEventListener('focusin',stop,{signal:events.signal});
-    root.addEventListener('keydown',stop,{signal:events.signal});
-    root.addEventListener('wheel',event=>{if(event.deltaX||event.shiftKey)stop();},{passive:true,signal:events.signal});
-    root.addEventListener('load',schedule,{capture:true,signal:events.signal});
-    document.addEventListener('visibilitychange',schedule,{signal:events.signal});
-    document.addEventListener('extay:intro-complete',schedule,{signal:events.signal});
-    document.addEventListener('close',schedule,{capture:true,signal:events.signal});
-    if('IntersectionObserver' in window){
-      visibilityObserver=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting&&entries[0].intersectionRatio>=.35;schedule();},{threshold:[0,.35]});
-      visibilityObserver.observe(root);
-    }else{visible=true;schedule();}
-    disposeHomeHeroAutoplay=()=>{disposed=true;clear();events.abort();visibilityObserver?.disconnect();};
-  }
-  function bindHomePhotoCarousels(){
-    homePhotoObserver?.disconnect();
-    const roots=$$('[data-home-carousel]');bindHomeHeroAutoplay(roots.find(root=>root.dataset.homeCarousel==='hero'));if(!roots.length)return;
-    homePhotoObserver=new ResizeObserver(entries=>{for(const {target} of entries){const track=target.matches('[data-home-track]')?target:target.closest('[data-home-track]');if(!track)continue;
-      if(target===track&&track.dataset.width!==String(track.clientWidth)){
-        track.dataset.width=String(track.clientWidth);
-        track.scrollLeft=track.children[homePhotoIndices[track.closest('[data-home-carousel]').dataset.homeCarousel]].offsetLeft;
-      }
-      fitHomePhotoTrack(track);
-    }});
-    roots.forEach(root=>{
-      const track=$('[data-home-track]',root),key=root.dataset.homeCarousel;
-      track.scrollLeft=track.children[homePhotoIndices[key]].offsetLeft;
-      track.dataset.width=String(track.clientWidth);syncHomePhotoCarousel(track);
-      let frame;track.addEventListener('scroll',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>syncHomePhotoCarousel(track));},{passive:true});
-      track.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const current=homePhotoIndices[key];moveHomePhotoCarousel(root,event.key==='Home'?0:event.key==='End'?track.children.length-1:current+(event.key==='ArrowRight'?1:-1));});
-      homePhotoObserver.observe(track);[...track.children].forEach(figure=>homePhotoObserver.observe(figure));
-    });
-  }
 
   const commonQuestions=[
     ['checkin','checkIn'],['luggage',L('짐 보관','Luggage','荷物預かり','行李寄存','行李寄存')],['wifi','wifi'],
@@ -295,14 +190,14 @@
     const title=L('무엇을 도와드릴까요?','How can we help?','何かお探しですか？','需要什么帮助？','需要什麼協助？');
     const placeholder=L('주차, 에어컨, 입실 시간 등','Parking, AC, check-in…','駐車場、エアコン、チェックインなど','停车、空调、入住时间等','停車、空調、入住時間等');
     return `<section id="concierge" class="concierge-hub" aria-labelledby="concierge-heading">
-      <div class="concierge-brand"><p class="eyebrow">EXTAY CONCIERGE</p><img src="assets/images/extay-logo-white.svg?v=20261113-logo1" width="518" height="155" alt=""></div>
-      <h2 id="concierge-heading">${text(title)}</h2>
+      <div class="concierge-brand"><p class="eyebrow">EXTAY CONCIERGE</p><span>JEONPO · BUSAN</span></div>
+      <h1 id="concierge-heading"><span class="sr-only">${language==='ko'?'익스테이 전포':'EXTAY JEONPO'} </span>${text(title)}</h1>
       <form role="search" class="concierge-search">
         <input type="search" name="topic" required autocomplete="off" enterkeyhint="search" aria-label="${text(title)}" placeholder="${text(placeholder)}">
         <button type="submit" aria-label="${text(L('검색','Search','検索','搜索','搜尋'))}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></button>
       </form>
       <div id="concierge-answer" aria-live="polite"></div>
-      <div class="concierge-links"><h3>${text(L('자주 묻는 질문','Common questions','よくあるご質問','常见问题','常見問題'))}</h3>
+      <div class="concierge-links"><h3>${text(L('자주 찾는 안내','Quick guides','よく使う案内','常用指南','常用指南'))}</h3>
         <a href="#guide">${text(L('전체 안내','All guides','すべての案内','全部指南','全部指南'))} <span aria-hidden="true">↗</span></a>
       </div>
       <div class="concierge-shortcuts">${commonQuestions.map(([key,label])=>`<button type="button" aria-controls="concierge-answer" aria-expanded="false" data-topic="${key}">${icon(key)}<span>${typeof label==='string'?tr(label):text(label)}</span></button>`).join('')}</div>
@@ -326,8 +221,9 @@
       ['cooking','rules',cooking.a,'취사 요리 조리 고기 바베큐 cooking kitchen 調理 料理 做饭 做飯',cooking.q],
       ['booking','booking',booking.a,'예약 가격 금액 비용 호스트 문의 요금 airbnb booking price reservation 予約 料金 预订 預訂 价格 價格',D.ui.book],
       ['appliances','appliances',guides.appliances,'가전 시설 리모컨 냉방 appliances 家電 电器 電器'],
-      ['laundry','laundry',guides.laundry,'세탁 건조기 쓰레기 분리수거 분리배출 laundry recycling waste dryer trash 洗濯 ゴミ 洗衣 垃圾'],
-      ['rules','rules',guides.rules,'이용안내 수칙 반려동물 금연 흡연 소음 테라스 pets smoking rules noise 喫煙 禁煙 宠物 寵物'],
+      ['laundry','laundry',D.guides.laundry.lead,'세탁 건조기 laundry dryer 洗濯 洗衣',facilities[0][1]],
+      ['waste','waste',D.guides.laundry.cards[2].text,'쓰레기 분리수거 분리배출 recycling waste trash ゴミ 垃圾',facilities[1][1]],
+      ['rules','rules',guides.rules,'이용안내 규칙 수칙 반려동물 금연 흡연 소음 테라스 pets smoking rules noise 喫煙 禁煙 宠物 寵物'],
       ['nearby','nearby',guides.nearby,'맛집 카페 식당 맛있는 restaurant cafe food グルメ カフェ 餐厅 美食 咖啡馆 咖啡館'],
       ['tours','tours',guides.tours,'관광 명소 여행 추천코스 볼거리 sights tours attractions 観光 景点 景點'],
       ['gallery','gallery',guides.gallery,'공간 사진 거실 테라스사진 photos gallery 写真 照片']
@@ -379,7 +275,7 @@
       buttons.find(button=>button.dataset.topic===topic?.key)?.setAttribute('aria-expanded','true');
       const title=topic?.title||L('다른 단어로 검색해 보세요.','Try a different keyword.','別の言葉で検索してください。','请尝试其他关键词。','請嘗試其他關鍵字。');
       const destination=topic?.to||'guide';
-      const label=destination==='booking'?tr('book'):destination.startsWith('appliances/')?text(L('사용법 보기','How to use','使い方を見る','查看用法','查看用法')):tr(destination);
+      const label=destination==='waste'?text(facilities[1][1]):destination==='booking'?tr('book'):destination.startsWith('appliances/')?text(L('사용법 보기','How to use','使い方を見る','查看用法','查看用法')):tr(destination);
       result.innerHTML=`<div class="concierge-result">
         <h3>${text(title)}</h3><button type="button" aria-label="${tr('close')}">×</button>
         ${topic?.answer?`<p>${lines(topic.answer)}</p>`:''}
@@ -401,10 +297,13 @@
       else answer(topics.find(topic=>topic.key===button.dataset.topic));
     });
   }
-  function showBooking(){
-    const panel=$('#booking');
+  function showBooking(id='booking'){
+    const panel=document.getElementById(id);
     panel.focus({preventScroll:true});
     window.scrollTo({top:window.scrollY+panel.getBoundingClientRect().top-$('.topbar').offsetHeight,behavior:'instant'});
+  }
+  function showHomeSection(){
+    if(location.hash==='#booking'||location.hash==='#before-booking')showBooking(location.hash.slice(1));
   }
 
   function home(){
@@ -412,18 +311,16 @@
     const localTeaser=(destination,place,label)=>{const photo=D.localPhotos[place.id];return `<a class="atelier-local-card" href="#${destination}"><img src="${esc(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${text(place.title)}" loading="lazy" decoding="async"><small>${label}</small><span>${tr(destination)}<i aria-hidden="true">↗</i></span></a>`;};
     const roomPhoto=(id,number,wide=false)=>`<a href="#gallery"${wide?' class="atelier-room-wide"':''} aria-label="${text(D.captions[id])}">${img(id,'loading="lazy"')}<span aria-hidden="true">${String(number).padStart(2,'0')}</span></a>`;
     return `
-    <section class="cover atelier-cover" aria-label="${text(L('익스테이 전포의 첫 장면','Your first look at EXTAY JEONPO','EXTAY JEONPOの最初の風景','EXTAY JEONPO的第一印象','EXTAY JEONPO的第一印象'))}">
-      ${homePhotoCarousel('hero')}
-      <div class="cover-title"><p class="cover-location">BUSAN · PRIVATE STAY</p><h1 aria-label="EXTAY JEONPO"><img class="cover-logo" src="assets/images/extay-logo-white.svg?v=20261113-logo1" width="518" height="155" alt="EXTAY"><span>JEONPO</span></h1><p class="cover-tagline">${text(L('부산 전포, 함께 머무는 우리만의 집.','Your private place, together in Jeonpo.','釜山・全浦、みんなで過ごす私たちの家。','釜山田浦，与旅伴共享的私人空间。','釜山田浦，與旅伴共享的私人空間。'))}</p></div>
-      <button type="button" class="cover-scroll" data-cover-scroll aria-label="${text(L('아래 안내 보기','Scroll to the stay guide','下の滞在案内を見る','查看下方入住指南','查看下方入住指南'))}">SCROLL<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
-    </section>
     ${concierge()}
     <section class="essentials section" id="stay-essentials"><div class="section-heading"><div><p class="eyebrow">STAY ESSENTIALS</p><h2>${text(L('숙소 정보 한눈에 보기','Your stay at a glance','宿泊情報をひと目で','住宿信息一览','住宿資訊一覽'))}</h2></div></div><div class="essential-grid">${quick.map(([r,k,v])=>`<a href="#${r}">${icon(k==='checkOut'?'checkout':r)}<span>${tr(k)}</span><strong>${v}</strong><i aria-hidden="true">↗</i></a>`).join('')}</div><a href="#transport" class="arrival-note"><strong>${tr('stairs')} · ${tr('noParking')}</strong><span>${text(D.home.floorBody)}</span><span aria-hidden="true">↗</span></a></section>
     <section class="intro section" id="introduction"><p class="eyebrow">THE JEONPO STAY</p><h2>${lines(L('부산 전포의 풍경을,\n우리만의 속도로.','A view of Jeonpo.\nA pace of your own.','釜山・全浦の風景を、\n自分たちのペースで。','以自己的节奏，\n看釜山田浦的风景。','以自己的節奏，\n看釜山田浦的風景。'))}</h2><div class="intro-copy"><p>${text(D.home.introBody)}</p></div></section>
     <section class="atelier-spaces section"><div class="section-heading"><div><p class="eyebrow">ROOMS & LITTLE DETAILS</p><h2>${text(L('거실부터 테라스까지.','From living room to terrace.','リビングからテラスまで。','从客厅到露台。','從客廳到露台。'))}</h2></div></div>${roomPhoto(3,1,true)}<div class="atelier-room-pair">${roomPhoto(6,2)}${roomPhoto(25,3)}</div>${roomPhoto(22,4,true)}<div class="atelier-room-pair">${roomPhoto(16,5)}${roomPhoto(29,6)}</div>${link('gallery',tr('viewAll'),'outline-button atelier-view-all')}</section>
     <section class="atelier-local section"><p class="eyebrow">OUT IN JEONPO</p><h2>${text(L('골목의 커피, 부산의 바다.','Coffee in the lanes. Sea air in Busan.','路地のコーヒー、釜山の海。','巷里的咖啡，釜山的海。','巷裡的咖啡，釜山的海。'))}</h2><p>${text(L('가까운 전포의 맛집부터 부산의 풍경까지, 오늘의 동선을 골라보세요.','Find your next stop, from nearby Jeonpo cafés to the sights of Busan.','全浦のグルメから釜山の風景まで、今日の行き先を。','从田浦附近的餐厅咖啡馆到釜山风景，选择今天的去处。','從田浦附近的餐廳咖啡館到釜山風景，選擇今天的去處。'))}</p><div class="atelier-local-grid">${localTeaser('nearby',D.dining[0],'FOOD & CAFÉS')}${localTeaser('tours',D.sights.find(x=>x.id==='sea'),'BUSAN & BEYOND')}</div></section>
+    ${D.renderBookingQuestions(language)}
     <section class="booking-section section" id="booking" tabindex="-1" aria-labelledby="booking-title">
-      <p class="eyebrow">YOUR NEXT STAY</p>
+      <div class="booking-heading"><p class="eyebrow">YOUR NEXT STAY</p>
+        <a href="#before-booking">${text(L('예약 전 질문','Booking FAQ','予約前の質問','预订常见问题','預訂常見問題'))} <span aria-hidden="true">↑</span></a>
+      </div>
       <h2 id="booking-title">${tr('bookingTitle')}</h2>
       ${stats()}
       <div class="stay-access"><span>${tr('stairs')}</span><span>${tr('noParking')}</span></div>
@@ -507,6 +404,8 @@
   const applianceCard=id=>D.guides.appliances.cards.find(card=>card.id===id);
   const applianceSpace=id=>deviceGroups.find(group=>group.id===id);
   const applianceSymbols={
+    laundry:'M4 2h16v20H4zM4 7h16M7 4.5h.3m3 0h.3M7 14a5 5 0 1 0 10 0 5 5 0 1 0-10 0m0 0q2.5-2 5 0t5 0',
+    waste:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
     living:'M6 10V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2M4 10a2 2 0 0 1 2 2v2h12v-2a2 2 0 1 1 4 0v5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2zm1 8v2m14-2v2',
     kitchen:'M4 4h16v16H4zM4 9h16M7 6.5h.01m3 0h.01m4 0h3M7 12h10v5H7zM7 20v1m10-1v1',
     bathroom:'M4 20V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1m-5 5a5 5 0 0 1 10 0H9zm1 3v1m4-1v1m4-1v1m-8 3v1m4-1v1m4-1v1',
@@ -545,7 +444,7 @@
       }
       return {route:base,space:'',id:device===undefined&&applianceCard(entry)?entry:''};
     }
-    const known=['home','gallery','guide','transport','nearby','tours',...Object.keys(D.guides)];
+    const known=['home','waste','gallery','guide','transport','nearby','tours',...Object.keys(D.guides)];
     return {route:known.includes(hash)?hash:'home',space:'',id:''};
   }
   function controlMarkers(marks,radius){
@@ -632,9 +531,43 @@
       ${manualGuide(c,photos,true)}
       ${deviceTip(c)}${deviceModel(c)}`;
   }
+  // Shared line weight, a gold detail and a 48-unit drawing area for every rule.
+  const ruleArt={
+    smoke:'<circle cx="24" cy="24" r="19"/><path d="M12 26h24v5H12zM30 26v5M16 22c-5-5 4-5 0-10m6 10c-5-5 4-5 0-10"/><path class="accent" d="M10 10l28 28"/>',
+    guests:'<circle cx="16" cy="16" r="6"/><path d="M5 37v-4a11 11 0 0 1 22 0v4H5ZM28 10a6 6 0 0 1 0 12m4 2q5 1 7 6"/><path class="accent" d="m30 36 4 4 10-12"/>',
+    quiet:'<path d="M37 30A16 16 0 0 1 18 9a17 17 0 1 0 19 21Z"/><path class="accent" d="M32 5v12m-6-6h12m2 6v7m-3.5-3.5h7"/><path d="M7 41h34"/>',
+    care:'<path d="M10 21v-4a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5v4M10 35v4m26-4v4M5 25a4 4 0 0 1 8 0v3h20v-3a4 4 0 0 1 8 0v10H5ZM23 12v16"/><path class="accent" d="M38 4v10m-5-5h10"/>',
+    cook:'<path d="M9 23h30v9a7 7 0 0 1-7 7H16a7 7 0 0 1-7-7zM4 26h5m30 0h5M7 20h34M20 20v-4h8v4"/><path class="accent" d="M15 14c-5-5 5-5 0-10m9 7c-4-4 4-4 0-8m9 11c-5-5 5-5 0-10"/>'
+  };
+  function rulesPage(){
+    const cards=D.guides.rules.cards;
+    const rows=['smoke','guests','quiet','care','cook'].map((name,i)=>`<li>
+      <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${ruleArt[name]}</svg>
+      <div><h2>${text(cards[i].title)}</h2><p>${text(cards[i].text)}</p></div>
+    </li>`).join('');
+    return `${heading('HOUSE RULES',D.ui.rules)}<ul class="house-rules">${rows}</ul>${footer()}`;
+  }
+  const facilities=[
+    ['laundry',D.ui.laundry],
+    ['waste',L('쓰레기 분리배출','Waste & recycling','ごみの分別','垃圾分类','垃圾分類')]
+  ];
+  function facilityLinks(){
+    return facilities.map(([key,title])=>`<li>
+      <a href="#${key}" class="appliance-card appliance-room-link" data-appliance-entry id="facility-${key}">
+        <span class="appliance-room-icon">${applianceIcon(key)}</span>
+        <span class="appliance-card-copy"><strong>${text(title)}</strong></span>
+        <span class="appliance-row-arrow">${applianceIcon('next')}</span>
+      </a></li>`).join('');
+  }
+  function wastePage(){
+    const cards=D.guides.laundry.cards;
+    return `${heading('WASTE & RECYCLING',facilities[1][1])}<div class="guide-layout section"><div class="guide-content">
+      ${guideCard({...cards[2],title:L('주방 수거함 이용법','Using the kitchen bins','キッチンの分別ボックス','厨房垃圾桶使用方法','廚房垃圾桶使用方法')},2)}${guideCard(cards[3],3)}
+    </div></div>${footer()}`;
+  }
   function appliancesPage(){
     const selected=applianceCard(applianceId);if(selected)return applianceDetail(selected);
-    const g=D.guides.appliances,u=D.applianceUI;
+    const u=D.applianceUI;
     const space=applianceSpace(applianceSpaceId);
     if(space){
       return `<header class="appliance-detail-top section">
@@ -642,7 +575,7 @@
       </header>
       <div class="appliance-catalog section"><ul class="appliance-rows">${space.listedIds.map(applianceRow).join('')}</ul></div>${footer()}`;
     }
-    return `<header class="page-heading appliance-list-heading"><h1>${text(g.title)}</h1></header><div class="appliance-catalog section">
+    return `<header class="page-heading appliance-list-heading"><h1>${tr('appliances')}</h1></header><div class="appliance-catalog section">
       <nav class="appliance-quick" aria-labelledby="appliance-quick-title">
         <h2 id="appliance-quick-title">${text(u.quick)}</h2>
         <div class="appliance-shortcuts">
@@ -654,7 +587,7 @@
         </div>
       </nav>
       <section class="appliance-rooms" aria-labelledby="appliance-rooms-title">
-        <h2 id="appliance-rooms-title">${text(u.spaces)}</h2>
+        <h2 id="appliance-rooms-title">${text(L('공간별 가전과 생활 안내','Appliances & housekeeping','家電と生活案内','家电与生活指南','家電與生活指南'))}</h2>
         <ul class="appliance-rows">
           ${deviceGroups.filter(group=>group.listedIds.length).map(group=>{
             const destination=group.listedIds.length===1?group.listedIds[0]:group.id;
@@ -664,6 +597,7 @@
               <span class="appliance-row-arrow">${applianceIcon('next')}</span>
             </a></li>`;
           }).join('')}
+          ${facilityLinks()}
         </ul>
       </section>
     </div>${footer()}`;
@@ -725,12 +659,6 @@
     laundry: [
       ['washer', L('세탁기','Washer','洗濯機','洗衣机','洗衣機'), [0]],
       ['dryer', L('건조기','Dryer','乾燥機','烘干机','烘乾機'), [1]],
-      ['waste', L('분리배출','Recycling','分別','垃圾分类','垃圾分類'), [2,3]]
-    ],
-    rules: [
-      ['space', L('공간 사용','Using the space','室内の利用','空间使用','空間使用'), [0,3,4]],
-      ['guests', L('인원·방문','Guests & visitors','宿泊・訪問','人数与访客','人數與訪客'), [1]],
-      ['quiet', L('소음·테라스','Noise & terrace','騒音・テラス','噪音与露台','噪音與露臺'), [2]]
     ],
     wifi: [
       ['connect', L('연결 방법','Connect','接続方法','连接方法','連線方式'), [0]],
@@ -753,7 +681,7 @@
     const articles=sections.map(([id,label,indices])=>
       `<section id="${id}" aria-label="${text(label)}">${indices.map(i=>guideCard(g.cards[i],i)).join('')}</section>`
     ).join('');
-    return `${heading(g.label,g.title,g.lead)}<div class="guide-layout section"><div class="guide-content">${sectionMenu(sections,g.title)}${articles}${route==='laundry'?`<div class="device-support"><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'))}</div>`:''}</div></div>${footer()}`;
+    return `${heading(g.label,route==='laundry'?facilities[0][1]:g.title,g.lead)}<div class="guide-layout section"><div class="guide-content">${sectionMenu(sections,g.title)}${articles}${route==='laundry'?`<a class="waste-link outline-button" href="#waste">${text(facilities[1][1])} <span aria-hidden="true">→</span></a><div class="device-support"><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'))}</div>`:''}</div></div>${footer()}`;
   }
   function arrivalPhotoGuide(id,title,preview,body){
     return `<section class="arrival-photo-guide" id="${id}" aria-labelledby="title-${id}"><header class="arrival-photo-heading"><h2 id="title-${id}">${text(title)}</h2><p>${preview}</p></header>${body}</section>`;
@@ -768,14 +696,32 @@
       <details class="busan-intermediate"><summary><span class="busan-stops-show">${text(L('중간 정차역 6개 보기','View 6 intermediate stops','途中の6駅を見る','查看6个中途站','查看6個中途站'))}</span><span class="busan-stops-hide">${text(L('중간 정차역 접기','Hide intermediate stops','途中駅を閉じる','收起中途站','收起中途站'))}</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></summary><ol class="busan-stops" aria-label="${text(L('부산역과 부전역 사이의 중간 정차역','Intermediate stations between Busan and Bujeon','釜山駅と釜田駅の間の途中駅','釜山站与釜田站之间的中途站','釜山站與釜田站之間的中途站'))}">${stops.slice(1,-1).map(([code,ko,en])=>`<li class="busan-stop"><span class="busan-stop-code">${code}</span><span class="busan-stop-name"><strong>${esc(language==='ko'?ko:en)}</strong><small lang="${language==='ko'?'en':'ko'}">${esc(language==='ko'?en:ko)}</small></span></li>`).join('')}</ol><p class="busan-stay-on">${text(L('서면역에서도 환승하지 않고, 다음 역인 부전역까지 계속 타세요.','Stay on the same train at Seomyeon; Bujeon is the next stop.','西面駅で乗り換えず、次の釜田駅までお乗りください。','在西面站不用换乘，继续乘坐一站到釜田站。','在西面站不用轉乘，繼續搭乘一站到釜田站。'))}</p><p class="busan-time-note">${text(L('열차 탑승 기준 · 대기·도보 시간 별도','Train ride only · waiting and walking are extra','乗車時間の目安・待ち時間と徒歩は別途','仅列车行程，等候及步行另计','僅列車車程，等候及步行另計'))}</p>${ext('https://data.humetro.busan.kr/homepage/cyberstation/map.do',text(L('부산교통공사 공식 노선도','Official Busan Metro map','釜山交通公社の公式路線図','釜山交通公社官方线路图','釜山交通公社官方路線圖')),'outline-button')}</details>
     </section>`;
   }
+  function parkingCard(){
+    const label=L('인근 유료 주차장','Nearby paid parking','近隣の有料駐車場','附近收费停车场','附近收費停車場');
+    const lot=L('명성주차장','Myeongseong Parking','ミョンソン駐車場','明星停车场','明星停車場');
+    const walk=L('건물 바로 옆 · 도보 약 30초','Next door · 30 sec on foot','建物の隣・徒歩約30秒','楼旁步行约30秒','大樓旁步行約30秒');
+    const check=L('건물 내 주차는 불가합니다. 호스트가 안내한 요금이며, 이용 전 현장에서 요금과 빈자리를 확인해 주세요.',
+      'No on-site parking. Rates are from the host. Confirm current rates and availability at the lot.',
+      '建物内は駐車不可です。料金はホスト案内です。現地で料金と空車状況をご確認ください。',
+      '楼内无法停车。以上价格由房东提供，请在现场确认费用及空位。',
+      '樓內無法停車。以上價格由房東提供，請在現場確認費用及空位。');
+    const rates=[[L('시간당','Per hour','1時間','每小时','每小時'),'3,000'],[L('일 주차','Per day','1日','每天','每天'),'20,000']];
+    return `<article class="parking-panel">
+      <p class="parking-type">${text(label)}</p>
+      <h3>${text(lot)}</h3>
+      ${language==='ko'?'':'<span lang="ko">명성주차장</span>'}
+      <p>${text(walk)}</p>
+      <dl>${rates.map(([unit,rate])=>`<div><dt>${text(unit)}</dt><dd>${language==='ko'?rate+'원':'₩'+rate}</dd></div>`).join('')}</dl>
+      <p>${text(check)}</p>
+      ${ext(N('명성주차장 부산 전포동 동성로113'),text(L('네이버 지도로 보기','Open Naver Map','NAVERマップで見る','查看 Naver 地图','查看 Naver 地圖')),'outline-button')}
+    </article>`;
+  }
   function arrivalCard(){
-    return `<header class="arrival-hero">
-      <img src="assets/images/menu-heroes/transportation-hero.jpg" alt="" width="669" height="446" decoding="async">
-      <div><h1>${tr('transport')}</h1><p>${tr('stairs')}</p></div>
-    </header>
+    return `<header class="page-heading arrival-heading"><p class="eyebrow">GETTING HERE</p><h1>${tr('transport')}</h1></header>
     <section class="arrival-address" aria-label="${tr('addressLabel')}">
+      <div class="arrival-access"><strong>${tr('stairs')}</strong><span>${tr('noParking')}</span></div>
       <div class="arrival-address-row">
-        <p>${text(D.ui.address)}</p>
+        <p>${language==='ko'?text(D.ui.address).replace('동성로 113','동성로&nbsp;113'):text(D.ui.address)}</p>
         <button type="button" class="copy-button" aria-label="${tr('copy')}" data-copy="${esc(D.address+', 5층')}">${text(L('복사','Copy','コピー','复制','複製'))}</button>
       </div>
       <div class="arrival-map-actions">
@@ -789,7 +735,7 @@
     [50,L('푸드앤 마트 사거리','FOOD& intersection','FOOD&マートの交差点','FOOD&超市路口','FOOD&超市路口'),L('사거리에 있는 대형 식자재마트 FOOD&를 찾습니다. 횡단보도로 마트 방향으로 건넌 뒤, 마트를 끼고 왼쪽으로 약 100m 직진합니다.','Find the FOOD& supermarket at the intersection. Cross toward it, then turn left along the supermarket and walk about 100 m.','交差点のFOOD&へ横断歩道で渡り、マートを左へ約100m進みます。','找到路口FOOD&超市，过人行横道朝超市走，沿超市左转约100米。','找到路口FOOD&超市，過行人穿越道朝超市走，沿超市左轉約100公尺。')],
     [37,L('식당 옆 입구에서 5층으로','Beside the restaurant, up to 5F','食堂横の入口から5階へ','餐厅旁入口，上5楼','餐廳旁入口，上5樓'),L('하얀 5층 건물의 1층 ‘전포대패삼겹’ 식당을 찾습니다. 식당 바로 옆이 계단 입구입니다. 엘리베이터가 없으니 계단으로 5층까지 올라와 주세요.','Look for Jeonpo Daepae Samgyeop on the ground floor of a white five-storey building. The stairs are immediately beside it. Take them to the 5th floor; there is no elevator.','白い5階建て、1階「전포대패삼겹」のすぐ横が階段入口。エレベーターはなく、階段で5階へ。','找到白色5层楼房1楼“전포대패삼겹”餐厅，旁边为楼梯入口，无电梯，请上5楼。','找到白色5層樓房1樓「전포대패삼겹」餐廳，旁邊為樓梯入口，無電梯，請上5樓。')]
   ];const entry=arrivalPhotoGuide('arrival-entry',L('건물 입구','Building entrance','建物入口','建筑入口','建築入口'),text(L('전포대패삼겹 간판 왼쪽, 노란 원으로 표시한 계단 입구입니다. 계단으로 5층까지 올라와 주세요.','Use the stair entrance marked in yellow, to the left of the Jeonpo Daepae Samgyeop sign. Walk up to the 5th floor.','「전포대패삼겹」の看板左側、黄色の丸が階段入口です。階段で5階へお上がりください。','从전포대패삼겹招牌左侧黄色圆圈标出的楼梯入口进入，上5楼。','從전포대패삼겹招牌左側黃色圓圈標出的樓梯入口進入，上5樓。')),`<div class="building-photo"><button class="photo-button" data-photo="36"><span class="entrance-crop"><span class="entrance-photo-plane">${img(36,'loading="lazy"')}${entranceHighlight()}</span></span><span class="media-expand" aria-hidden="true">↗</span></button></div>`);
-  const walk=arrivalPhotoGuide('arrival-walk',L('부전역 2번 출구 → 익스테이 전포','Bujeon Exit 2 → EXTAY JEONPO','釜田駅2番出口 → EXTAY JEONPO','釜田站2号出口 → EXTAY JEONPO','釜田站2號出口 → EXTAY JEONPO'),text(L('도보 5–8분 · 약 450m','5–8 min walk · about 450 m','徒歩5–8分・約450m','步行5–8分钟 · 约450米','步行5–8分鐘 · 約450公尺')),`<div class="walking-guide"><ol class="walking-steps">${steps.map(([photo,title,body],i)=>`<li><h3>${text(title)}</h3>${i===0?'':`<p>${text(body)}</p>`}<div class="walking-photo-frame" style="--guide-ratio:${D.photoSizes[photo][0]/D.photoSizes[photo][1]}">${guideImage({photo,title})}${walkingDirections(i)}</div></li>`).join('')}</ol></div>`);return `${arrivalCard()}<section class="transport-section section">${sectionMenu(arrivalSections,D.ui.transport)}${busanStationGuide()}${walk}${entry}<div class="transport-notes" id="arrival-luggage"><h2>${text(L('짐과 주차 안내','Luggage & parking','荷物と駐車のご案内','行李与停车','行李與停車'))}</h2><article><h3>${text(L('짐이 많다면','With luggage','大きな荷物がある場合','携带较多行李时','攜帶較多行李時'))}</h3><p>${text(D.home.floorBody)}</p><p>${text(L('호스트는 부전역 6번 출구 엘리베이터 이용을 안내하고 있습니다. 택시에는 ‘부산진구 동성로 113’을 보여주세요. 1층 계단 옆에서 체크인 전·후 무료 짐 보관이 가능합니다.','Your host recommends the elevator at Bujeon Exit 6. For a taxi, show “부산진구 동성로 113”. Free luggage storage is beside the ground-floor stairs before and after your stay.','ホストは釜田駅6番出口のエレベーターを案内しています。タクシーには「부산진구 동성로 113」を。1階で滞在前後の無料荷物預かりが可能です。','房东建议使用釜田站6号出口电梯。向出租车出示“부산진구 동성로 113”。入住前后可在1楼楼梯旁免费寄存行李。','房東建議使用釜田站6號出口電梯。向計程車出示「부산진구 동성로 113」。入住前後可在1樓樓梯旁免費寄存行李。'))}</p></article><article><h3>${text(L('차를 가져오신다면','Arriving by car','お車の場合','自驾前来时','自行開車前來時'))}</h3><p>${text(L('건물 주차는 불가능합니다. 호스트 안내: 바로 옆 명성주차장, 도보 약 30초. 시간당 3,000원 / 일 주차 20,000원. 요금과 주차 가능 여부는 현장에서 확인해 주세요.','No parking at the building. Your host suggests nearby Myeongseong Parking, about 30 seconds away on foot: KRW 3,000/hour or KRW 20,000/day. Confirm rates and availability on site.','敷地内駐車不可。隣の명성주차장は徒歩約30秒、1時間3,000ウォン・1日20,000ウォン（ホスト案内）。現地で料金と空きをご確認ください。','楼内无停车位。房东推荐旁边명성주차장，步行约30秒，3,000韩元/小时、20,000韩元/天，实际费用及空位请现场确认。','樓內無停車位。房東推薦旁邊명성주차장，步行約30秒，3,000韓元/小時、20,000韓元/天，實際費用及空位請現場確認。'))}</p>${ext(N('명성주차장 부산 전포동 동성로113'),tr('map'))}</article></div></section>${footer()}`;}
+  const walk=arrivalPhotoGuide('arrival-walk',L('부전역 2번 출구 → 익스테이 전포','Bujeon Exit 2 → EXTAY JEONPO','釜田駅2番出口 → EXTAY JEONPO','釜田站2号出口 → EXTAY JEONPO','釜田站2號出口 → EXTAY JEONPO'),text(L('도보 5–8분 · 약 450m','5–8 min walk · about 450 m','徒歩5–8分・約450m','步行5–8分钟 · 约450米','步行5–8分鐘 · 約450公尺')),`<div class="walking-guide"><ol class="walking-steps">${steps.map(([photo,title,body],i)=>`<li><h3>${text(title)}</h3>${i===0?'':`<p>${text(body)}</p>`}<div class="walking-photo-frame" style="--guide-ratio:${D.photoSizes[photo][0]/D.photoSizes[photo][1]}">${guideImage({photo,title})}${walkingDirections(i)}</div></li>`).join('')}</ol></div>`);return `${arrivalCard()}<section class="transport-section section">${sectionMenu(arrivalSections,D.ui.transport)}${busanStationGuide()}${walk}${entry}<div class="transport-notes" id="arrival-luggage"><h2>${text(L('짐과 주차 안내','Luggage & parking','荷物と駐車のご案内','行李与停车','行李與停車'))}</h2>${parkingCard()}<article><h3>${text(L('짐이 많다면','With luggage','大きな荷物がある場合','携带较多行李时','攜帶較多行李時'))}</h3><p>${text(D.home.floorBody)}</p><p>${text(L('호스트는 부전역 6번 출구 엘리베이터 이용을 안내하고 있습니다. 택시에는 ‘부산진구 동성로 113’을 보여주세요. 1층 계단 옆에서 체크인 전·후 무료 짐 보관이 가능합니다.','Your host recommends the elevator at Bujeon Exit 6. For a taxi, show “부산진구 동성로 113”. Free luggage storage is beside the ground-floor stairs before and after your stay.','ホストは釜田駅6番出口のエレベーターを案内しています。タクシーには「부산진구 동성로 113」を。1階で滞在前後の無料荷物預かりが可能です。','房东建议使用釜田站6号出口电梯。向出租车出示“부산진구 동성로 113”。入住前后可在1楼楼梯旁免费寄存行李。','房東建議使用釜田站6號出口電梯。向計程車出示「부산진구 동성로 113」。入住前後可在1樓樓梯旁免費寄存行李。'))}</p></article></div></section>${footer()}`;}
   const stayName=()=>language==='ko'?'익스테이 전포':'EXTAY JEONPO';
   // Naver separates route fields with commas, even after decoding a place name.
   const routePoint=(id,name)=>`${D.routeCoordinates[id]},${encodeURIComponent(name.replaceAll(',','，'))},,`;
@@ -906,6 +852,35 @@
     const price=t(x.fare).split(/[\/／]/)[0].trim(),unit=x.id==='taxi'?L('1대','per car','1台','每车','每車'):L('1인','per person','1人','每人','每人');
     return `<details class="airport-method" id="airport-${key}" data-airport-guide="${key}" ${airportOpenGuides.has(key)?'open':''}><summary class="airport-method-summary" id="airport-summary-${key}" aria-controls="airport-content-${key}"><span class="airport-method-heading"><span>${airportIllustration(x.id)}<strong>${text(m.name)}</strong><span class="airport-recommendation">${text(airportRecommendations[x.id])}</span></span><span class="airport-route-toggle"><span class="airport-route-show">${text(u.routeShow)}</span><span class="airport-route-hide">${text(u.routeHide)}</span><svg class="airport-method-chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></span></span><span class="airport-method-facts"><span>${airportFactIcon('fare')}<span><small>${text(u.fareShort)} · ${text(unit)}</small><strong>${esc(price)}</strong></span></span><span>${airportFactIcon('time')}<span><small>${text(u.timeShort)}</small><strong>${text(m.time)}</strong></span></span></span></summary><div class="airport-method-content" id="airport-content-${key}" role="region" aria-labelledby="airport-summary-${key}"><p class="airport-method-best">${text(x.best)}<br>${text(m.note)}</p>${airportPanel(x.id,direction)}<button type="button" class="airport-close-guide" data-close-airport="airport-${key}">${text(u.routeClose)}<span aria-hidden="true">↑</span></button></div></details>`;
   }
+  function airportDiagram(method,outbound){
+    if(method==='taxi')return '';
+    const labels={
+      lrt:L('경전철','Light rail','軽電鉄','轻轨','輕軌'),
+      line2:L('2호선','Line 2','2号線','2号线','2號線'),
+      line1:L('1호선','Line 1','1号線','1号线','1號線'),
+      bus:L('리무진 2','Bus 2','バス2','巴士2号','巴士2號'),
+      walk:D.airport.guide.modes.walk
+    };
+    const rail=method==='rail';
+    const stations=rail?[
+      L('공항역','Airport','空港駅','机场站','機場站'),
+      L('사상역','Sasang','沙上駅','沙上站','沙上站'),
+      L('서면역','Seomyeon','西面駅','西面站','西面站'),
+      L('부전역','Bujeon','釜田駅','釜田站','釜田站')
+    ]:[
+      L('김해공항','Airport','金海空港','金海机场','金海機場'),
+      outbound?L('부전역 BRT','Bujeon BRT','釜田駅 BRT','釜田站 BRT','釜田站 BRT'):L('부전시장','Bujeon Market','釜田市場','釜田市场','釜田市場'),
+      L('익스테이 전포','EXTAY JEONPO','EXTAY JEONPO','EXTAY JEONPO','EXTAY JEONPO')
+    ];
+    const segments=rail?['lrt','line2','line1']:['bus','walk'];
+    if(outbound){stations.reverse();segments.reverse();}
+    const transfer=L('환승','Transfer','乗換','换乘','轉乘');
+    return `<div class="journey-diagram" style="--stations:${stations.length}" role="group" aria-label="${text(L('이동 경로','Route','移動経路','路线','路線'))}">
+      <div class="journey-lines">${segments.map(key=>`<span class="leg-${key}">${text(labels[key])}</span>`).join('')}</div>
+      <ol>${stations.map((station,i)=>`<li><strong>${text(station)}</strong>
+        ${i>0&&i<stations.length-1?`<small>${rail?text(transfer):outbound?'05707':'05708'}</small>`:''}</li>`).join('')}</ol>
+    </div>`;
+  }
   function airportPanel(method,direction){
     const a=D.airport,g=a.guide,u=g.labels,x=a.options.find(x=>x.id===method),j=g.journeys[direction][method],outbound=direction==='departure';
     const airportPoint=routePoint('airport',t(outbound?j.to:j.from));
@@ -916,7 +891,7 @@
     const driver=x.id==='taxi'?`<section class="airport-driver"><p>${text(u.driver)}</p><strong lang="ko">${esc(j.driver)}</strong><div class="airport-driver-actions">${outbound?`<button type="button" class="primary-button" data-copy="김해국제공항 국내선 출발층, 부산광역시 강서구 공항진입로 108">${text(u.domestic)}<span aria-hidden="true">⧉</span></button><button type="button" class="outline-button" data-copy="김해국제공항 국제선 출발층, 부산광역시 강서구 공항진입로 108">${text(u.international)}<span aria-hidden="true">⧉</span></button>`:`<button type="button" class="primary-button" data-copy="${esc(j.driver)}">${tr('copy')}<span aria-hidden="true">⧉</span></button>${ext(N(D.address),text(u.stayMap),'outline-button')}`}</div></section>`:'';
     const hours=j.hours?`<p class="airport-hours"><span>${text(L('출발편 운행','Departures','出発便','发车时间','發車時間'))}</span><strong>${esc(j.hours)}</strong></p>`:'';
     const boarding=x.id==='bus'&&!outbound?`<section class="airport-boarding" id="airport-boarding"><h3>${text(u.boarding)}</h3>${g.boardingSlides.map(slide=>guideFigure(slide,{caption:true})).join('')}<p>${text(g.boardingNote)}</p></section>`:'';
-    return `<div class="airport-detail">${outbound?`<aside class="airport-trip-note">${text(u.flightNote)}</aside>`:''}<section class="airport-route-infographic"><p class="airport-route-endpoints"><span>${text(j.from)}</span>${airportRouteArrow()}<span>${text(j.to)}</span></p><section class="airport-route" aria-label="${text(u.route)}"><ol class="airport-timeline">${j.route.map((step,i)=>`<li class="route-${step.kind}"><span class="airport-step-number" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><div><span class="airport-line-label">${text(g.modes[step.kind])}</span><h4>${text(step.title)}</h4><p>${text(step.body)}</p></div></li>`).join('')}</ol></section><aside class="airport-key-note">${text(g.notices[x.id])}</aside></section>${driver}${hours}${actions?`<div class="airport-quick-actions">${actions}</div>`:''}${boarding}<details class="airport-conditions"><summary>${text(u.conditions)}</summary><p>${text(x.id==='rail'?g.fareNote:x.body)}</p>${x.extra?`<p>${text(x.extra)}</p>`:''}</details><section class="airport-sources"><h4>${text(u.official)}</h4><div>${x.links.filter(l=>!l.url.includes('bustago')).map(l=>ext(l.url,text(l.title))).join('')}${x.id==='bus'?ext(N('공항리무진2'),text(u.stopMap))+ext('https://www.airport.co.kr/gimhae/cms/frCon/index.do?MENU_ID=170&CONTENTS_NO=1',text(u.terminalMap)):''}</div></section></div>`;
+    return `<div class="airport-detail">${outbound?`<aside class="airport-trip-note">${text(u.flightNote)}</aside>`:''}<section class="airport-route-infographic"><p class="airport-route-endpoints"><span>${text(j.from)}</span>${airportRouteArrow()}<span>${text(j.to)}</span></p>${airportDiagram(method,outbound)}<section class="airport-route" aria-label="${text(u.route)}"><ol class="airport-timeline">${j.route.map((step,i)=>`<li class="route-${step.kind}"><span class="airport-step-number" aria-hidden="true">${String(i+1).padStart(2,'0')}</span><div><span class="airport-line-label">${text(g.modes[step.kind])}</span><h4>${text(step.title)}</h4><p>${text(step.body)}</p></div></li>`).join('')}</ol></section><aside class="airport-key-note">${text(g.notices[x.id])}</aside></section>${driver}${hours}${actions?`<div class="airport-quick-actions">${actions}</div>`:''}${boarding}<details class="airport-conditions"><summary>${text(u.conditions)}</summary><p>${text(x.id==='rail'?g.fareNote:x.body)}</p>${x.extra?`<p>${text(x.extra)}</p>`:''}</details><section class="airport-sources"><h4>${text(u.official)}</h4><div>${x.links.filter(l=>!l.url.includes('bustago')).map(l=>ext(l.url,text(l.title))).join('')}${x.id==='bus'?ext(N('공항리무진2'),text(u.stopMap))+ext('https://www.airport.co.kr/gimhae/cms/frCon/index.do?MENU_ID=170&CONTENTS_NO=1',text(u.terminalMap)):''}</div></section></div>`;
 
   }
   function airport(){
@@ -953,12 +928,12 @@
   function updateNavigation(){
     $('.desktop-nav').innerHTML=[['gallery','gallery'],['guide','guide'],['nearby','local']].map(([r,k])=>`<a href="#${r}" ${route===r?'aria-current="page"':''}>${tr(k)}</a>`).join('');
     $('.header-book').textContent=tr('book');
-    $('.bottom-nav').innerHTML=[['home','home','home'],['gallery','space','gallery'],['guide','guide','guide'],['nearby','local','nearby'],['book','book','book']].map(([r,k,i])=>r==='book'?`<button data-book>${icon(i)}<span>${tr(k)}</span></button>`:`<a href="#${r}" ${route===r||(r==='guide'&&['airport','transport',...Object.keys(D.guides)].includes(route))||(r==='nearby'&&route==='tours')?'aria-current="page"':''}>${icon(i)}<span>${tr(k)}</span></a>`).join('');
+    $('.bottom-nav').innerHTML=[['home','home','home'],['gallery','space','gallery'],['guide','guide','guide'],['nearby','local','nearby'],['book','book','book']].map(([r,k,i])=>r==='book'?`<button data-book>${icon(i)}<span>${tr(k)}</span></button>`:`<a href="#${r}" ${route===r||(r==='guide'&&['airport','transport','waste',...Object.keys(D.guides)].includes(route))||(r==='nearby'&&route==='tours')?'aria-current="page"':''}>${icon(i)}<span>${tr(k)}</span></a>`).join('');
     const drawerTitles={
       transport:L('숙소 찾아오기','Getting to the stay','宿へのアクセス','前往住宿','前往住宿'),
       checkin:L('체크인·체크아웃·짐보관','Check-in, checkout & luggage','チェックイン・チェックアウト・荷物預かり','入住、退房与行李寄存','入住、退房與行李寄存')
     };
-    const drawerLinks=['home','gallery','airport','transport','checkin','wifi','appliances','laundry','rules','nearby','tours'].map(r=>`<a href="#${r}" ${route===r?'aria-current="page"':''}><span class="drawer-icon" aria-hidden="true">${icon(r)}</span><span class="drawer-copy"><strong>${text(drawerTitles[r]||D.ui[r])}</strong><span class="drawer-subtitle">${text(D.menuDescriptions[r])}</span></span><i aria-hidden="true">${route===r?'✓':'↗'}</i></a>`).join('');
+    const drawerLinks=['home','gallery','airport','transport','checkin','wifi','appliances','rules','nearby','tours'].map(r=>`<a href="#${r}" ${(route===r||r==='appliances'&&['laundry','waste'].includes(route))?'aria-current="page"':''}><span class="drawer-icon" aria-hidden="true">${icon(r)}</span><span class="drawer-copy"><strong>${text(drawerTitles[r]||D.ui[r])}</strong><span class="drawer-subtitle">${text(D.menuDescriptions[r])}</span></span><i aria-hidden="true">${(route===r||r==='appliances'&&['laundry','waste'].includes(route))?'✓':'↗'}</i></a>`).join('');
     $('.drawer-nav').innerHTML=drawerLinks+`<aside class="drawer-journal"><p>EXTAY JEONPO JOURNAL</p><strong>${lines(L('도시를 바라보고,\n우리답게 머무는 곳.','A view of the city.\nA stay of your own.','街を眺めて、\n自分たちらしく滞在。','望见城市，\n自在相聚。','望見城市，\n自在相聚。'))}</strong><small>BUSAN · JEONPO<br>A PRIVATE STAY, TOGETHER.</small></aside>`;
     $('#language').value=language;$('#languageLabel').textContent=tr('language');$('.skip-link').textContent=tr('skip');$('.menu-button').setAttribute('aria-label',tr('menu'));$('.bottom-nav').setAttribute('aria-label',tr('quick'));
     $('#zoomIn').setAttribute('aria-label',tr('zoomIn'));$('#zoomOut').setAttribute('aria-label',tr('zoomOut'));$('#zoomReset').setAttribute('aria-label',tr('zoomReset'));
@@ -974,21 +949,6 @@
       button.innerHTML=`${text(L(`${batch}개 더 보기`,`Show ${batch} more`,`${batch}件をさらに見る`,`再看${batch}个`,`再看${batch}個`))}<span aria-hidden="true">＋</span>`;
       list.after(button);
     }
-  }
-  function compactPage(){
-    if(route==='home')$$('.signature img,.home-photo-carousel img,.home-local-photo img').forEach(image=>{
-      const width=Number(image.getAttribute('width')),height=Number(image.getAttribute('height'));
-      if(width&&height)image.style.aspectRatio=`${width} / ${height}`;
-    });
-    compactLists();
-  }
-
-  let coverHeaderObserver;
-  function bindCoverHeader(){
-    coverHeaderObserver?.disconnect();const bar=$('.topbar'),cover=$('.atelier-cover');
-    bar.classList.remove('over-photo');if(!cover)return;
-    const update=()=>bar.classList.toggle('over-photo',cover.getBoundingClientRect().bottom>140&&cover.getBoundingClientRect().top<innerHeight);
-    update();coverHeaderObserver=new IntersectionObserver(update,{rootMargin:'-140px 0px 0px',threshold:[0,1]});coverHeaderObserver.observe(cover);
   }
   let releaseSectionMenu;
   function bindSectionMenu(){
@@ -1028,13 +988,19 @@
   }
   function render(focus=false,restore=false){
     document.documentElement.lang={zh:'zh-CN',tw:'zh-TW'}[language]||language;
-    const pages={home,gallery,guide:guideIndex,airport,transport,checkin:checkinPage,appliances:appliancesPage,nearby,tours};
+    const pages={home,gallery,rules:rulesPage,waste:wastePage,guide:guideIndex,airport,transport,checkin:checkinPage,appliances:appliancesPage,nearby,tours};
     $('#main').innerHTML=(pages[route]||guidePage)();
     document.body.dataset.route=route;
-    const pageTitle=route==='airport'&&airportDirection?D.airport.guide.actions[airportDirection]:applianceCard(applianceId)?.title||applianceSpace(applianceSpaceId)?.title;
-    document.title=route==='home'?'EXTAY JEONPO — Busan Private Stay':`${pageTitle?t(pageTitle):tr(route)} · EXTAY JEONPO`;
-    compactPage();bindSectionMenu();bindConcierge();
-    updateNavigation();bindDeviceCarousels();bindHomePhotoCarousels();bindCoverHeader();if(focus)$('#main').focus({preventScroll:true});if(restore)window.scrollTo({top:scrolls.get(pageKey())||0,behavior:'instant'});
+    const pageTitle=facilities.find(([id])=>id===route)?.[1]||
+      (route==='airport'&&airportDirection?D.airport.guide.actions[airportDirection]:applianceCard(applianceId)?.title||applianceSpace(applianceSpaceId)?.title);
+    document.title=route==='home'?text(L('익스테이 전포 | 부산 전포 최대 10인 프라이빗 숙소','EXTAY JEONPO | Private stay in Busan for up to 10','EXTAY JEONPO | 釜山・全浦の貸切宿 最大10名','EXTAY JEONPO | 釜山田浦整层住宿 最多10人','EXTAY JEONPO | 釜山田浦整層住宿 最多10人')):`${pageTitle?t(pageTitle):tr(route)} · EXTAY JEONPO`;
+    compactLists();bindSectionMenu();bindConcierge();
+    if(route==='home'){
+      const schema=document.createElement('script');
+      schema.type='application/ld+json';schema.textContent=JSON.stringify(D.bookingSchema(language));
+      $('#before-booking').append(schema);
+    }
+    updateNavigation();bindDeviceCarousels();if(focus)$('#main').focus({preventScroll:true});if(restore)window.scrollTo({top:scrolls.get(pageKey())||0,behavior:'instant'});
   }
   function navigate(){
     const previousPage=pageKey(),next=resolvePage(location.hash.slice(1)||'home');
@@ -1045,12 +1011,12 @@
     route=next.route;applianceId=next.id;applianceSpaceId=next.space;airportDirection=next.direction||'';
     $$('dialog[open]').forEach(dialog=>dialog.close());
     render(true,true);
-    if(location.hash==='#booking')showBooking();
+    showHomeSection();
     const currentPage=pageKey();
     if(currentPage==='airport'&&previousPage.startsWith('airport/')){
       document.getElementById('choose-'+previousPage.split('/')[1])?.focus({preventScroll:true});
     }
-    if(route==='appliances'&&!applianceId&&previousPage.startsWith(currentPage+'/')){
+    if(route==='appliances'&&!applianceId&&(previousPage.startsWith(currentPage+'/')||facilities.some(([key])=>key===previousPage))){
       const selected=applianceSelections.get(currentPage);
       if(selected)document.getElementById(selected)?.focus({preventScroll:true});
     }
@@ -1096,14 +1062,10 @@
     if(route==='home'&&e.target.closest('a[href="#home"]')){
       e.preventDefault();
       $('#menuDialog').close();
-      if(location.hash==='#booking')history.replaceState(null,'','#home');
+      if(location.hash==='#booking'||location.hash==='#before-booking')history.replaceState(null,'','#home');
       window.scrollTo({top:0,behavior:'instant'});
       return;
     }
-    if(e.target.closest('[data-cover-scroll]')){const target=$('#concierge');if(target)window.scrollTo({top:target.getBoundingClientRect().top+scrollY-$('.topbar').offsetHeight+1,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
-    const homePhoto=e.target.closest('[data-home-photo]');if(homePhoto){const[key,index]=homePhoto.dataset.homePhoto.split(':');lightboxItems=homePhotoSets[key].map(item=>item.id);lightboxIndex=Number(index);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;}
-    const homeShift=e.target.closest('[data-home-shift]');if(homeShift){const root=homeShift.closest('[data-home-carousel]');moveHomePhotoCarousel(root,homePhotoIndices[root.dataset.homeCarousel]+Number(homeShift.dataset.homeShift));return;}
-    const homeIndex=e.target.closest('[data-home-index]');if(homeIndex){moveHomePhotoCarousel(homeIndex.closest('[data-home-carousel]'),Number(homeIndex.dataset.homeIndex));return;}
     const airportClose=e.target.closest('[data-close-airport]');if(airportClose){const card=document.getElementById(airportClose.dataset.closeAirport);card.open=false;const summary=$('summary',card);summary.focus({preventScroll:true});summary.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
     const device=e.target.closest('[data-device-media]');
     if(device){
@@ -1208,5 +1170,5 @@
   const initialPage=resolvePage(location.hash.slice(1)||'home');
   route=initialPage.route;applianceId=initialPage.id;applianceSpaceId=initialPage.space;airportDirection=initialPage.direction||'';
   render();playBrandIntro();
-  if(location.hash==='#booking')showBooking();
+  showHomeSection();
 })();

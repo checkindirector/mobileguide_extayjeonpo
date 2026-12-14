@@ -2,7 +2,24 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import vm from 'node:vm';
-const ctx={window:{}};for(const file of ['data.js','guest-guide-data.js','stay-essentials-data.js','appliance-guide-data.js','tour-photo-data.js','dining-photo-data.js','airport-guide-data.js'])vm.runInNewContext(fs.readFileSync(new URL('../assets/'+file,import.meta.url),'utf8'),ctx);const d=ctx.window.EXTAY;
+const ctx={window:{}};for(const file of ['data.js','guest-guide-data.js','stay-essentials-data.js','appliance-guide-data.js','tour-photo-data.js','dining-photo-data.js','airport-guide-data.js','booking-faq.js'])vm.runInNewContext(fs.readFileSync(new URL('../assets/'+file,import.meta.url),'utf8'),ctx);const d=ctx.window.EXTAY;
+test('homepage includes the same booking questions and answers in HTML and JSON-LD',()=>{
+  const raw=fs.readFileSync(new URL('../index.html',import.meta.url),'utf8').replaceAll('\r\n','\n');
+  assert.ok(raw.includes(d.renderBookingQuestions()));
+  assert.ok(raw.includes(JSON.stringify(d.bookingSchema()).replaceAll('<','\\u003c')));
+  const escape=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+  for(const language of ['ko','en','ja','zh','tw']){
+    const html=d.renderBookingQuestions(language);
+    const schema=d.bookingSchema(language);
+    assert.equal(schema['@type'],'FAQPage');
+    assert.equal(schema.mainEntity.length,7);
+    assert.equal(new Set(schema.mainEntity.map(q=>q.name)).size,7);
+    for(const q of schema.mainEntity){
+      assert.ok(q.name.trim() && q.acceptedAnswer.text.trim());
+      assert.ok(html.includes('<summary>'+escape(q.name)+'</summary><p>'+escape(q.acceptedAnswer.text)+'</p>'));
+    }
+  }
+});
 test('guest-critical policies match supplied property information',()=>{
  assert.match(d.ui.stairs.ko,/5층/);assert.match(d.home.floorBody.ko,/엘리베이터가 없는/);
  const checkin=JSON.stringify(d.guides.checkin);for(const v of ['16:00','14:00','11:00','20,000','09:00–21:00'])assert.ok(checkin.includes(v),v);
