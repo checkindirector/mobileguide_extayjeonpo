@@ -464,9 +464,37 @@
     }
     return bands.join('');
   }
+  function galleryIntroduction(){
+    const title=L('한 식탁에 모이는 저녁','An evening around the table','食卓を囲む夕暮れ','围坐一桌的傍晚','圍坐一桌的傍晚');
+    const story=L(
+      '통창 너머 전포에 하나둘 불이 켜지면, 오늘 걸었던 골목 이야기가 식탁 위로 이어집니다. 거실부터 테라스까지 한 층을 오롯이 한 팀만 사용합니다.',
+      'As the lights come on across Jeonpo, gather around the oak table and trade stories about the streets you explored. From the living room to the terrace, the whole floor is yours.',
+      '大きな窓の向こうに全浦の明かりが灯る頃、食卓を囲んで今日歩いた路地の話を。リビングからテラスまで、ワンフロアを一組だけでお使いいただけます。',
+      '落地窗外，田浦的灯火渐次亮起。围坐在餐桌旁，聊聊今天走过的小巷。从客厅到露台，整层空间只属于你们。',
+      '落地窗外，田浦的燈火漸次亮起。圍坐在餐桌旁，聊聊今天走過的小巷。從客廳到露臺，整層空間只屬於你們。'
+    );
+    const rows=[
+      [L('침실 2개','2 bedrooms','寝室2室','2间卧室','2間臥室'),L('방마다 퀸 베드 2개 · 총 4개','2 queen beds per room · 4 in all','各室クイーンベッド2台・計4台','每间2张大床，共4张','每間2張雙人床，共4張')],
+      [L('욕실 2개','2 bathrooms','浴室2室','2间浴室','2間浴室'),L('각각 세면대와 샤워 공간','A sink and shower in each','各室に洗面台とシャワー','均有洗手台和淋浴区','均有洗手台和淋浴區')],
+      [L('생활 공간','Living areas','居住スペース','起居空间','起居空間'),L('거실·다이닝, 주방, 테라스','Living and dining room, kitchen, terrace','リビング・ダイニング、キッチン、テラス','客厅、餐厅、厨房、露台','客廳、餐廳、廚房、露臺')]
+    ];
+    const bedding=L('9~10인 이용 시 침구 구성은 예약 전에 호스트에게 확인해 주세요.','For 9 or 10 guests, please confirm bedding with the host before booking.','9〜10名の場合は、ご予約前に寝具の構成をホストにご確認ください。','9至10人入住时，请在预订前向房东确认寝具安排。','9至10人入住時，請在預訂前向房東確認寢具安排。');
+    return `<header class="gallery-reference-head"><p>ROOM GALLERY</p><h1>${tr('gallery')}</h1></header>
+      <section class="stay-story" aria-labelledby="story-title">
+        <div class="story-byline" lang="en"><span>STAY STORY</span><span>EXTAY JEONPO · BUSAN</span></div>
+        <h2 id="story-title">${text(title)}</h2>
+        <p class="gallery-lead">${text(story)}</p>
+      </section>
+      <table class="gallery-facts">
+        <caption><span>${text(L('객실 구성','Room layout','客室の構成','客房布局','客房配置'))}</span><strong>${text(L('한 팀 단독 · 최대 10인','Up to 10 guests','1組貸切・最大10名','整层独享 · 最多10人','整層獨享 · 最多10人'))}</strong></caption>
+        <tbody>${rows.map(([name,detail])=>`<tr><th scope="row">${text(name)}</th><td>${text(detail)}</td></tr>`).join('')}</tbody>
+      </table>
+      <p class="gallery-bedding">${text(bedding)}</p>`;
+  }
   function gallery(){
     const items=galleryItems();
-    return `<section class="gallery-section section"><header class="gallery-reference-head"><p>ROOM GALLERY</p><h1>${tr('gallery')}</h1></header><p class="gallery-lead">${text(L('한 팀만을 위한 한 층의 공간. 거실과 침실, 테라스의 장면들을 둘러보세요.','One floor, just for your group. Explore the living room, bedrooms and terrace.','1フロアをひと組だけで。リビング、寝室、テラスの風景をご覧ください。','一整层，只留给同行的旅伴。看看客厅、卧室和露台的风景。','一整層，只留給同行的旅伴。看看客廳、臥室和露台的風景。'))}</p><table class="gallery-facts" aria-label="${text(L('숙소 한눈에 보기','The stay at a glance','施設概要','住宿概览','住宿概覽'))}"><thead><tr>${[L('최대 인원','Max. guests','最大人数','最多人数','最多人數'),D.ui.bedrooms,D.ui.queenBeds,D.ui.bathrooms].map(label=>`<th scope="col">${text(label)}</th>`).join('')}</tr></thead><tbody><tr>${[10,2,4,2].map(value=>`<td>${value}</td>`).join('')}</tr></tbody></table><div class="filter-tabs gallery-filters" role="group" aria-label="${tr('gallery')}">${['all','living','bedroom1','bedroom2','kitchen','terrace','bath'].map(k=>`<button data-category="${k}" class="${k===category?'active':''}" aria-pressed="${k===category}">${tr(k)}</button>`).join('')}</div><div class="gallery-grid natural-photos">${galleryPhotos(items)}</div></section>${footer()}`;
+    return `<section class="gallery-section section">${galleryIntroduction()}
+      <div class="filter-tabs gallery-filters" role="group" aria-label="${tr('gallery')}">${['all','living','bedroom1','bedroom2','kitchen','terrace','bath'].map(k=>`<button data-category="${k}" class="${k===category?'active':''}" aria-pressed="${k===category}">${tr(k)}</button>`).join('')}</div><div class="gallery-grid natural-photos">${galleryPhotos(items)}</div></section>${footer()}`;
   }
   function guideIndex(){return `${heading('YOUR STAY, MADE EASY',D.ui.guide,D.ui.infoBody)}<section class="guide-index section"><div class="guide-rows">${guideRows()}</div><div class="guide-message">${icon('checkin')}<p>${tr('message')}</p></div></section>${footer()}`;}
   const airportOpenGuides=new Set();
@@ -894,12 +922,22 @@
   function airport(){
     const g=D.airport.guide,u=g.labels;
     if(!airportDirection){
-      const choices=airportDirections.map(direction=>`
-        <a class="airport-destination-link" id="choose-${direction}" href="#airport/${direction}" data-airport-choice="${direction}">
-          <span class="airport-destination-icon">${direction==='arrival'?icon('home'):airportIllustration('departure')}</span>
-          <span class="airport-choice-label"><strong>${text(g.actions[direction])}</strong><small>${text(u[direction])}</small></span>
-          <span class="airport-choice-chevron" aria-hidden="true">›</span>
-        </a>`).join('');
+      const routes={
+        arrival:L('김해공항에서\n익스테이 전포로','Gimhae Airport\nto EXTAY JEONPO','金海空港から\nEXTAY JEONPOへ','从金海机场\n到 EXTAY JEONPO','從金海機場\n到 EXTAY JEONPO'),
+        departure:L('익스테이 전포에서\n김해공항으로','EXTAY JEONPO\nto Gimhae Airport','EXTAY JEONPOから\n金海空港へ','从 EXTAY JEONPO\n到金海机场','從 EXTAY JEONPO\n到金海機場')
+      };
+      const choices=airportDirections.map(direction=>{
+        const arrival=direction==='arrival';
+        return `<a class="airport-destination-link" id="choose-${direction}" href="#airport/${direction}" data-airport-choice="${direction}">
+          <span class="trip-direction" aria-hidden="true">
+            ${arrival?airportIllustration('arrival'):icon('home')}
+            ${airportRouteArrow()}
+            ${arrival?icon('home'):airportIllustration('departure')}
+          </span>
+          <strong>${lines(routes[direction])}</strong>
+          <small>${text(L('교통편 보기','View options','交通手段を見る','查看交通方式','查看交通方式'))}<span aria-hidden="true">›</span></small>
+        </a>`;
+      }).join('');
       return `${heading('AIRPORT TRANSFERS',g.title,g.chooseDirection)}
         <nav class="airport-choice-list" aria-label="${text(u.direction)}">${choices}</nav>${footer()}`;
     }
