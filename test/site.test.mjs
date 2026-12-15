@@ -104,6 +104,39 @@ test('every device has visual slides and every sight has a licensed local photog
  for(const sight of d.sights){const p=d.localPhotos[sight.id];assert.ok(p,sight.id);assert.match(p.license,/제1유형/);assert.ok(p.creator&&p.publisher);assert.ok(fs.existsSync(new URL('../'+p.file,import.meta.url)),p.file)}
 });
 
+test('facility annotations fit their photos, reference valid steps and name every button in five languages',()=>{
+  const assets=new Set(Object.keys(d.guidePlates));
+  const devices=[...d.guides.appliances.cards,...d.guides.laundry.cards].filter(c=>c.id);
+  for(const {id,steps} of devices){
+    const slides=d.deviceMedia[id];
+    const actual=slides.find(s=>!s.manual&&!s.manufacturer&&!s.illustration&&!s.source);
+    if(d.applianceCatalog[id]?.controls)assert.ok(actual,id);
+    for(const slide of slides){
+      const key=String(slide.photo??slide.file.split('/').pop());
+      const plate=d.guidePlates[key]||(slide===actual&&d.applianceCatalog[id]?.controls);
+      if(!plate)continue;
+      assets.delete(key);
+      const [width,height]=slide.photo?d.photoSizes[slide.photo]:[slide.width,slide.height];
+      const {crop:[x,y,w,h],frame:[left,top,imageWidth,canvasHeight],marks}=plate;
+      assert.ok(x>=0&&y>=0&&x+w<=width&&y+h<=height,id);
+      const bottom=top+h*imageWidth/w;
+      assert.ok(left>=0&&top>=0&&left+imageWidth<=300&&bottom<=canvasHeight,id);
+      for(const [step,word,cx,cy,tips] of marks){
+        assert.ok(Number.isInteger(step)&&step>=0&&step<=steps.length,id);
+        for(const lang of ['ko','en','ja','zh','tw']){
+          const label=d.controlWords[word];
+          assert.ok((typeof label==='string'?label:label[lang]).trim(),word);
+        }
+        for(const [tx,ty] of tips){
+          assert.ok(tx>=left-2&&tx<=left+imageWidth+2&&ty>=top-2&&ty<=bottom+2,id+' '+word);
+          assert.ok(Math.hypot(tx-cx,ty-cy)>26,id+' '+word);
+        }
+      }
+    }
+  }
+  assert.deepEqual([...assets],[]);
+});
+
 test('all dining recommendations have distinct real photographs saved locally',()=>{
  const files=new Set();
  for(const place of d.dining){const photo=d.localPhotos[place.id];assert.ok(photo,place.id);assert.ok(photo.width>=300&&photo.height>=250);assert.ok(fs.existsSync(new URL('../'+photo.file,import.meta.url)));assert.equal(new URL(photo.source).protocol,'https:');files.add(photo.file)}

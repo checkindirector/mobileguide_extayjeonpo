@@ -88,7 +88,7 @@
     const hint=multiple?L('좌우로 넘기거나 눌러서 확대하세요.','Swipe or tap to enlarge.','左右にスワイプ、タップで拡大。','左右滑动，点击放大。','左右滑動，點按放大。'):L('눌러서 확대하세요.','Tap to enlarge.','タップで拡大。','点击放大。','點按放大。');
     return `<div class="manual-gallery device-visual" role="group" aria-label="${text(c.title)}">
       <div class="manual-track" data-device-track="${key}">
-        ${slides.map((slide,i)=>`<button type="button" class="manual-image device-media-button" data-device-media="${key}:${i}" tabindex="${i?-1:0}" aria-label="${text(slide.title)} · ${tr('zoomIn')}">
+        ${slides.map((slide,i)=>`<button type="button" class="manual-image device-media-button"${slide.view?.frame?` style="--plate-ratio:300 / ${slide.view.frame[3]}"`:''} data-device-media="${key}:${i}" tabindex="${i?-1:0}" aria-label="${text(slide.view?.alt||slide.title)} · ${tr('zoomIn')}">
           ${guideImage(slide,slide.view)}
           <span class="manual-zoom" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg></span>
         </button>`).join('')}
@@ -105,7 +105,7 @@
     const root=track.closest('.device-visual'),slide=slides[index];
     const kind=slide.manual?L('공식 도해','Manual','公式図','官方图示','官方圖示'):
       slide.illustration?L('일러스트','Illustration','イラスト','示意图','示意圖'):
-      slide.manufacturer?L('제조사 자료','Manufacturer','メーカー資料','厂商资料','廠商資料'):
+      slide.manufacturer||slide.source?L('제조사 자료','Manufacturer','メーカー資料','厂商资料','廠商資料'):
       L('숙소 사진','On site','現地写真','实拍','實拍');
     $('[data-guide-page]',root).textContent=slides.length>1?`${t(kind)} · ${index+1} / ${slides.length}`:'';
     $('.manual-switch strong',root).textContent=t(slide.title===D.ui.guidePhoto?visualSets[track.dataset.deviceTrack].title:slide.title);
@@ -602,29 +602,41 @@
   function applyPage(page){
     route=page.route;applianceId=page.id;applianceSpaceId=page.space;category=page.album;airportDirection=page.direction;
   }
-  function controlMarkers(marks,radius){
-    return marks.map(([step,x,y,targets])=>{
-      const path=targets.map(([endX,endY])=>`M${x} ${y} L${endX} ${endY}`).join(' ');
-      return `<g class="control-marker" aria-hidden="true">
-        <path class="control-marker-halo" d="${path}"/><path class="control-marker-line" d="${path}"/>
-        <circle cx="${x}" cy="${y}" r="${radius}"/><text x="${x}" y="${y}" dy=".35em" font-size="${radius*1.22}" text-anchor="middle">${step}</text>
-      </g>`;
-    }).join('');
+  function controlMarkers(marks){
+    const arrows=[],labels=[];
+    for(const [step,key,x,y,tips,above] of marks){
+      const label=t(D.controlWords[key]);
+      for(const [tx,ty] of tips){
+        const angle=Math.atan2(ty-y,tx-x)*180/Math.PI;
+        const length=Math.hypot(tx-x,ty-y),neck=length-12;
+        const base=step?0:Math.min(neck,15*length/Math.abs(ty-y),Math.max(23,label.length*6)*length/Math.abs(tx-x));
+        // Keep the tip anchored to the edge of the button in both viewers.
+        arrows.push(`<path class="control-arrow" transform="translate(${x} ${y}) rotate(${angle})"
+          d="M${base} -1.85 H${neck} V-6.5 L${length} 0 L${neck} 6.5 V1.85 H${base} Z"/>`);
+      }
+      const ly=step?(above?-26:28):0;
+      labels.push(`<g class="control-marker" transform="translate(${x} ${y})">
+        ${step?`<circle r="14.5"/><text class="control-number" dy=".35em">${step}</text>`:''}
+        <text class="control-word" y="${ly}" dy=".34em">${esc(label)}</text>
+      </g>`);
+    }
+    return `<g aria-hidden="true" text-anchor="middle">${arrows.join('')}${labels.join('')}</g>`;
   }
-  function guideImage(slide,{crop,alt=t(slide.title),eager=false,marks=[],radius=13,gutter=0}={}){
+  function guideImage(slide,{crop,alt=t(slide.title),eager=false,marks=[],frame}={}){
     const source=slide.photo!==undefined?`assets/images/photo-${String(slide.photo).padStart(2,'0')}.webp`:guideMediaUrl(slide.file);
     const [width,height]=slide.photo!==undefined?D.photoSizes[slide.photo]:[slide.width,slide.height];
     if(!crop)return `<img class="guide-image" src="${esc(source)}" width="${width}" height="${height}" alt="${esc(alt)}" loading="${eager?'eager':'lazy'}" decoding="async">`;
-    const [x,y,cropWidth,cropHeight]=crop,totalWidth=cropWidth+gutter*2;
     const photo=`<image href="${esc(source)}" width="${width}" height="${height}"/>`;
-    return `<svg class="guide-image" width="${totalWidth}" height="${cropHeight}" viewBox="${x-gutter} ${y} ${totalWidth} ${cropHeight}" role="img" aria-label="${esc(alt)}" focusable="false">
-      ${gutter?`<svg x="${x}" y="${y}" width="${cropWidth}" height="${cropHeight}" viewBox="${crop.join(' ')}" overflow="hidden">${photo}</svg>`:photo}
-      ${marks.length?`<g transform="translate(${x} ${y})">${controlMarkers(marks,radius)}</g>`:''}
+    if(!frame)return `<svg class="guide-image" width="${crop[2]}" height="${crop[3]}" viewBox="${crop.join(' ')}" role="img" aria-label="${esc(alt)}" focusable="false">${photo}</svg>`;
+    const [left,top,w,h]=frame;
+    return `<svg class="guide-image control-plate" width="300" height="${h}" viewBox="0 0 300 ${h}" role="img" aria-label="${esc(alt)}" focusable="false">
+      <svg x="${left}" y="${top}" width="${w}" height="${w*crop[3]/crop[2]}" viewBox="${crop.join(' ')}" overflow="hidden">${photo}</svg>
+      ${controlMarkers(marks)}
     </svg>`;
   }
-  function guideFigure(slide,{crop,alt,marks,radius,gutter=0,caption=false,eager=false,primary=false}={}){
+  function guideFigure(slide,{crop,alt,caption=false,eager=false,primary=false}={}){
     const [width,height]=crop?crop.slice(2):slide.photo!==undefined?D.photoSizes[slide.photo]:[slide.width,slide.height];
-    return `<figure class="guide-figure${primary?' guide-figure-primary':''}" style="--guide-ratio:${(width+gutter*2)/height}">${guideImage(slide,{crop,alt,eager,marks,radius,gutter})}${caption?`<figcaption>${text(slide.title)}</figcaption>`:''}</figure>`;
+    return `<figure class="guide-figure${primary?' guide-figure-primary':''}" style="--guide-ratio:${width/height}">${guideImage(slide,{crop,alt,eager})}${caption?`<figcaption>${text(slide.title)}</figcaption>`:''}</figure>`;
   }
   const guideArtwork=slide=>slide.manual||slide.manufacturer||slide.illustration;
   function deviceTip(c){
@@ -667,17 +679,18 @@
   }
   function applianceDeviceGuide(c){
     const u=D.applianceUI;
-    const {controlCrop,controlMarks,controlAlt,controlGutter,controlRadius}=D.applianceCatalog[c.id]||{};
+    const {controls,controlAlt,controlCrop}=D.applianceCatalog[c.id]||{};
     const slides=D.deviceMedia[c.id];
-    const firstPhoto=slides.find(s=>!guideArtwork(s));
+    const firstPhoto=slides.find(s=>!guideArtwork(s)&&!s.source);
     const ordered=[...slides.filter(guideArtwork),...slides.filter(s=>!guideArtwork(s))].map(slide=>{
-      if(slide.photo===58)return {...slide,title:c.title,view:{crop:[105,90,1140,340]}};
-      if(slide!==firstPhoto)return slide;
-      const title=u.controlLabels[c.id]||c.title;
-      if(!controlCrop)return slide.title===D.ui.guidePhoto?{...slide,title}:slide;
-      return {...slide,title,view:{crop:controlCrop,marks:controlMarks,gutter:controlGutter,radius:controlRadius,alt:t(controlAlt||title),eager:true}};
+      const plate=D.guidePlates[slide.photo??slide.file.split('/').pop()]||(slide===firstPhoto?controls:null);
+      const title=slide===firstPhoto&&slide.title===D.ui.guidePhoto?u.controlLabels[c.id]||c.title:slide.title;
+      if(!plate)return slide===firstPhoto&&controlCrop?{...slide,title,view:{crop:controlCrop}}:{...slide,title};
+      const names=plate.marks.map(([n,key])=>[n||'',t(D.controlWords[key])].join(' ').trim()).join(' · ');
+      const alt=plate===controls&&controlAlt?t(controlAlt):t(title)+' · '+names;
+      return {...slide,title,view:{...plate,alt}};
     });
-    const stepCount=c.id.endsWith('-ac')?3:controlMarks?.length?Math.max(...controlMarks.map(([n])=>n)):c.steps.length;
+    const stepCount=c.id.endsWith('-ac')?3:c.id==='floor'?2:c.steps.length;
     return `<div class="manual-content" id="manualContent">
       ${deviceCarousel(c,ordered)}
       ${c.text?`<p class="manual-landing">${text(c.text)}</p>`:''}
@@ -1155,7 +1168,7 @@
     const caption=isFile?item.caption:t(D.captions[item]);
     const photo=$('#lightboxImage');
     photo.src=isFile?guideMediaUrl(item.file):`assets/images/photo-${String(item).padStart(2,'0')}.webp`;
-    photo.alt=caption;
+    photo.alt=item.slide?.view?.alt||caption;
     $('#lightboxRouteOverlay').innerHTML=item.slide?.view?.crop?guideImage(item.slide,item.slide.view):item===36?entranceHighlight():'';
     $('#lightboxCaption').textContent=caption;
     if(item.credit?.source){
@@ -1167,7 +1180,7 @@
       credit.textContent=[creator,publisher,license].filter(Boolean).join(' · ')+' ↗';
       $('#lightboxCaption').append(credit);
     }
-    $('#lightboxCaption').hidden=route==='gallery'||(item.slide?.showCaption===false&&!item.slide.view?.marks?.length);
+    $('#lightboxCaption').hidden=route==='gallery'||item.slide?.showCaption===false;
     $('.lightbox-counter').textContent=`${String(lightboxIndex+1).padStart(2,'0')} / ${String(lightboxItems.length).padStart(2,'0')}`;
     requestAnimationFrame(fitPhoto);
   }
@@ -1211,7 +1224,7 @@
     if(device){
       const [id,index]=device.dataset.deviceMedia.split(':'),set=visualSets[id];
       expandedTrack=device.closest('[data-device-track]');
-      lightboxItems=set.slides.map(slide=>({slide,file:slide.photo!==undefined?`assets/images/photo-${String(slide.photo).padStart(2,'0')}.webp`:slide.file,caption:slide.view?.alt||t(slide.title)}));
+      lightboxItems=set.slides.map(slide=>({slide,file:slide.photo!==undefined?`assets/images/photo-${String(slide.photo).padStart(2,'0')}.webp`:slide.file,caption:t(slide.title)}));
       lightboxIndex=Number(index);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;
     }
     const guideShift=e.target.closest('[data-guide-shift]');if(guideShift){const root=guideShift.closest('.device-visual'),track=$('[data-device-track]',root);moveDeviceCarousel(root,Number(track.dataset.active||0)+Number(guideShift.dataset.guideShift));return;}
@@ -1283,8 +1296,8 @@
   function fitPhoto(){
     const stage=$('#lightboxStage'),photo=$('#lightboxImage'),frame=$('#lightboxPhoto');if(!$('#lightbox').open||!photo.naturalWidth||!stage.clientWidth||!stage.clientHeight)return;
     const view=lightboxItems[lightboxIndex]?.slide?.view;
-    const naturalWidth=view?.crop?view.crop[2]+2*(view.gutter||0):photo.naturalWidth;
-    const naturalHeight=view?.crop?view.crop[3]:photo.naturalHeight;
+    const naturalWidth=view?.frame?300:view?.crop?.[2]??photo.naturalWidth;
+    const naturalHeight=view?.frame?.[3]??view?.crop?.[3]??photo.naturalHeight;
     const factor=Math.min(stage.clientWidth/naturalWidth,stage.clientHeight/naturalHeight);
     const width=naturalWidth*factor*photoZoom,height=naturalHeight*factor*photoZoom;
     stage.classList.toggle('is-zoomed',photoZoom>1);frame.style.width=`${width}px`;frame.style.height=`${height}px`;

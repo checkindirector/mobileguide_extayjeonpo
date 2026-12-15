@@ -647,12 +647,14 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-instructions .control-steps>li::before,.ac-guide .appliance-instructions .steps>li::before{
   content:counter(step);background:var(--gold);color:var(--white);
 }
-.control-marker path,.control-marker circle{vector-effect:non-scaling-stroke}
-.control-marker path{fill:none;stroke-linecap:round}
-.control-marker-halo{stroke:var(--paper);stroke-width:3px}
-.control-marker-line{stroke:var(--gold);stroke-width:1.25px}
-.control-marker circle{fill:var(--gold);stroke:var(--white);stroke-width:1.25px}
-.control-marker text{fill:var(--white);font-family:var(--body);font-weight:800}
+.control-plate,.manual-content{--control-red:#c41621}
+.control-plate{background:#fff}
+.control-arrow,.control-marker circle{fill:var(--control-red);stroke:#fff;stroke-linejoin:round;paint-order:stroke fill}
+.control-arrow{stroke-width:3.4}
+.control-marker circle{stroke-width:4}
+.control-marker text{font:800 18px/1 var(--body);letter-spacing:-.025em}
+.control-marker .control-number{fill:#fff;font:800 20px/1 Arial,sans-serif;letter-spacing:0}
+.control-marker .control-word{fill:var(--control-red);stroke:#fff;stroke-width:5;stroke-linejoin:round;paint-order:stroke fill}
 .control-note{margin-top:10px;font-size:14px;font-weight:500;line-height:1.6;color:var(--ink)}
 .appliance-detail .device-caution :is(p,strong){font-size:14px;line-height:1.5}
 .appliance-detail .device-caution strong{font-weight:700}
@@ -792,7 +794,6 @@ body[data-route="airport"] .page-heading{padding-inline:var(--gutter)}
 .ac-guide .appliance-detail-top{padding-bottom:0}
 .ac-remote-hint{margin:12px 0;font:var(--guide-copy)}
 .ac-guide .guide-figure-primary{--guide-image-height:clamp(205px,31svh,280px)}
-.ac-guide .control-marker text{font-size:18px}
 .ac-guide .appliance-instructions{margin-top:0}
 .ac-guide .appliance-instructions+.appliance-manual{margin-top:16px;padding-top:10px}
 @media(max-height:700px){
@@ -1079,10 +1080,17 @@ html.brand-intro-pending{overflow:hidden}
 .manual-track::-webkit-scrollbar { display:none; }
 .manual-track .manual-image {
   display:grid; place-items:center; position:relative; isolation:isolate; overflow:hidden;
-  flex:0 0 100%; width:100%; min-width:0; aspect-ratio:1.44; scroll-snap-align:start; scroll-snap-stop:always;
+  flex:0 0 100%; width:100%; min-width:0; aspect-ratio:var(--plate-ratio,1.44); scroll-snap-align:start; scroll-snap-stop:always;
   border:0; padding:0; background:#fff; cursor:zoom-in; color:var(--secondary);
 }
 .manual-track .manual-image>.guide-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none;padding:4px}
+.manual-track .manual-image:has(.control-plate) .manual-zoom{width:24px;height:24px;right:4px;bottom:4px}
+.manual-track .manual-image:has(.control-plate) .manual-zoom svg{width:16px;height:16px}
+.lightbox-route-overlay>.guide-image.control-plate{background:white}
+.facility-sheet .manual-content .steps li:before{
+  content:counter(manual-step);display:grid;place-items:center;width:24px;height:24px;
+  border-radius:50%;color:#fff;background:var(--control-red);font:800 16px/1 Arial,sans-serif;
+}
 .manual-track.supports-drag{touch-action:pan-y pinch-zoom;user-select:none}
 .manual-track.is-dragging{scroll-snap-type:none}
 .manual-track.is-dragging button{cursor:grabbing}

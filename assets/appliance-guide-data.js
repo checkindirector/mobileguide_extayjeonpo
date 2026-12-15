@@ -145,62 +145,125 @@
       ids:['hot-water']
     }
   ];
-  // Marker format: [step, x, y, [[targetX, targetY], ...]], relative to the photo crop.
-  // Repeat a step number when that step uses several buttons.
+  // One coordinate system for the inline and enlarged artwork. The 300-unit
+  // canvas includes space for labels outside the photo. The image keeps its ratio.
+  // frame = [left, top, image width, canvas height]
+  // mark = [instruction number (0 for a name only), label, x, y, arrow tips, above]
+  const plate=(crop,frame,...marks)=>({crop,frame,marks});
+  D.controlWords={
+    power:L('전원','Power','電源','电源','電源'),
+    mode:L('모드','Mode','モード','模式','模式'),
+    temp:L('온도','Temp','温度','温度','溫度'),
+    wind:L('바람','Airflow','風量','风量','風量'),
+    startFan:L('정방향','Fwd','正転','正转','正轉'),
+    speed:L('세기','Speed','風量','风速','風速'),
+    stop:L('정지','Stop','停止','停止','停止'),
+    light:L('조명','Light','照明','照明','照明'),
+    off:L('전체종료','All off','全停止','全关','全關'),
+    home:L('홈','Home','ホーム','主页','首頁'),
+    select:L('방향·확인','Select','決定','方向键','方向鍵'),
+    netflix:'Netflix',youtube:'YouTube',tv:'TV',
+    ac:L('에어컨','AC','エアコン','空调','冷氣'),
+    fan:L('실링팬','Fan','ファン','吊扇','吊扇'),
+    time:L('시간','Time','時間','时间','時間'),
+    watt:L('출력','Power','出力','功率','功率'),
+    handle:L('손잡이','Handle','レバー','把手','把手'),
+    water:L('물 선택','Water','水選択','选水','選水'),
+    amount:L('용량','Size','水量','水量','水量'),
+    pour:L('출수','Pour','出水','出水','出水'),
+    cup:L('컵','Cup','カップ','杯子','杯子'),
+    tank:L('물통','Tank','タンク','水箱','水箱'),
+    lever:L('레버','Lever','レバー','手柄','拉桿'),
+    cups:L('컵 버튼','Cups','抽出','杯量键','杯量鍵'),
+    base:L('받침대','Base','台座','底座','底座'),
+    cycle:L('코스','Cycle','コース','程序','行程'),
+    start:L('시작','Start','開始','开始','開始'),
+    heat:L('화력','Heat','火力','火力','火力'),
+    timer:L('타이머','Timer','タイマー','定时','定時')
+  };
   D.applianceCatalog={
     'living-ac':{
-      controlCrop:[24,365,368,332],
-      controlMarks:[
-        [1,40,55,[[58,73]]],
-        [2,325,59,[[304,79]]],
-        [3,131,222,[[114,222]]]
-      ],
-      controlAlt:L('거실 에어컨 리모컨. 1 전원, 2 모드, 3 온도 +/−.','Living-room AC remote. 1 Power, 2 Mode, 3 Temperature +/−.','リビングのエアコンリモコン。1 電源、2 モード、3 温度＋／−。','客厅空调遥控器。1 电源，2 模式，3 温度加减。','客廳冷氣遙控器。1 電源，2 模式，3 溫度加減。')
+      controls:plate([24,406,368,274],[18,63,264,336],
+        [1,'power',76,39,[[76,80]],true],
+        [2,'mode',219,39,[[219,83]],true],
+        [3,'temp',76,291,[[76,245]]],
+        [3,'wind',219,291,[[219,248]]]),
+      controlAlt:L('거실 에어컨 리모컨. 1 전원, 2 모드, 3 온도 +/−와 바람.','Living-room AC remote. 1 Power, 2 Mode, 3 Temperature +/− and airflow.','リビングのエアコンリモコン。1 電源、2 モード、3 温度＋／−と風量。','客厅空调遥控器。1 电源，2 模式，3 温度加减和风量。','客廳冷氣遙控器。1 電源，2 模式，3 溫度加減和風量。')
     },
     'bedroom-ac':{controlCrop:[850,40,470,300]},
     fan:{
-      controlCrop:[25,59,345,590],controlGutter:49,controlRadius:17,
-      controlMarks:[
-        [1,-25,106,[[49,106]]],
-        [1,-25,505,[[40,505]]],
-        [2,369,550,[[296,550]]],
-        [3,369,48,[[304,48]]],
-        [4,-25,46,[[49,46]]]
-      ],
+      controls:plate([25,59,345,590],[69,10,162,320],
+        [1,'startFan',35,95,[[91,62]]],
+        [1,'speed',35,246,[[87,246]]],
+        [2,'stop',264,267,[[210,267]],true],
+        [3,'light',264,31,[[215,31]]],
+        [4,'off',38,26,[[91,30]]]),
       controlAlt:L('실링팬 리모컨. 1 정방향 바람과 속도 1–6, 2 정지, 3 조명 ON/OFF, 4 전체종료.','Ceiling fan remote. 1 Forward and speeds 1–6, 2 Stop, 3 Light ON/OFF, 4 All off.','シーリングファンのリモコン。1 正回転・風速1～6、2 停止、3 照明、4 全停止。','吊扇遥控器。1 正转与1–6档，2 停止，3 照明开关，4 全部关闭。','吊扇遙控器。1 正轉與1–6檔，2 停止，3 照明開關，4 全部關閉。')
     },
     tv:{
-      controlCrop:[24,18,270,650],controlGutter:54,controlRadius:20,
-      controlMarks:[
-        [1,-27,40,[[32,40]]],
-        [2,-27,572,[[22,572]]],
-        [2,297,435,[[153,429]]],
-        [3,297,265,[[232,265]]]
-      ],
+      controls:plate([24,18,270,650],[82,5,136,346],
+        [1,'power',38,24,[[98,25]]],
+        [2,'netflix',38,289,[[94,289]]],
+        [2,'home',260,216,[[164,216]]],
+        [3,'select',256,139,[[199,139]]]),
       controlAlt:L('거실 TV 리모컨. 1 전원, 2 홈 또는 Netflix, 3 원형 방향키와 가운데 확인.','Living-room TV remote. 1 Power, 2 Home or Netflix, 3 Direction ring and center OK.','リビングのTVリモコン。1 電源、2 ホームまたはNetflix、3 方向リングと中央の決定。','客厅电视遥控器。1 电源，2 主页或Netflix，3 方向环与中间确认键。','客廳電視遙控器。1 電源，2 主頁或Netflix，3 方向環與中央確認鍵。')
     },
     floor:{
-      controlCrop:[335,442,610,491],controlRadius:22,
-      controlMarks:[
-        [1,542,330,[[504,345]]],
-        [2,194,313,[[152,339],[237,339]]]
-      ],
+      controls:plate([335,503,610,400],[0,0,300,266],
+        [1,'power',232,222,[[232,178]]],
+        [2,'temp',96,222,[[68,178],[124,178]]]),
       controlAlt:L('바닥난방 조절기. 1 오른쪽 전원, 2 왼쪽 온도 내림·올림 버튼.','Floor heating controller. 1 Power at the right, 2 Temperature down and up at the left.','床暖房の操作部。1 右の電源、2 左の温度を下げる・上げるボタン。','地暖控制面板。1 右侧电源，2 左侧降温与升温键。','地暖控制面板。1 右側電源，2 左側降溫與升溫鍵。'),
       location:L('소파 옆 가림막 뒤 · 침실 스위치 옆','Behind the sofa screen · by bedroom switches','ソファ横の仕切りの裏・寝室のスイッチ横','沙发旁隔板后方 · 卧室开关旁','沙發旁隔板後方 · 臥室開關旁')
     },
     'mobile-tv':{
-      controlCrop:[501,125,360,1170],controlGutter:82,controlRadius:34,
-      controlMarks:[
-        [1,-42,69,[[48,69]]],
-        [2,-42,1075,[[47,1075]]],
-        [2,402,1075,[[315,1075]]],
-        [3,402,607,[[299,607]]],
-        [3,-42,807,[[162,793]]]
-      ],
+      controls:plate([501,125,360,1170],[94,6,112,380],
+        [1,'power',40,28,[[107,28]]],
+        [2,'netflix',40,340,[[107,340]],true],
+        [2,'youtube',256,340,[[194,340]],true],
+        [3,'select',257,194,[[188,194]]],
+        [3,'home',40,157,[[141,238]]]),
       controlAlt:L('침실 이동형 TV 리모컨. 1 빨간 전원, 2 Netflix 또는 YouTube, 3 홈과 원형 방향키·가운데 확인.','Bedroom TV remote. 1 Red power button, 2 Netflix or YouTube, 3 Home, direction ring and center OK.','寝室のTVリモコン。1 赤い電源、2 NetflixまたはYouTube、3 ホーム・方向リング・中央の決定。','卧室电视遥控器。1 红色电源，2 Netflix或YouTube，3 主页、方向环与中间确认键。','臥室電視遙控器。1 紅色電源，2 Netflix或YouTube，3 主頁、方向環與中央確認鍵。'),
     },
-    microwave:{controlCrop:[70,800,256,438]},
-    'hot-water':{controlCrop:[475,1000,371,301]}
+    microwave:{controls:plate([70,800,256,438],[73,3,154,274],
+      [0,'time',259,98,[[209,98]]],
+      [0,'watt',37,218,[[119,218]]])},
+    water:{controls:plate([660,280,335,634],[79,15,142,304],
+      [1,'cup',36,258,[[130,258]]],
+      [2,'water',36,89,[[117,91]]],
+      [2,'amount',262,138,[[185,138]]],
+      [3,'pour',36,183,[[139,185]]])},
+    'hot-water':{controls:plate([475,1000,371,301],[0,0,300,245],
+      [0,'handle',257,92,[[201,46]]])}
+  };
+  // Identify the remotes and controls without renumbering manufacturer diagrams.
+  D.guidePlates={
+    55:plate([100,144,1230,1310],[20,36,260,316],
+      [0,'tv',59,14,[[59,55]]],
+      [0,'ac',140,14,[[140,80]]],
+      [0,'fan',246,14,[[246,118]]]),
+    58:plate([105,90,1140,340],[0,26,300,190],
+      [0,'cycle',149,145,[[149,73]]],
+      [0,'power',241,145,[[252,67]]]),
+    'guide-coffee-c30-line-illustration.webp':plate([0,0,1128,752],[0,47,300,255],
+      [1,'tank',258,26,[[219,59]]],
+      [1,'cup',35,176,[[86,191]]],
+      [2,'cups',258,116,[[169,85]]],
+      [3,'lever',63,31,[[128,64]]]),
+    'guide-kettle-illustration.webp':plate([0,0,1536,1024],[0,0,300,220],
+      [0,'base',226,202,[[226,156]]]),
+    'manual-hob-controls.webp':plate([0,0,696,490],[0,0,300,291],
+      [0,'heat',39,246,[[60,211]]],
+      [0,'timer',123,246,[[123,211]]],
+      [0,'heat',193,246,[[187,211]]],
+      [0,'power',248,246,[[248,211]]]),
+    'manual-washer-controls.webp':plate([0,0,1209,416],[0,18,300,210],
+      [0,'cycle',76,163,[[76,122]]],
+      [0,'start',179,163,[[179,122]]],
+      [0,'power',251,163,[[258,122]]]),
+    'manual-dryer-controls.webp':plate([0,0,1393,405],[0,32,300,192],
+      [0,'power',28,157,[[18,84]]],
+      [0,'cycle',99,157,[[72,102]]],
+      [0,'start',170,157,[[107,84]]])
   };
   D.deviceMedia['mobile-tv'].push({photo:17,title:D.captions[17]});
   D.deviceMedia.water.push({photo:12,showCaption:false,title:L('숙소에 설치된 정수기','The water dispenser in your stay','宿に設置された浄水器','住宿内的净水器','住宿內的淨水器')});
