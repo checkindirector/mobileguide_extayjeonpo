@@ -608,15 +608,15 @@
       const label=t(D.controlWords[key]);
       for(const [tx,ty] of tips){
         const angle=Math.atan2(ty-y,tx-x)*180/Math.PI;
-        const length=Math.hypot(tx-x,ty-y),neck=length-12;
-        const base=step?0:Math.min(neck,15*length/Math.abs(ty-y),Math.max(23,label.length*6)*length/Math.abs(tx-x));
+        const length=Math.hypot(tx-x,ty-y),neck=length-7;
+        const base=step?0:Math.min(neck,11*length/Math.abs(ty-y),Math.max(17,label.length*4.5)*length/Math.abs(tx-x));
         // Keep the tip anchored to the edge of the button in both viewers.
         arrows.push(`<path class="control-arrow" transform="translate(${x} ${y}) rotate(${angle})"
-          d="M${base} -1.85 H${neck} V-6.5 L${length} 0 L${neck} 6.5 V1.85 H${base} Z"/>`);
+          d="M${base} -.8 H${neck} V-3.4 L${length} 0 L${neck} 3.4 V.8 H${base} Z"/>`);
       }
-      const ly=step?(above?-26:28):0;
+      const ly=step?(above?-19:19):0;
       labels.push(`<g class="control-marker" transform="translate(${x} ${y})">
-        ${step?`<circle r="14.5"/><text class="control-number" dy=".35em">${step}</text>`:''}
+        ${step?`<circle r="9"/><text class="control-number" dy=".35em">${step}</text>`:''}
         <text class="control-word" y="${ly}" dy=".34em">${esc(label)}</text>
       </g>`);
     }

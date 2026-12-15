@@ -647,14 +647,18 @@ body[data-route="appliances"]{--appliance-surface:#FDFCF9}
 .appliance-instructions .control-steps>li::before,.ac-guide .appliance-instructions .steps>li::before{
   content:counter(step);background:var(--gold);color:var(--white);
 }
-.control-plate,.manual-content{--control-red:#c41621}
+.control-plate,.manual-content{--control-red:#b62228}
 .control-plate{background:#fff}
 .control-arrow,.control-marker circle{fill:var(--control-red);stroke:#fff;stroke-linejoin:round;paint-order:stroke fill}
-.control-arrow{stroke-width:3.4}
-.control-marker circle{stroke-width:4}
-.control-marker text{font:800 18px/1 var(--body);letter-spacing:-.025em}
-.control-marker .control-number{fill:#fff;font:800 20px/1 Arial,sans-serif;letter-spacing:0}
-.control-marker .control-word{fill:var(--control-red);stroke:#fff;stroke-width:5;stroke-linejoin:round;paint-order:stroke fill}
+.control-arrow{stroke-width:1.8}
+.control-marker circle{stroke-width:2.4}
+.control-marker text{font:650 12.5px/1 var(--body);letter-spacing:-.02em}
+.control-marker .control-number{fill:#fff;font:700 12px/1 Arial,sans-serif;letter-spacing:0}
+.control-marker .control-word{fill:var(--control-red);stroke:#fff;stroke-width:2.5;stroke-linejoin:round;paint-order:stroke fill}
+@media(max-width:359px){
+  .manual-image .control-marker text{font-size:13.5px}
+  .manual-image .control-marker circle{r:9.75px}
+}
 .control-note{margin-top:10px;font-size:14px;font-weight:500;line-height:1.6;color:var(--ink)}
 .appliance-detail .device-caution :is(p,strong){font-size:14px;line-height:1.5}
 .appliance-detail .device-caution strong{font-weight:700}
@@ -1088,8 +1092,8 @@ html.brand-intro-pending{overflow:hidden}
 .manual-track .manual-image:has(.control-plate) .manual-zoom svg{width:16px;height:16px}
 .lightbox-route-overlay>.guide-image.control-plate{background:white}
 .facility-sheet .manual-content .steps li:before{
-  content:counter(manual-step);display:grid;place-items:center;width:24px;height:24px;
-  border-radius:50%;color:#fff;background:var(--control-red);font:800 16px/1 Arial,sans-serif;
+  content:counter(manual-step);display:grid;place-items:center;width:18px;height:18px;margin:3px;
+  border-radius:50%;color:#fff;background:var(--control-red);font:700 12px/1 Arial,sans-serif;
 }
 .manual-track.supports-drag{touch-action:pan-y pinch-zoom;user-select:none}
 .manual-track.is-dragging{scroll-snap-type:none}
