@@ -182,6 +182,111 @@
   }
   function fitDeviceTrack(track){const current=track.children[Number(track.dataset.active||0)];if(track.clientWidth&&current?.offsetHeight)track.style.height=current.offsetHeight+'px';}
 
+  const homePhotoSets={
+    hero:[9,1,8].map(id=>({id}))
+  };
+  const homePhotoIndices={hero:0};
+  let homePhotoObserver;
+  const homeHeroAutoDelay=1680;
+  let homeHeroAutoComplete=false,disposeHomeHeroAutoplay=()=>{};
+  function homePhotoCarousel(key){
+    const items=homePhotoSets[key],active=homePhotoIndices[key];
+    const label=L('익스테이 전포 공간 사진','EXTAY JEONPO space photographs','EXTAY JEONPOの空間写真','EXTAY JEONPO空间照片','EXTAY JEONPO空間照片');
+    const carouselLabel=L('사진 캐러셀','Photo carousel','写真カルーセル','照片轮播','照片輪播');
+    const slideLabel=L('사진','Photograph','写真','照片','照片');
+    const selectLabel=L('사진 선택','Choose a photograph','写真を選択','选择照片','選擇照片');
+    return `<div class="home-photo-carousel hero-photo" data-home-carousel="${key}" role="region" aria-roledescription="${text(carouselLabel)}" aria-label="${text(label)}">
+      <div class="home-photo-track" data-home-track tabindex="0" role="group" aria-label="${text(L('좌우로 넘기거나 방향키로 사진을 바꿔보세요','Swipe or use the arrow keys to change photographs','スワイプまたは矢印キーで写真を切り替えます','左右滑动或使用方向键切换照片','左右滑動或使用方向鍵切換照片'))}">
+        ${items.map((item,i)=>`<figure class="home-photo-slide" role="group" aria-roledescription="${text(slideLabel)}" aria-label="${i+1} / ${items.length}" ${i!==active?'inert aria-hidden="true"':''}>
+          <button class="photo-button" type="button" data-home-photo="${key}:${i}" aria-label="${text(D.captions[item.id])} · ${tr('zoomIn')}">${img(item.id,i===active?'fetchpriority="high" loading="eager"':'loading="eager"')}<span class="photo-open" aria-hidden="true">↗</span></button>
+
+        </figure>`).join('')}
+      </div>
+      <div class="home-carousel-controls">
+        <button class="carousel-arrow" type="button" data-home-shift="-1" aria-label="${tr('previous')}" ${active===0?'disabled':''}>←</button>
+        <div class="home-carousel-position"><span data-home-count role="status" aria-live="polite" aria-atomic="true">${String(active+1).padStart(2,'0')} / ${String(items.length).padStart(2,'0')}</span><div class="home-carousel-dots" role="group" aria-label="${text(selectLabel)}">${items.map((item,i)=>`<button type="button" data-home-index="${i}" aria-label="${text(slideLabel)} ${i+1} · ${text(D.captions[item.id])}" aria-current="${i===active}"><span aria-hidden="true"></span></button>`).join('')}</div></div>
+        <button class="carousel-arrow" type="button" data-home-shift="1" aria-label="${tr('next')}" ${active===items.length-1?'disabled':''}>→</button>
+      </div>
+    </div>`;
+  }
+  function fitHomePhotoTrack(track){
+    const root=track.closest('[data-home-carousel]'),index=homePhotoIndices[root.dataset.homeCarousel];
+    const current=track.children[index];
+    if(track.clientWidth&&current?.offsetHeight)track.style.height=Math.ceil(current.getBoundingClientRect().height)+'px';
+  }
+  function syncHomePhotoCarousel(track){
+    const root=track.closest('[data-home-carousel]'),key=root.dataset.homeCarousel;
+    const index=Math.max(0,Math.min(track.children.length-1,Math.round(track.scrollLeft/Math.max(1,track.getBoundingClientRect().width))));
+    homePhotoIndices[key]=index;if(key==='hero')document.body.dataset.hero=String(index);
+    if(track.dataset.active!==String(index)){
+      if(track.contains(document.activeElement)&&document.activeElement!==track&&!track.children[index].contains(document.activeElement))track.focus({preventScroll:true});
+      track.dataset.active=String(index);
+      [...track.children].forEach((figure,i)=>{figure.inert=i!==index;figure.setAttribute('aria-hidden',String(i!==index));});
+      $('[data-home-count]',root).textContent=`${String(index+1).padStart(2,'0')} / ${String(track.children.length).padStart(2,'0')}`;
+      $('[data-home-shift="-1"]',root).disabled=index===0;
+      $('[data-home-shift="1"]',root).disabled=index===track.children.length-1;
+      $$('[data-home-index]',root).forEach((button,i)=>button.setAttribute('aria-current',String(i===index)));
+    }
+    fitHomePhotoTrack(track);
+  }
+  function moveHomePhotoCarousel(root,index){
+    const track=$('[data-home-track]',root),next=Math.max(0,Math.min(track.children.length-1,index));
+    track.scrollTo({left:track.children[next].offsetLeft,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  }
+  function bindHomeHeroAutoplay(root){
+    disposeHomeHeroAutoplay();disposeHomeHeroAutoplay=()=>{};
+    if(!root||homeHeroAutoComplete||matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+    const track=$('[data-home-track]',root),last=homePhotoSets.hero.length-1,events=new AbortController();
+    let timer=0,visible=false,disposed=false,visibilityObserver;
+    const clear=()=>{clearTimeout(timer);timer=0;};
+    const stop=()=>{homeHeroAutoComplete=true;clear();};
+    const canPlay=()=>!disposed&&!homeHeroAutoComplete&&visible&&!document.hidden&&!$('dialog[open]')&&!document.documentElement.classList.contains('brand-intro-pending');
+    const schedule=()=>{
+      clear();if(!canPlay())return;
+      if(homePhotoIndices.hero>=last){stop();return;}
+      if($$('img',track).some(image=>!image.complete||!image.naturalWidth))return;
+      timer=setTimeout(()=>{
+        timer=0;if(!canPlay())return;
+        const next=homePhotoIndices.hero+1;
+        moveHomePhotoCarousel(root,next);
+        if(next>=last)stop();else schedule();
+      },homeHeroAutoDelay);
+    };
+    // One pass, like Another House: 1 → 2 → 3, then leave manual navigation in charge.
+    root.addEventListener('pointerdown',stop,{passive:true,signal:events.signal});
+    root.addEventListener('focusin',stop,{signal:events.signal});
+    root.addEventListener('keydown',stop,{signal:events.signal});
+    root.addEventListener('wheel',event=>{if(event.deltaX||event.shiftKey)stop();},{passive:true,signal:events.signal});
+    root.addEventListener('load',schedule,{capture:true,signal:events.signal});
+    document.addEventListener('visibilitychange',schedule,{signal:events.signal});
+    document.addEventListener('extay:intro-complete',schedule,{signal:events.signal});
+    document.addEventListener('close',schedule,{capture:true,signal:events.signal});
+    if('IntersectionObserver' in window){
+      visibilityObserver=new IntersectionObserver(entries=>{visible=entries[0].isIntersecting&&entries[0].intersectionRatio>=.35;schedule();},{threshold:[0,.35]});
+      visibilityObserver.observe(root);
+    }else{visible=true;schedule();}
+    disposeHomeHeroAutoplay=()=>{disposed=true;clear();events.abort();visibilityObserver?.disconnect();};
+  }
+  function bindHomePhotoCarousels(){
+    homePhotoObserver?.disconnect();
+    const roots=$$('[data-home-carousel]');bindHomeHeroAutoplay(roots.find(root=>root.dataset.homeCarousel==='hero'));if(!roots.length)return;
+    homePhotoObserver=new ResizeObserver(entries=>{for(const {target} of entries){const track=target.matches('[data-home-track]')?target:target.closest('[data-home-track]');if(!track)continue;
+      if(target===track&&track.dataset.width!==String(track.clientWidth)){
+        track.dataset.width=String(track.clientWidth);
+        track.scrollLeft=track.children[homePhotoIndices[track.closest('[data-home-carousel]').dataset.homeCarousel]].offsetLeft;
+      }
+      fitHomePhotoTrack(track);
+    }});
+    roots.forEach(root=>{
+      const track=$('[data-home-track]',root),key=root.dataset.homeCarousel;
+      track.scrollLeft=track.children[homePhotoIndices[key]].offsetLeft;
+      track.dataset.width=String(track.clientWidth);syncHomePhotoCarousel(track);
+      let frame;track.addEventListener('scroll',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>syncHomePhotoCarousel(track));},{passive:true});
+      track.addEventListener('keydown',event=>{if(!['ArrowLeft','ArrowRight','Home','End'].includes(event.key))return;event.preventDefault();const current=homePhotoIndices[key];moveHomePhotoCarousel(root,event.key==='Home'?0:event.key==='End'?track.children.length-1:current+(event.key==='ArrowRight'?1:-1));});
+      homePhotoObserver.observe(track);[...track.children].forEach(figure=>homePhotoObserver.observe(figure));
+    });
+  }
+
   const commonQuestions=[
     ['checkin','checkIn'],['luggage',L('짐 보관','Luggage','荷物預かり','行李寄存','行李寄存')],['wifi','wifi'],
     ['transport','transport'],['airport','airport'],['checkout','checkOut']
@@ -191,7 +296,7 @@
     const placeholder=L('주차, 에어컨, 입실 시간 등','Parking, AC, check-in…','駐車場、エアコン、チェックインなど','停车、空调、入住时间等','停車、空調、入住時間等');
     return `<section id="concierge" class="concierge-hub" aria-labelledby="concierge-heading">
       <div class="concierge-brand"><p class="eyebrow">EXTAY CONCIERGE</p><span>JEONPO · BUSAN</span></div>
-      <h1 id="concierge-heading"><span class="sr-only">${language==='ko'?'익스테이 전포':'EXTAY JEONPO'} </span>${text(title)}</h1>
+      <h2 id="concierge-heading">${text(title)}</h2>
       <form role="search" class="concierge-search">
         <input type="search" name="topic" required autocomplete="off" enterkeyhint="search" aria-label="${text(title)}" placeholder="${text(placeholder)}">
         <button type="submit" aria-label="${text(L('검색','Search','検索','搜索','搜尋'))}"><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21V3m-7 7 7-7 7 7"/></svg></button>
@@ -311,6 +416,11 @@
     const localTeaser=(destination,place,label)=>{const photo=D.localPhotos[place.id];return `<a class="atelier-local-card" href="#${destination}"><img src="${esc(photo.file)}" width="${photo.width}" height="${photo.height}" alt="${text(place.title)}" loading="lazy" decoding="async"><small>${label}</small><span>${tr(destination)}<i aria-hidden="true">↗</i></span></a>`;};
     const roomPhoto=(id,number,wide=false)=>`<a href="#gallery"${wide?' class="atelier-room-wide"':''} aria-label="${text(D.captions[id])}">${img(id,'loading="lazy"')}<span aria-hidden="true">${String(number).padStart(2,'0')}</span></a>`;
     return `
+    <section class="cover atelier-cover" aria-label="${text(L('익스테이 전포의 첫 장면','Your first look at EXTAY JEONPO','EXTAY JEONPOの最初の風景','EXTAY JEONPO的第一印象','EXTAY JEONPO的第一印象'))}">
+      ${homePhotoCarousel('hero')}
+      <div class="cover-title"><p class="cover-location">BUSAN · PRIVATE STAY</p><h1 aria-label="${language==='ko'?'익스테이 전포 | EXTAY JEONPO':'EXTAY JEONPO'}"><img class="cover-logo" src="assets/images/extay-logo-white.svg?v=20261113-logo1" width="518" height="155" alt="EXTAY"><span>JEONPO</span></h1><p class="cover-tagline">${text(L('부산 전포, 함께 머무는 우리만의 집.','Your private place, together in Jeonpo.','釜山・全浦、みんなで過ごす私たちの家。','釜山田浦，与旅伴共享的私人空间。','釜山田浦，與旅伴共享的私人空間。'))}</p></div>
+      <button type="button" class="cover-scroll" data-cover-scroll aria-label="${text(L('아래 안내 보기','Scroll to the stay guide','下の滞在案内を見る','查看下方入住指南','查看下方入住指南'))}">SCROLL<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
+    </section>
     ${concierge()}
     <section class="essentials section" id="stay-essentials"><div class="section-heading"><div><p class="eyebrow">STAY ESSENTIALS</p><h2>${text(L('숙소 정보 한눈에 보기','Your stay at a glance','宿泊情報をひと目で','住宿信息一览','住宿資訊一覽'))}</h2></div></div><div class="essential-grid">${quick.map(([r,k,v])=>`<a href="#${r}">${icon(k==='checkOut'?'checkout':r)}<span>${tr(k)}</span><strong>${v}</strong><i aria-hidden="true">↗</i></a>`).join('')}</div><a href="#transport" class="arrival-note"><strong>${tr('stairs')} · ${tr('noParking')}</strong><span>${text(D.home.floorBody)}</span><span aria-hidden="true">↗</span></a></section>
     <section class="intro section" id="introduction"><p class="eyebrow">THE JEONPO STAY</p><h2>${lines(L('부산 전포의 풍경을,\n우리만의 속도로.','A view of Jeonpo.\nA pace of your own.','釜山・全浦の風景を、\n自分たちのペースで。','以自己的节奏，\n看釜山田浦的风景。','以自己的節奏，\n看釜山田浦的風景。'))}</h2><div class="intro-copy"><p>${text(D.home.introBody)}</p></div></section>
@@ -950,6 +1060,13 @@
       list.after(button);
     }
   }
+  let coverHeaderObserver;
+  function bindCoverHeader(){
+    coverHeaderObserver?.disconnect();const bar=$('.topbar'),cover=$('.atelier-cover');
+    bar.classList.remove('over-photo');if(!cover)return;
+    const update=()=>bar.classList.toggle('over-photo',cover.getBoundingClientRect().bottom>140&&cover.getBoundingClientRect().top<innerHeight);
+    update();coverHeaderObserver=new IntersectionObserver(update,{rootMargin:'-140px 0px 0px',threshold:[0,1]});coverHeaderObserver.observe(cover);
+  }
   let releaseSectionMenu;
   function bindSectionMenu(){
     releaseSectionMenu?.();
@@ -1000,7 +1117,7 @@
       schema.type='application/ld+json';schema.textContent=JSON.stringify(D.bookingSchema(language));
       $('#before-booking').append(schema);
     }
-    updateNavigation();bindDeviceCarousels();if(focus)$('#main').focus({preventScroll:true});if(restore)window.scrollTo({top:scrolls.get(pageKey())||0,behavior:'instant'});
+    updateNavigation();bindDeviceCarousels();bindHomePhotoCarousels();bindCoverHeader();if(focus)$('#main').focus({preventScroll:true});if(restore)window.scrollTo({top:scrolls.get(pageKey())||0,behavior:'instant'});
   }
   function navigate(){
     const previousPage=pageKey(),next=resolvePage(location.hash.slice(1)||'home');
@@ -1066,6 +1183,10 @@
       window.scrollTo({top:0,behavior:'instant'});
       return;
     }
+    if(e.target.closest('[data-cover-scroll]')){const target=$('#concierge');if(target)window.scrollTo({top:target.getBoundingClientRect().top+scrollY-$('.topbar').offsetHeight+1,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
+    const homePhoto=e.target.closest('[data-home-photo]');if(homePhoto){const[key,index]=homePhoto.dataset.homePhoto.split(':');lightboxItems=homePhotoSets[key].map(item=>item.id);lightboxIndex=Number(index);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;}
+    const homeShift=e.target.closest('[data-home-shift]');if(homeShift){const root=homeShift.closest('[data-home-carousel]');moveHomePhotoCarousel(root,homePhotoIndices[root.dataset.homeCarousel]+Number(homeShift.dataset.homeShift));return;}
+    const homeIndex=e.target.closest('[data-home-index]');if(homeIndex){moveHomePhotoCarousel(homeIndex.closest('[data-home-carousel]'),Number(homeIndex.dataset.homeIndex));return;}
     const airportClose=e.target.closest('[data-close-airport]');if(airportClose){const card=document.getElementById(airportClose.dataset.closeAirport);card.open=false;const summary=$('summary',card);summary.focus({preventScroll:true});summary.scrollIntoView({block:'start',behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});return;}
     const device=e.target.closest('[data-device-media]');
     if(device){
