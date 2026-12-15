@@ -9,7 +9,7 @@
     transport:L('주소·대중교통·입구 사진','Address, public transport and entrance','住所・公共交通・入口の写真','地址、公共交通与入口照片','地址、公共交通與入口照片'),
     checkin:L('입실·퇴실 방법과 짐 보관','Arrival, departure and luggage storage','入退室方法と荷物のお預かり','入住、退房与行李寄存','入住、退房與行李寄存'),
     wifi:L('네트워크 연결과 비밀번호 안내','Network connection and password help','接続方法とパスワードのご案内','网络连接与密码说明','網路連線與密碼說明'),
-    appliances:L('냉난방·주방·세탁·분리배출','Climate, appliances, laundry and recycling','空調・家電・洗濯・ごみの分別','空调、家电、洗衣与垃圾分类','空調、家電、洗衣與垃圾分類'),
+    appliances:L('냉난방·TV·욕실·주방·세탁·분리배출·이용 규칙','Appliances, laundry, recycling and house rules','空調・家電・洗濯・ごみ分別・利用規則','空调、家电、洗衣、垃圾分类与住宿规则','空調、家電、洗衣、垃圾分類與住宿規則'),
     laundry:L('세탁·건조·쓰레기 분리배출','Washing, drying and waste sorting','洗濯・乾燥・ごみの分別','洗衣、烘干与垃圾分类','洗衣、烘乾與垃圾分類'),
     rules:L('방문 인원·소음·취사·금연','Visitors, noise, cooking and smoking','訪問者・騒音・調理・禁煙','访客、噪音、烹饪与禁烟','訪客、噪音、烹飪與禁菸'),
     nearby:L('전포·서면부터 부산의 한 끼까지','Dining in Jeonpo, Seomyeon and Busan','田浦・西面から\u200B釜山のグルメまで','田浦、西面与釜山美食','田浦、西面與釜山美食'),

@@ -4,9 +4,8 @@
   const languages=['ko','en','ja','zh','tw'];
   const guideMediaUrl=file=>file.startsWith('assets/diagrams/')?`${file}?v=20261113-pine1`:file;
   let language='ko';try{const saved=localStorage.getItem('extayjeonpo-language');if(languages.includes(saved))language=saved;}catch{}
-  let route='home',category='all',localCategory='all',query='',applianceId='',applianceSpaceId='',lightboxItems=[],lightboxIndex=0,toastTimer,deviceResizeObserver;
+  let route='home',category='',localCategory='all',query='',applianceId='',applianceSpaceId='',lightboxItems=[],lightboxIndex=0,toastTimer,deviceResizeObserver;
   const scrolls=new Map();
-  const applianceSelections=new Map();
   let selectedCourse=null;
   let courseCardTop=0;
   const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -33,7 +32,7 @@
   const footer=()=>`<footer class="footer"><small>© ${new Date().getFullYear()} EXTAY JEONPO<br>YOUR STAY, YOUR MOMENT.</small></footer>`;
   const heading=(label,title,lead='')=>`<div class="page-heading"><p class="eyebrow">${label}</p><h1>${lines(title)}</h1>${lead?`<p class="lead">${text(lead)}</p>`:''}</div>`;
   const mapButtons=(q=D.address)=>`<div class="button-row">${ext(N(q),tr('naver'),'outline-button')}${ext(G(q),tr('google'),'outline-button')}</div>`;
-  const guideRows=()=>['airport','transport','checkin','wifi','appliances','rules'].map((r,i)=>`<a href="#${r}" class="guide-row"><span class="row-number">0${i+1}</span>${icon(r)}<span class="guide-row-copy"><strong>${tr(r)}</strong><small>${text(D.menuDescriptions[r])}</small></span><span aria-hidden="true">↗</span></a>`).join('');
+  const guideRows=()=>['airport','transport','checkin','wifi','appliances'].map((r,i)=>`<a href="#${r}" class="guide-row"><span class="row-number">0${i+1}</span>${icon(r)}<span class="guide-row-copy"><strong>${tr(r)}</strong><small>${text(D.menuDescriptions[r])}</small></span><span aria-hidden="true">↗</span></a>`).join('');
   const visualSets={};
   function playBrandIntro(){
     const root=document.documentElement,intro=$('#brandIntro');
@@ -81,56 +80,71 @@
   function entranceHighlight(){
     return '<svg class="entrance-highlight" viewBox="0 0 1350 1800" fill="none" aria-hidden="true" focusable="false"><circle class="entrance-ring-halo" cx="635" cy="1492" r="150"/><circle class="entrance-ring" cx="635" cy="1492" r="150"/></svg>';
   }
-  function deviceCarousel(key,c,slides,label){
+  let expandedTrack;
+  function deviceCarousel(c,slides){
+    const key=c.id,multiple=slides.length>1;
     visualSets[key]={title:c.title,slides};
-    const total=String(slides.length).padStart(2,'0'),multiple=slides.length>1;
-    const figures=slides.map((slide,i)=>`<figure class="device-slide">
-      <button class="device-media-button" type="button" data-device-media="${esc(key)}:${i}" tabindex="${i?-1:0}" aria-label="${i+1} / ${slides.length} · ${text(slide.title)} · ${tr('zoomIn')}">${guideImage(slide,slide.view)}${multiple?`<span class="guide-card-number" aria-hidden="true">${String(i+1).padStart(2,'0')} / ${total}</span>`:''}</button>
-      ${slide.showCaption===false?'':`<figcaption>${text(slide.title)}</figcaption>`}
-    </figure>`).join('');
-    if(!multiple)return `<div class="manual-single" role="group" aria-label="${text(c.title)} · ${text(label)}">${figures}</div>`;
-    return `<div class="device-visual">
-      <div class="guide-swipe-row">
-        <div class="guide-pointer-nav"><button type="button" data-guide-shift="-1" aria-label="${tr('guidePrevious')}" disabled>←</button><button type="button" data-guide-shift="1" aria-label="${tr('guideNext')}">→</button></div>
-        <span class="guide-swipe-hint" aria-hidden="true"><span class="guide-swipe-hand">swipe</span>${text(D.applianceUI.swipe)}</span>
+    const turn=(by,label)=>`<button type="button" data-guide-shift="${by}" aria-label="${tr(label)}">${chevron(by<0)}</button>`;
+    const hint=multiple?L('좌우로 넘기거나 눌러서 확대하세요.','Swipe or tap to enlarge.','左右にスワイプ、タップで拡大。','左右滑动，点击放大。','左右滑動，點按放大。'):L('눌러서 확대하세요.','Tap to enlarge.','タップで拡大。','点击放大。','點按放大。');
+    return `<div class="manual-gallery device-visual" role="group" aria-label="${text(c.title)}">
+      <div class="manual-track" data-device-track="${key}">
+        ${slides.map((slide,i)=>`<button type="button" class="manual-image device-media-button" data-device-media="${key}:${i}" tabindex="${i?-1:0}" aria-label="${text(slide.title)} · ${tr('zoomIn')}">
+          ${guideImage(slide,slide.view)}
+          <span class="manual-zoom" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6M7 10h6m-3-3v6"/></svg></span>
+        </button>`).join('')}
       </div>
-      <div class="device-track" data-device-track="${esc(key)}" tabindex="0" role="region" aria-label="${text(c.title)} · ${text(label)} · ${text(D.applianceUI.swipe)}">${figures}</div>
-      <span class="sr-only" data-guide-page role="status" aria-label="${tr('guidePage')}">01 / ${total}</span>
-    </div>`;
+      <div class="manual-switch">${multiple?turn(-1,'guidePrevious'):''}<div aria-live="polite" aria-atomic="true"><span data-guide-page></span><strong></strong></div>${multiple?turn(1,'guideNext'):''}</div>
+    </div><p class="manual-hint">${text(hint)}</p>`;
   }
-  function deviceSlideOffset(track,slide){return slide.offsetLeft-track.firstElementChild.offsetLeft;}
   function syncDeviceCarousel(track){
-    const slides=[...track.children],stride=deviceSlideOffset(track,slides[1]);
-    const index=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/Math.max(1,stride))));
+    if(!track.isConnected||!track.clientWidth)return;
+    const slides=visualSets[track.dataset.deviceTrack].slides;
+    const index=Math.max(0,Math.min(slides.length-1,Math.round(track.scrollLeft/track.clientWidth)));
     if(track.dataset.active===String(index))return;
     track.dataset.active=String(index);
-    const root=track.closest('.device-visual');
-    $('[data-guide-page]',root).textContent=`${String(index+1).padStart(2,'0')} / ${String(slides.length).padStart(2,'0')}`;
-    $('[data-guide-shift="-1"]',root).disabled=index===0;$('[data-guide-shift="1"]',root).disabled=index===slides.length-1;
-    slides.forEach((slide,i)=>{$('.device-media-button',slide).tabIndex=i===index?0:-1});
-    fitDeviceTrack(track);
+    const root=track.closest('.device-visual'),slide=slides[index];
+    const kind=slide.manual?L('공식 도해','Manual','公式図','官方图示','官方圖示'):
+      slide.illustration?L('일러스트','Illustration','イラスト','示意图','示意圖'):
+      slide.manufacturer?L('제조사 자료','Manufacturer','メーカー資料','厂商资料','廠商資料'):
+      L('숙소 사진','On site','現地写真','实拍','實拍');
+    $('[data-guide-page]',root).textContent=slides.length>1?`${t(kind)} · ${index+1} / ${slides.length}`:'';
+    $('.manual-switch strong',root).textContent=t(slide.title===D.ui.guidePhoto?visualSets[track.dataset.deviceTrack].title:slide.title);
+    [...track.children].forEach((button,i)=>button.tabIndex=i===index?0:-1);
   }
-  function moveDeviceCarousel(root,index){
-    const track=$('[data-device-track]',root),slide=track.children[Math.max(0,Math.min(track.children.length-1,index))];
-    track.scrollTo({left:deviceSlideOffset(track,slide),behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+  function moveDeviceCarousel(root,index,instant=false){
+    const track=$('[data-device-track]',root),n=track.children.length;
+    const next=(index+n)%n;
+    track.scrollTo({left:next*track.clientWidth,behavior:instant||matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
+    if(instant)syncDeviceCarousel(track);
   }
   function bindDeviceDrag(track){
     if(!window.PointerEvent)return;
     const root=track.closest('.device-visual');
-    let start=null,skipClick=false;
+    let start=null,skipClick=false,lastSwipe=-Infinity,tapTimer;
     track.classList.add('supports-drag');
     function finish(event,cancelled){
       if(!start||event.pointerId!==start.id)return;
       const drag=start;
       start=null;
-      if(!drag.horizontal)return;
-      track.classList.remove('is-dragging');
+      if(!drag.horizontal){
+        // A touch immediately after a swipe can arrive without a browser click.
+        const tap=!cancelled&&event.pointerType==='touch'&&event.timeStamp-lastSwipe<500&&
+          Math.hypot(event.clientX-drag.x,event.clientY-drag.y)<7;
+        const button=tap&&event.target.closest('[data-device-media]');
+        if(button)tapTimer=setTimeout(()=>{
+          if(button.isConnected&&!$('dialog[open]'))button.click();
+        },100);
+        return;
+      }
       if(track.hasPointerCapture(event.pointerId))track.releasePointerCapture(event.pointerId);
       const dx=event.clientX-drag.x,threshold=Math.min(38,track.clientWidth*.12);
       const step=!cancelled&&Math.abs(dx)>=threshold?-Math.sign(dx):0;
+      if(step)lastSwipe=event.timeStamp;
       moveDeviceCarousel(root,drag.index+step);
+      track.classList.remove('is-dragging');
     }
     track.addEventListener('pointerdown',event=>{
+      clearTimeout(tapTimer);
       if(!event.isPrimary){
         if(start)finish({pointerId:start.id,clientX:start.x},true);
         skipClick=true;
@@ -159,28 +173,41 @@
     track.addEventListener('lostpointercapture',event=>{if(event.target===track)finish(event,true)});
     track.addEventListener('dragstart',event=>event.preventDefault());
     track.addEventListener('click',event=>{
+      clearTimeout(tapTimer);
       if(skipClick&&event.detail!==0){event.preventDefault();event.stopPropagation();}
     },true);
   }
   function bindDeviceCarousels(){
-    deviceResizeObserver?.disconnect();deviceResizeObserver=new ResizeObserver(entries=>{for(const entry of entries){const track=entry.target.closest('[data-device-track]');if(track)fitDeviceTrack(track);}});
+    deviceResizeObserver?.disconnect();
+    deviceResizeObserver=new ResizeObserver(entries=>entries.forEach(({target})=>{
+      if(target.isConnected)moveDeviceCarousel(target.closest('.manual-gallery'),Number(target.dataset.active||0),true);
+    }));
     $$('[data-device-track]').forEach(track=>{
-      let frame;
-      track.addEventListener('scroll',()=>{cancelAnimationFrame(frame);frame=requestAnimationFrame(()=>syncDeviceCarousel(track))},{passive:true});
+      const root=track.closest('.manual-gallery');
+      track.addEventListener('scroll',()=>syncDeviceCarousel(track),{passive:true});
       track.addEventListener('keydown',e=>{
         if(!['ArrowLeft','ArrowRight','Home','End'].includes(e.key))return;
         e.preventDefault();
-        const current=Number(track.dataset.active||0);
-        const next=e.key==='Home'?0:e.key==='End'?track.children.length-1:current+(e.key==='ArrowRight'?1:-1);
-        if(e.target!==track)track.focus({preventScroll:true});
-        moveDeviceCarousel(track.closest('.device-visual'),next);
+        const n=track.children.length;
+        const next=e.key==='Home'?0:e.key==='End'?n-1:(Number(track.dataset.active||0)+(e.key==='ArrowRight'?1:-1)+n)%n;
+        track.children[next].focus({preventScroll:true});moveDeviceCarousel(root,next);
       });
-      bindDeviceDrag(track);
+      if(track.children.length>1)bindDeviceDrag(track);
       syncDeviceCarousel(track);
+      deviceResizeObserver.observe(track);
     });
-    $$('.device-slide').forEach(slide=>deviceResizeObserver.observe(slide));
   }
-  function fitDeviceTrack(track){const current=track.children[Number(track.dataset.active||0)];if(track.clientWidth&&current?.offsetHeight)track.style.height=current.offsetHeight+'px';}
+  $('#lightbox').addEventListener('close',()=>{
+    const origin=expandedTrack,next=lightboxIndex;
+    expandedTrack=null;
+    if(!origin?.isConnected)return;
+    const restore=()=>{
+      if(!origin.isConnected||$('#lightbox').open)return;
+      moveDeviceCarousel(origin.closest('.manual-gallery'),next,true);
+      origin.children[next]?.focus({preventScroll:true});
+    };
+    restore();requestAnimationFrame(restore);
+  });
 
   const homePhotoSets={
     hero:[9,1,8].map(id=>({id}))
@@ -326,8 +353,8 @@
       ['cooking','rules',cooking.a,'취사 요리 조리 고기 바베큐 cooking kitchen 調理 料理 做饭 做飯',cooking.q],
       ['booking','booking',booking.a,'예약 가격 금액 비용 호스트 문의 요금 airbnb booking price reservation 予約 料金 预订 預訂 价格 價格',D.ui.book],
       ['appliances','appliances',guides.appliances,'가전 시설 리모컨 냉방 appliances 家電 电器 電器'],
-      ['laundry','laundry',D.guides.laundry.lead,'세탁 건조기 laundry dryer 洗濯 洗衣',facilities[0][1]],
-      ['waste','waste',D.guides.laundry.cards[2].text,'쓰레기 분리수거 분리배출 recycling waste trash ゴミ 垃圾',facilities[1][1]],
+      ['laundry','laundry',D.guides.laundry.lead,'세탁 건조기 laundry dryer 洗濯 洗衣',D.ui.laundry],
+      ['waste','waste',D.guides.laundry.cards[2].text,'쓰레기 분리수거 분리배출 recycling waste trash ゴミ 垃圾',applianceSpace('waste').title],
       ['rules','rules',guides.rules,'이용안내 규칙 수칙 반려동물 금연 흡연 소음 테라스 pets smoking rules noise 喫煙 禁煙 宠物 寵物'],
       ['nearby','nearby',guides.nearby,'맛집 카페 식당 맛있는 restaurant cafe food グルメ カフェ 餐厅 美食 咖啡馆 咖啡館'],
       ['tours','tours',guides.tours,'관광 명소 여행 추천코스 볼거리 sights tours attractions 観光 景点 景點'],
@@ -380,7 +407,7 @@
       buttons.find(button=>button.dataset.topic===topic?.key)?.setAttribute('aria-expanded','true');
       const title=topic?.title||L('다른 단어로 검색해 보세요.','Try a different keyword.','別の言葉で検索してください。','请尝试其他关键词。','請嘗試其他關鍵字。');
       const destination=topic?.to||'guide';
-      const label=destination==='waste'?text(facilities[1][1]):destination==='booking'?tr('book'):destination.startsWith('appliances/')?text(L('사용법 보기','How to use','使い方を見る','查看用法','查看用法')):tr(destination);
+      const label=destination==='waste'?text(applianceSpace('waste').title):destination==='booking'?tr('book'):destination.startsWith('appliances/')?text(L('사용법 보기','How to use','使い方を見る','查看用法','查看用法')):tr(destination);
       result.innerHTML=`<div class="concierge-result">
         <h3>${text(title)}</h3><button type="button" aria-label="${tr('close')}">×</button>
         ${topic?.answer?`<p>${lines(topic.answer)}</p>`:''}
@@ -442,7 +469,7 @@
   // Curated mixed spreads: broad room views alternate with intimate details.
   const galleryEditorialBands=[[[1],[]],[[25],[29]],[[9],[]],[[16],[30,13]],[[22],[]],[[7,19],[5]],[[3],[]],[[27],[6]],[[18],[]],[[23],[12,14]],[[8],[]],[[4],[24]],[[10],[]],[[15],[11,31]],[[26],[2]],[[20],[32,34]],[[21],[]],[[28],[33]],[[17],[35]]];
   const galleryPhotoOrder=galleryEditorialBands.flat(2);
-  const galleryItems=()=>galleryPhotoOrder.map(id=>D.gallery.find(photo=>photo.id===id)).filter(photo=>category==='all'||photo.category===category);
+  const galleryItems=()=>category==='all'?galleryPhotoOrder.map(id=>D.gallery.find(photo=>photo.id===id)):D.gallery.filter(photo=>photo.category===category);
   function galleryPhotos(items){
     const bands=[],gap=8,layouts=[];
     if(category==='all'){
@@ -486,7 +513,7 @@
       [L('생활 공간','Living areas','居住スペース','起居空间','起居空間'),L('거실·다이닝, 주방, 테라스','Living and dining room, kitchen, terrace','リビング・ダイニング、キッチン、テラス','客厅、餐厅、厨房、露台','客廳、餐廳、廚房、露臺')]
     ];
     const bedding=L('9~10인 이용 시 침구 구성은 예약 전에 호스트에게 확인해 주세요.','For 9 or 10 guests, please confirm bedding with the host before booking.','9〜10名の場合は、ご予約前に寝具の構成をホストにご確認ください。','9至10人入住时，请在预订前向房东确认寝具安排。','9至10人入住時，請在預訂前向房東確認寢具安排。');
-    return `<header class="gallery-reference-head"><p>ROOM GALLERY</p><h1>${tr('gallery')}</h1></header>
+    return `<header class="gallery-reference-head"><p>SPACE GALLERY</p><h1>${tr('gallery')}</h1></header>
       <section class="stay-story" aria-labelledby="story-title">
         <div class="story-byline" lang="en"><span>STAY STORY</span><span>EXTAY JEONPO · BUSAN</span></div>
         <h2 id="story-title">${text(title)}</h2>
@@ -498,64 +525,82 @@
       </table>
       <p class="gallery-bedding">${text(bedding)}</p>`;
   }
+  const roomAlbums=[
+    ['living',1,'M6 17V9q0-4 4-4h12q4 0 4 4v8M9 17v-2a3.5 3.5 0 0 0-7 0v7q0 3 3 3h22q3 0 3-3v-7a3.5 3.5 0 0 0-7 0v2ZM6 25v3m20-3v3'],
+    ['bedroom1',15,'M4 17V9q0-3 3-3h18q3 0 3 3v8M7 17v-4q0-2 2-2h4q3 0 3 3v3m0-3q0-3 3-3h4q2 0 2 2v4M5 17h22q3 0 3 3v4H2v-4q0-3 3-3ZM5 24v3m22-3v3'],
+    ['bedroom2',22,'M4 18v-7q0-3 3-3h10M7 18v-3q0-2 2-2h4q3 0 3 3v2m0-2q0-3 3-3h1M5 18h22q3 0 3 3v3H2v-3q0-3 3-3ZM5 24v3m22-3v3M25 2q0 6 6 6-6 0-6 6 0-6-6-6 6 0 6-6Z'],
+    ['kitchen',10,'M4 9h24v19H4zM4 15h24M9 12h1m5 0h1m5 0h1M9 19h14v5H9zM8 6h5m6 0h5'],
+    ['terrace',29,'M2 13 16 4l14 9H2ZM16 4v23m-5 0h10M3 18l2 5h6M5 23v4m6-4v4M29 18l-2 5h-6m6 0v4m-6-4v4'],
+    ['bath',30,'M4 24V8a5 5 0 0 1 5-5h7a4 4 0 0 1 4 4v2m-7 7a7 7 0 0 1 14 0H13Zm2 4-1 2m6-2v2m5-2 1 2m-12 3-1 2m7-2v2m6-2 1 2']
+  ];
+  const chevron=(left=false)=>`<svg class="chevron" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${left?'m15 6-6 6 6 6':'m9 6 6 6-6 6'}"/></svg>`;
+  const albumTitle=id=>id==='all'?L('전체 사진','All photos','すべての写真','全部照片','全部相片'):D.ui[id];
   function gallery(){
+    if(!category){
+      const cards=roomAlbums.map(([id,cover,d])=>`<a class="room-choice" id="album-${id}" href="#gallery/${id}" data-room="${id}">
+        ${img(cover,'loading="lazy" aria-hidden="true"')}
+        <svg class="room-mark" viewBox="0 0 32 32" aria-hidden="true"><path d="${d}"/></svg>
+        <span><strong>${text(albumTitle(id))}</strong></span>${chevron()}</a>`).join('');
+      return `<section class="gallery-section section">${galleryIntroduction()}
+        <section id="roomDirectory" aria-labelledby="room-list-title">
+          <div class="album-heading"><h2 id="room-list-title">${text(L('공간별 사진','By space','空間別の写真','按空间浏览','依空間瀏覽'))}</h2>
+          <a href="#gallery/all" id="album-all" data-room="all">${text(albumTitle('all'))} (${D.gallery.length}) ${chevron()}</a></div>
+          <div class="room-grid">${cards}</div>
+        </section></section>${footer()}`;
+    }
     const items=galleryItems();
-    return `<section class="gallery-section section">${galleryIntroduction()}
-      <div class="filter-tabs gallery-filters" role="group" aria-label="${tr('gallery')}">${['all','living','bedroom1','bedroom2','kitchen','terrace','bath'].map(k=>`<button data-category="${k}" class="${k===category?'active':''}" aria-pressed="${k===category}">${tr(k)}</button>`).join('')}</div><div class="gallery-grid natural-photos">${galleryPhotos(items)}</div></section>${footer()}`;
+    const hint=items.length>1?L('사진을 누르면 확대됩니다. 좌우로 밀어 다른 사진을 보세요.','Tap a photo to enlarge it. Swipe left or right to browse.','写真をタップして拡大し、左右にスワイプしてご覧ください。','点按照片放大，左右滑动切换照片。','點按相片放大，左右滑動切換相片。'):L('사진을 누르면 확대됩니다.','Tap the photo to enlarge it.','写真をタップして拡大できます。','点按照片放大。','點按相片放大。');
+    return `<section class="gallery-section section">
+      <header class="gallery-reference-head"><p>SPACE GALLERY</p><h1>${text(albumTitle(category))}</h1></header>
+      <a href="#gallery" class="room-back">${chevron(true)}${text(L('목록으로','All albums','一覧へ','返回列表','返回列表'))}</a>
+      <p class="album-hint">${items.length>1?'<span aria-hidden="true" class="guide-swipe-hand">swipe</span>':''}${text(hint)}</p>
+      <div class="gallery-grid natural-photos">${galleryPhotos(items)}</div></section>${footer()}`;
   }
   function guideIndex(){return `${heading('YOUR STAY, MADE EASY',D.ui.guide,D.ui.infoBody)}<section class="guide-index section"><div class="guide-rows">${guideRows()}</div><div class="guide-message">${icon('checkin')}<p>${tr('message')}</p></div></section>${footer()}`;}
   const airportOpenGuides=new Set();
   const airportDirections=['arrival','departure'];
   let airportDirection='';
-  const shortcutIds=new Set(D.applianceUI.shortcuts.map(item=>item.id));
-  const deviceGroups=D.applianceSpaces.map(space=>({
-    ...space,listedIds:space.ids.filter(id=>!shortcutIds.has(id))
-  }));
-  const applianceCard=id=>D.guides.appliances.cards.find(card=>card.id===id);
-  const applianceSpace=id=>deviceGroups.find(group=>group.id===id);
-  const applianceSymbols={
-    laundry:'M4 2h16v20H4zM4 7h16M7 4.5h.3m3 0h.3M7 14a5 5 0 1 0 10 0 5 5 0 1 0-10 0m0 0q2.5-2 5 0t5 0',
-    waste:'M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 10v7m4-7v7',
-    living:'M6 10V8a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v2M4 10a2 2 0 0 1 2 2v2h12v-2a2 2 0 1 1 4 0v5a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1v-5a2 2 0 0 1 2-2zm1 8v2m14-2v2',
-    kitchen:'M4 4h16v16H4zM4 9h16M7 6.5h.01m3 0h.01m4 0h3M7 12h10v5H7zM7 20v1m10-1v1',
-    bathroom:'M4 20V6a3 3 0 0 1 3-3h4a3 3 0 0 1 3 3v1m-5 5a5 5 0 0 1 10 0H9zm1 3v1m4-1v1m4-1v1m-8 3v1m4-1v1m4-1v1',
-    ac:'M3 5h18v10H3zM6 12h12m-9 5v3m6-3v3m3-12h.01',
-    fan:'M12 10a2 2 0 1 0 0 4 2 2 0 0 0 0-4ZM10 11 5 8a2 2 0 0 1 2-3l5 3v2m2 1 5-3a2 2 0 0 1 2 3l-5 3h-2m-1 0v5a2 2 0 1 1-4 0v-5',
-    floor:'M4 15h16v5H4zM7 12V6m-2 2 2-2 2 2m3 4V4m-2 2 2-2 2 2m3 6V6m-2 2 2-2 2 2',
-    tv:'M3 4h18v13H3zM12 17v4m-5 0h10',
-    hob:'M3 3h18v18H3zM8 6a2 2 0 1 1 0 4 2 2 0 0 1 0-4zm7 3a3 3 0 1 1 0 6 3 3 0 0 1 0-6zM6 17h4',
-    microwave:'M3 6h18v12H3zM6 9h9v6H6zm12 1h.01m0 4h.01',
-    coffee:'M4 3h16v8H4zM5 11v8m14-8v8M3 21h18M12 11v2m-4 2h7v2a3 3 0 0 1-3 3h-1a3 3 0 0 1-3-3zm7 0h1a1.5 1.5 0 0 1 0 3h-1',
-    water:'M6 3h12v18H6zM6 8h12m-8 0v3h4m-2 2c1 1 2 2 2 3a2 2 0 0 1-4 0c0-1 1-2 2-3z',
-    kettle:'M7 10l-4-3H2l4 8c.8 2.8 2.8 4 6 4h3c2 0 3-1 3-3v-6h-1m-9-3h8m-4-3v3M7 10h10V7m1 3h2a2 2 0 0 1 2 2v2a2 2 0 0 1-2 2h-2M8 21h10',
-    'hot-water':'M3 12h10a3 3 0 0 0 3-3V7m-5-5h8m-4 0v3m5 7v2m0 2c1 1 2 2 2 3a2 2 0 0 1-4 0c0-1 1-2 2-3zM4 12v4h8v-4',
-    next:'m9 6 6 6-6 6'
-  };
-  function applianceIcon(id){
-    const symbol=id.endsWith('-ac')?'ac':id==='mobile-tv'?'tv':id;
-    return `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="${applianceSymbols[symbol]}"/></svg>`;
-  }
+  const groupList=[
+    {id:'climate',art:'climate',title:L('냉방·난방','Heating & cooling','冷暖房','冷暖空调','冷暖空調'),ids:['living-ac','bedroom-ac','floor','fan']},
+    {id:'tv',art:'tv',title:L('객실 TV','TVs','テレビ','电视','電視'),ids:['tv','mobile-tv']},
+    {id:'bathroom',art:'facilities',title:L('욕실 온수','Hot water','浴室のお湯','浴室热水','浴室熱水'),ids:['hot-water']},
+    {id:'kitchen',art:'kitchen',title:L('주방 가전','Kitchen','キッチン家電','厨房电器','廚房電器'),ids:['hob','microwave','coffee','water','kettle']},
+    {id:'laundry',art:'laundry',title:D.ui.laundry,ids:['washer','dryer']},
+    {id:'waste',art:'trash',title:L('분리배출','Waste & recycling','ごみの分別','垃圾分类','垃圾分類'),ids:[]}
+  ];
+  const deviceCards=[...D.guides.appliances.cards,...D.guides.laundry.cards.filter(c=>c.id)];
+  const applianceCard=id=>deviceCards.find(card=>card.id===id);
+  const applianceSpace=id=>groupList.find(group=>group.id===id);
+  const groupURL=(group,device)=>'#appliances/'+group.id+(device&&device!==group.ids[0]?'/'+device:'');
   function pageKey(){
-    if(route==='appliances')return [route,applianceSpaceId,applianceId].filter(Boolean).join('/');
+    if(route==='gallery'&&category)return 'gallery/'+category;
+    if(route==='appliances'&&applianceSpaceId)return groupURL(applianceSpace(applianceSpaceId),applianceId).slice(1);
     if(route==='airport'&&airportDirection)return route+'/'+airportDirection;
     return route;
   }
   function resolvePage(hash){
     const [base,entry,device,...extra]=hash.split('/');
-    if(base==='airport'){
-      const direction=device===undefined&&airportDirections.includes(entry)?entry:'';
-      return {route:base,space:'',id:'',direction};
+    const page={route:'home',space:'',id:'',album:'',direction:''};
+    if(base==='gallery'){
+      const valid=entry==='all'||roomAlbums.some(([key])=>key===entry);
+      return {...page,route:base,album:valid&&!device?entry:''};
     }
-    if(base==='appliances'){
-      const space=applianceSpace(entry);
-      if(space&&!extra.length){
-        if(device&&space.ids.includes(device))return {route:base,space:space.listedIds.length?space.id:'',id:device};
-        if(device===undefined&&space.listedIds.length)return {route:base,space:space.id,id:''};
-      }
-      return {route:base,space:'',id:device===undefined&&applianceCard(entry)?entry:''};
+    if(base==='airport')return {...page,route:base,direction:!device&&airportDirections.includes(entry)?entry:''};
+    // Previously shared links to single appliances, laundry and waste stay valid.
+    if(['appliances','laundry','waste'].includes(base)){
+      const key=base==='appliances'?entry:base;
+      const requested=base==='appliances'?device:entry;
+      const group=applianceSpace(key)||groupList.find(x=>x.ids.includes(key))||
+        (key==='living'?groupList.find(x=>x.ids.includes(requested))||applianceSpace('climate'):null);
+      if(!group||extra.length)return {...page,route:'appliances'};
+      const selected=group.ids.includes(requested)?requested:group.ids.includes(key)?key:group.ids[0];
+      return {...page,route:'appliances',space:group.id,id:selected||''};
     }
-    const known=['home','waste','gallery','guide','transport','nearby','tours',...Object.keys(D.guides)];
-    return {route:known.includes(hash)?hash:'home',space:'',id:''};
+    if(['home','guide','transport','nearby','tours','wifi','checkin','rules'].includes(base))page.route=base;
+    return page;
+  }
+  function applyPage(page){
+    route=page.route;applianceId=page.id;applianceSpaceId=page.space;category=page.album;airportDirection=page.direction;
   }
   function controlMarkers(marks,radius){
     return marks.map(([step,x,y,targets])=>{
@@ -581,16 +626,6 @@
     const [width,height]=crop?crop.slice(2):slide.photo!==undefined?D.photoSizes[slide.photo]:[slide.width,slide.height];
     return `<figure class="guide-figure${primary?' guide-figure-primary':''}" style="--guide-ratio:${(width+gutter*2)/height}">${guideImage(slide,{crop,alt,eager,marks,radius,gutter})}${caption?`<figcaption>${text(slide.title)}</figcaption>`:''}</figure>`;
   }
-  function manualGuide(c,slides,photos=false){
-    if(!slides.length)return '';
-    const u=D.applianceUI,key=photos?c.id+'-photos':c.id;
-    const hasManual=slides.some(slide=>slide.manual),hasIllustration=slides.some(slide=>slide.illustration);
-    const label=photos?u.photos:hasManual?(hasIllustration?u.illustratedManual:u.manual):slides[0].manufacturer?u.manufacturer:u.stayGuide;
-    return `<div class="appliance-manual" data-media-kind="${photos?'photos':'guide'}">
-      ${deviceCarousel(key,c,slides,label)}
-      ${c.id==='hob'&&!photos?`<p class="manual-note">${text(u.hobManualNote)}</p>`:''}
-    </div>`;
-  }
   const guideArtwork=slide=>slide.manual||slide.manufacturer||slide.illustration;
   function deviceTip(c){
     const tip=D.deviceTips[c.id];
@@ -599,133 +634,105 @@
   function deviceModel(c){
     return c.model?`<p class="appliance-model">${text(D.applianceUI.model)} · ${esc(c.model)}</p>`:'';
   }
-  function applianceRow(id){
-    const c=applianceCard(id);
-    return `<li><a class="appliance-card" href="#appliances/${applianceSpaceId}/${id}" id="appliance-link-${id}" data-appliance-entry>
-      <span class="appliance-symbol">${applianceIcon(id)}</span>
-      <span class="appliance-card-copy"><strong>${text(c.title)}</strong></span>
-      <span class="appliance-row-arrow">${applianceIcon('next')}</span>
-    </a></li>`;
+  const deviceLabels={
+    'living-ac':L('거실 에어컨','Living room AC','リビング冷房','客厅空调','客廳空調'),
+    'bedroom-ac':L('침실 에어컨','Bedroom AC','寝室冷房','卧室空调','臥室空調'),
+    floor:L('바닥난방','Floor heating','床暖房','地暖','地暖'),
+    fan:L('실링팬·조명','Fan & lights','ファン・照明','吊扇和灯','吊扇和燈'),
+    tv:L('거실 TV','Living room TV','リビングTV','客厅电视','客廳電視'),
+    'mobile-tv':L('이동형 TV','Portable TV','移動式TV','移动电视','移動電視'),
+    hob:L('전기 쿡탑','Cooktop','コンロ','电炉','電爐'),
+    microwave:L('전자레인지','Microwave','電子レンジ','微波炉','微波爐'),
+    coffee:L('커피머신','Coffee','コーヒー','咖啡机','咖啡機'),
+    water:L('정수기','Water','浄水器','净水器','飲水機'),
+    kettle:L('전기포트','Kettle','ケトル','电水壶','電熱壺'),
+    washer:L('세탁기','Washer','洗濯機','洗衣机','洗衣機'),
+    dryer:L('건조기','Dryer','乾燥機','烘干机','烘乾機')
+  };
+  function drawing(id){
+    const rule=id.startsWith('rule-');
+    return `<svg class="${rule?'rule':'facility'}-drawing" viewBox="${rule?'0 0 64 64':'0 0 112 76'}" aria-hidden="true" focusable="false"><use href="assets/images/facility-drawings.svg#${id}"></use></svg>`;
   }
-  function applianceDetail(c){
-    const u=D.applianceUI;
-    const isAc=c.id.endsWith('-ac');
-    return `<div class="appliance-detail${isAc?' ac-guide':''}"><header class="appliance-detail-top section">
-      <h1><span class="appliance-symbol">${applianceIcon(c.id)}</span><span>${text(c.title)}</span></h1>
-    </header><div class="appliance-detail-body section">
-      <section id="appliance-guide" aria-label="${text(c.title)}">${applianceDeviceGuide(c)}</section>
-      <aside class="appliance-support"><h2>${text(u.support)}</h2><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'),'text-link')}</aside></div></div>${footer()}`;
+  function houseRules(){
+    const icons=['rule-smoke','rule-guests','rule-quiet','rule-camera','rule-cooking'];
+    return `<article id="rulesContent" class="house-rules" aria-labelledby="rulesTitle" tabindex="-1">
+      <header class="rules-heading">${drawing('rule-list')}<div>
+        ${language==='en'?'':'<small lang="en">HOUSE RULES</small>'}
+        <h2 id="rulesTitle">${tr('rules')}</h2>
+      </div></header>
+      <div class="rules-body">
+        <p>${text(L('모두가 편안히 머물 수 있도록 아래 규칙을 지켜 주세요.','Please follow these rules so everyone can enjoy their stay.','皆さまが快適に過ごせるよう、以下のルールをお守りください。','为了让大家都能舒适入住，请遵守以下规则。','為了讓大家都能舒適入住，請遵守以下規則。'))}</p>
+        <ul class="rules-unordered">${D.guides.rules.cards.map((c,i)=>`<li>${drawing(icons[i])}<span>${text(c.text)}</span></li>`).join('')}</ul>
+      </div></article>`;
   }
   function applianceDeviceGuide(c){
-    const u=D.applianceUI,isAc=c.id.endsWith('-ac');
-    const slides=D.deviceMedia[c.id];
-    const artwork=slides.filter(guideArtwork);
-    const photos=slides.filter(slide=>!guideArtwork(slide));
+    const u=D.applianceUI;
     const {controlCrop,controlMarks,controlAlt,controlGutter,controlRadius}=D.applianceCatalog[c.id]||{};
-    const markedStepCount=isAc?3:controlMarks?Math.max(...controlMarks.map(([step])=>step)):c.steps.length;
-    const steps=c.steps.slice(0,markedStepCount),notes=c.steps.slice(markedStepCount);
-    const view={crop:controlCrop,marks:controlMarks,gutter:controlGutter,radius:controlRadius,alt:t(controlAlt||u.controlLabels[c.id]||c.title),eager:true};
-    if(photos.length&&controlCrop){
-      const first=photos[0];
-      photos[0]={...first,view,title:first.title===D.ui.guidePhoto?(u.controlLabels[c.id]||c.title):first.title};
-    }
-    return `${manualGuide(c,artwork)}
-      ${isAc?`<p class="ac-remote-hint">${text(c.text)}</p>`:''}
-      <section class="appliance-instructions" aria-labelledby="appliance-instructions-title">
-        <h2 id="appliance-instructions-title"${isAc?' class="sr-only"':''}>${text(u.instructions)}</h2>
-        <ol class="steps${controlMarks?' control-steps':''}" role="list">${steps.map(step=>`<li>${text(step)}</li>`).join('')}</ol>
-        ${notes.map(note=>`<p class="control-note">${text(note)}</p>`).join('')}
-        ${!isAc&&c.text?`<p class="appliance-intro">${text(c.text)}</p>`:''}
-      </section>
+    const slides=D.deviceMedia[c.id];
+    const firstPhoto=slides.find(s=>!guideArtwork(s));
+    const ordered=[...slides.filter(guideArtwork),...slides.filter(s=>!guideArtwork(s))].map(slide=>{
+      if(slide.photo===58)return {...slide,title:c.title,view:{crop:[105,90,1140,340]}};
+      if(slide!==firstPhoto)return slide;
+      const title=u.controlLabels[c.id]||c.title;
+      if(!controlCrop)return slide.title===D.ui.guidePhoto?{...slide,title}:slide;
+      return {...slide,title,view:{crop:controlCrop,marks:controlMarks,gutter:controlGutter,radius:controlRadius,alt:t(controlAlt||title),eager:true}};
+    });
+    const stepCount=c.id.endsWith('-ac')?3:controlMarks?.length?Math.max(...controlMarks.map(([n])=>n)):c.steps.length;
+    return `<div class="manual-content" id="manualContent">
+      ${deviceCarousel(c,ordered)}
+      ${c.text?`<p class="manual-landing">${text(c.text)}</p>`:''}
+      <ol class="steps">${c.steps.slice(0,stepCount).map(s=>`<li>${text(s)}</li>`).join('')}</ol>
+      ${c.steps.slice(stepCount).map(s=>`<p class="manual-landing">${text(s)}</p>`).join('')}
+      ${c.id==='hob'?`<p class="manual-note">${text(u.hobManualNote)}</p>`:''}
       ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
-      ${manualGuide(c,photos,true)}
-      ${deviceTip(c)}${deviceModel(c)}`;
+      ${deviceTip(c)}${deviceModel(c)}
+    </div>`;
   }
-  // Shared line weight, a gold detail and a 48-unit drawing area for every rule.
-  const ruleArt={
-    smoke:'<circle cx="24" cy="24" r="19"/><path d="M12 26h24v5H12zM30 26v5M16 22c-5-5 4-5 0-10m6 10c-5-5 4-5 0-10"/><path class="accent" d="M10 10l28 28"/>',
-    guests:'<circle cx="16" cy="16" r="6"/><path d="M5 37v-4a11 11 0 0 1 22 0v4H5ZM28 10a6 6 0 0 1 0 12m4 2q5 1 7 6"/><path class="accent" d="m30 36 4 4 10-12"/>',
-    quiet:'<path d="M37 30A16 16 0 0 1 18 9a17 17 0 1 0 19 21Z"/><path class="accent" d="M32 5v12m-6-6h12m2 6v7m-3.5-3.5h7"/><path d="M7 41h34"/>',
-    care:'<path d="M10 21v-4a5 5 0 0 1 5-5h16a5 5 0 0 1 5 5v4M10 35v4m26-4v4M5 25a4 4 0 0 1 8 0v3h20v-3a4 4 0 0 1 8 0v10H5ZM23 12v16"/><path class="accent" d="M38 4v10m-5-5h10"/>',
-    cook:'<path d="M9 23h30v9a7 7 0 0 1-7 7H16a7 7 0 0 1-7-7zM4 26h5m30 0h5M7 20h34M20 20v-4h8v4"/><path class="accent" d="M15 14c-5-5 5-5 0-10m9 7c-4-4 4-4 0-8m9 11c-5-5 5-5 0-10"/>'
-  };
-  function rulesPage(){
-    const cards=D.guides.rules.cards;
-    const rows=['smoke','guests','quiet','care','cook'].map((name,i)=>`<li>
-      <svg aria-hidden="true" viewBox="0 0 48 48" fill="none" stroke="currentColor" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round">${ruleArt[name]}</svg>
-      <div><h2>${text(cards[i].title)}</h2><p>${text(cards[i].text)}</p></div>
-    </li>`).join('');
-    return `${heading('HOUSE RULES',D.ui.rules)}<ul class="house-rules">${rows}</ul>${footer()}`;
-  }
-  const facilities=[
-    ['laundry',D.ui.laundry],
-    ['waste',L('쓰레기 분리배출','Waste & recycling','ごみの分別','垃圾分类','垃圾分類')]
-  ];
-  function facilityLinks(){
-    return facilities.map(([key,title])=>`<li>
-      <a href="#${key}" class="appliance-card appliance-room-link" data-appliance-entry id="facility-${key}">
-        <span class="appliance-room-icon">${applianceIcon(key)}</span>
-        <span class="appliance-card-copy"><strong>${text(title)}</strong></span>
-        <span class="appliance-row-arrow">${applianceIcon('next')}</span>
-      </a></li>`).join('');
-  }
-  function wastePage(){
-    const cards=D.guides.laundry.cards;
-    return `${heading('WASTE & RECYCLING',facilities[1][1])}<div class="guide-layout section"><div class="guide-content">
-      ${guideCard({...cards[2],title:L('주방 수거함 이용법','Using the kitchen bins','キッチンの分別ボックス','厨房垃圾桶使用方法','廚房垃圾桶使用方法')},2)}${guideCard(cards[3],3)}
-    </div></div>${footer()}`;
+  function facilityDetail(group){
+    const total=groupList.length,index=groupList.indexOf(group);
+    function neighbor(direction){
+      const other=groupList[(index+total+direction)%total];
+      return `<a class="facility-switch" data-appliance-entry href="${groupURL(other)}" aria-label="${text(other.title)}">${chevron(direction<0)}</a>`;
+    }
+    const back=L('전체 목록','All facilities','一覧に戻る','全部设施','全部設施');
+    const waste=D.guides.laundry.cards.slice(2);
+    const picks=group.ids.map(id=>`<button type="button" data-manual="${id}" aria-pressed="${applianceId===id}" aria-controls="manualContent">${text(deviceLabels[id]||applianceCard(id).title)}</button>`).join('');
+    const hint=group.id==='laundry'?D.guides.laundry.lead:null;
+    return `<div id="facilityDetail">
+      <nav class="facility-controls" aria-label="${tr('appliances')}">
+        <a href="#appliances" class="facility-return">${chevron(true)}${text(back)}</a>
+        ${neighbor(-1)}<span class="facility-count">${index+1} / ${total}</span>${neighbor(1)}
+      </nav>
+      <article class="facility-sheet" aria-labelledby="facilityTitle">
+        <header>${drawing(group.art)}<h2 id="facilityTitle">${text(group.title)}</h2></header>
+        ${hint?`<p class="manual-landing">${text(hint)}</p>`:''}
+        ${group.ids.length>1?`<div class="manual-picks">${picks}</div>`:''}
+        ${applianceId?applianceDeviceGuide(applianceCard(applianceId)):
+          `<ol class="steps">${waste.map(c=>`<li>${text(c.text)}</li>`).join('')}</ol>
+           ${guideFigure({photo:57,title:D.captions[57]},{crop:[118,497,1158,432]})}`}
+      </article></div>`;
   }
   function appliancesPage(){
-    const selected=applianceCard(applianceId);if(selected)return applianceDetail(selected);
-    const u=D.applianceUI;
-    const space=applianceSpace(applianceSpaceId);
-    if(space){
-      return `<header class="appliance-detail-top section">
-        <h1>${text(space.title)}</h1>
-      </header>
-      <div class="appliance-catalog section"><ul class="appliance-rows">${space.listedIds.map(applianceRow).join('')}</ul></div>${footer()}`;
-    }
-    return `<header class="page-heading appliance-list-heading"><h1>${tr('appliances')}</h1></header><div class="appliance-catalog section">
-      <nav class="appliance-quick" aria-labelledby="appliance-quick-title">
-        <h2 id="appliance-quick-title">${text(u.quick)}</h2>
-        <div class="appliance-shortcuts">
-          ${u.shortcuts.map(({id,title})=>`<a href="#appliances/${id}" id="appliance-shortcut-${id}" data-appliance-shortcut data-appliance-entry>
-            <span class="appliance-symbol">${applianceIcon(id)}</span>
-            <span class="appliance-row-arrow">${applianceIcon('next')}</span>
-            <strong>${text(title)}</strong>
-          </a>`).join('')}
-        </div>
-      </nav>
-      <section class="appliance-rooms" aria-labelledby="appliance-rooms-title">
-        <h2 id="appliance-rooms-title">${text(L('공간별 가전과 생활 안내','Appliances & housekeeping','家電と生活案内','家电与生活指南','家電與生活指南'))}</h2>
-        <ul class="appliance-rows">
-          ${deviceGroups.filter(group=>group.listedIds.length).map(group=>{
-            const destination=group.listedIds.length===1?group.listedIds[0]:group.id;
-            return `<li><a class="appliance-card appliance-room-link" href="#appliances/${destination}" id="appliance-room-${group.id}" data-appliance-entry>
-              <span class="appliance-room-icon">${applianceIcon(group.id)}</span>
-              <span class="appliance-card-copy"><strong>${text(group.title)}</strong></span>
-              <span class="appliance-row-arrow">${applianceIcon('next')}</span>
-            </a></li>`;
-          }).join('')}
-          ${facilityLinks()}
-        </ul>
-      </section>
-    </div>${footer()}`;
+    const group=applianceSpace(applianceSpaceId);
+    const cards=groupList.map(g=>`<a href="${groupURL(g)}" class="device-action" id="facility-${g.id}" data-appliance-entry>
+      ${drawing(g.art)}<span>${text(g.title)}</span>${chevron()}</a>`).join('');
+    return `<section class="jp-facilities section">
+      <header class="gallery-reference-head"><p>ROOMS &amp; FACILITIES</p><h1>${tr('appliances')}</h1></header>
+      ${group?facilityDetail(group):`<div id="facilityIndex"><nav class="device-actions" aria-label="${tr('appliances')}">${cards}</nav>${houseRules()}</div>`}
+      ${group?.ids.length?`<aside class="device-support"><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'))}</aside>`:''}
+    </section>${footer()}`;
   }
-  function guideCard(c,i){
-    const id=c.id?'device-'+c.id:'guide-'+route+'-'+i;
-    const slides=D.deviceMedia[c.id]||[];
-    const installed=slides.filter(slide=>!guideArtwork(slide)).map(slide=>slide.photo===58?{...slide,view:{crop:[105,90,1140,340]}}:slide);
-    return `<article class="info-article" id="${id}" tabindex="-1">
-      <div class="article-heading"><h2>${text(c.title)}</h2></div>
-      ${manualGuide(c,slides.filter(guideArtwork))}
-      <p>${text(c.text)}</p>
-      ${route==='wifi'&&i===0?`<div class="wifi-network-grid">${D.wifiNetworks.map(n=>`<div class="wifi-network"><small>${esc(n.band)}</small><code>${esc(n.name)}</code><button class="copy-button" data-copy="${esc(n.name)}">${tr('copyNetwork')} <span aria-hidden="true">⧉</span></button></div>`).join('')}</div>`:''}
-      ${c.steps.length?`<ol class="steps">${c.steps.map(s=>`<li>${text(s)}</li>`).join('')}</ol>`:''}
-      ${c.caution?`<aside class="device-caution"><strong>${tr('guideCaution')}</strong><p>${text(c.caution)}</p></aside>`:''}
-      ${manualGuide(c,installed,true)}
-      ${!slides.length&&c.image!=null?guideFigure({photo:c.image,title:D.captions[c.image]},{crop:c.image===57?[118,497,1158,432]:undefined}):''}
-      ${deviceTip(c)}${deviceModel(c)}</article>`;
+  function wifiPage(){
+    const [network,help]=D.guides.wifi.cards;
+    return `${heading('STAY CONNECTED',D.ui.wifi)}
+      <section class="section wifi-content" aria-label="Wi-Fi">
+        <p>${text(network.text)}</p>
+        <div class="wifi-network-grid">${D.wifiNetworks.map(n=>`<div class="wifi-network">
+          <small>${esc(n.band)}</small><code>${esc(n.name)}</code>
+          <button class="copy-button" data-copy="${esc(n.name)}" aria-label="${tr('copyNetwork')} · ${esc(n.name)}">${text(L('복사','Copy','コピー','复制','複製'))} <span aria-hidden="true">⧉</span></button>
+        </div>`).join('')}</div>
+        <p class="wifi-help"><strong>${text(help.title)}</strong> ${text(help.text)}</p>
+      </section>${footer()}`;
   }
   function checkinPage(){
     const g=D.guides.checkin,[arrival,luggage,departure]=g.cards;
@@ -765,16 +772,6 @@
         </section>
       </div>${footer()}`;
   }
-  const guideSections = {
-    laundry: [
-      ['washer', L('세탁기','Washer','洗濯機','洗衣机','洗衣機'), [0]],
-      ['dryer', L('건조기','Dryer','乾燥機','烘干机','烘乾機'), [1]],
-    ],
-    wifi: [
-      ['connect', L('연결 방법','Connect','接続方法','连接方法','連線方式'), [0]],
-      ['help', L('문제 해결','Troubleshooting','トラブル対処','故障排查','疑難排解'), [1]]
-    ]
-  };
   const arrivalSections = [
     ['arrival-routes', L('부산역','Busan Stn.','釜山駅','釜山站','釜山站')],
     ['arrival-walk', L('부전역 도보','Bujeon walk','釜田駅徒歩','釜田站步行','釜田站步行')],
@@ -785,13 +782,6 @@
     return `<nav class="section-menu" aria-label="${text(label)}">${sections.map(([id,title],i)=>
       `<button type="button" data-scroll="${id}" aria-controls="${id}"${i===0?' aria-current="location"':''}>${text(title)}</button>`
     ).join('')}</nav>`;
-  }
-  function guidePage(){
-    const g=D.guides[route], sections=guideSections[route];
-    const articles=sections.map(([id,label,indices])=>
-      `<section id="${id}" aria-label="${text(label)}">${indices.map(i=>guideCard(g.cards[i],i)).join('')}</section>`
-    ).join('');
-    return `${heading(g.label,route==='laundry'?facilities[0][1]:g.title,g.lead)}<div class="guide-layout section"><div class="guide-content">${sectionMenu(sections,g.title)}${articles}${route==='laundry'?`<a class="waste-link outline-button" href="#waste">${text(facilities[1][1])} <span aria-hidden="true">→</span></a><div class="device-support"><p>${tr('deviceHelp')}</p>${ext(D.bookingUrl,tr('ask'))}</div>`:''}</div></div>${footer()}`;
   }
   function arrivalPhotoGuide(id,title,preview,body){
     return `<section class="arrival-photo-guide" id="${id}" aria-labelledby="title-${id}"><header class="arrival-photo-heading"><h2 id="title-${id}">${text(title)}</h2><p>${preview}</p></header>${body}</section>`;
@@ -1043,7 +1033,7 @@
       transport:L('숙소 찾아오기','Getting to the stay','宿へのアクセス','前往住宿','前往住宿'),
       checkin:L('체크인·체크아웃·짐보관','Check-in, checkout & luggage','チェックイン・チェックアウト・荷物預かり','入住、退房与行李寄存','入住、退房與行李寄存')
     };
-    const drawerLinks=['home','gallery','airport','transport','checkin','wifi','appliances','rules','nearby','tours'].map(r=>`<a href="#${r}" ${(route===r||r==='appliances'&&['laundry','waste'].includes(route))?'aria-current="page"':''}><span class="drawer-icon" aria-hidden="true">${icon(r)}</span><span class="drawer-copy"><strong>${text(drawerTitles[r]||D.ui[r])}</strong><span class="drawer-subtitle">${text(D.menuDescriptions[r])}</span></span><i aria-hidden="true">${(route===r||r==='appliances'&&['laundry','waste'].includes(route))?'✓':'↗'}</i></a>`).join('');
+    const drawerLinks=['home','gallery','airport','transport','checkin','wifi','appliances','nearby','tours'].map(r=>`<a href="#${r}" ${(route===r||r==='appliances'&&route==='rules')?'aria-current="page"':''}><span class="drawer-icon" aria-hidden="true">${icon(r)}</span><span class="drawer-copy"><strong>${text(drawerTitles[r]||D.ui[r])}</strong><span class="drawer-subtitle">${text(D.menuDescriptions[r])}</span></span><i aria-hidden="true">${(route===r||r==='appliances'&&route==='rules')?'✓':'↗'}</i></a>`).join('');
     $('.drawer-nav').innerHTML=drawerLinks+`<aside class="drawer-journal"><p>EXTAY JEONPO JOURNAL</p><strong>${lines(L('도시를 바라보고,\n우리답게 머무는 곳.','A view of the city.\nA stay of your own.','街を眺めて、\n自分たちらしく滞在。','望见城市，\n自在相聚。','望見城市，\n自在相聚。'))}</strong><small>BUSAN · JEONPO<br>A PRIVATE STAY, TOGETHER.</small></aside>`;
     $('#language').value=language;$('#languageLabel').textContent=tr('language');$('.skip-link').textContent=tr('skip');$('.menu-button').setAttribute('aria-label',tr('menu'));$('.bottom-nav').setAttribute('aria-label',tr('quick'));
     $('#zoomIn').setAttribute('aria-label',tr('zoomIn'));$('#zoomOut').setAttribute('aria-label',tr('zoomOut'));$('#zoomReset').setAttribute('aria-label',tr('zoomReset'));
@@ -1105,10 +1095,10 @@
   }
   function render(focus=false,restore=false){
     document.documentElement.lang={zh:'zh-CN',tw:'zh-TW'}[language]||language;
-    const pages={home,gallery,rules:rulesPage,waste:wastePage,guide:guideIndex,airport,transport,checkin:checkinPage,appliances:appliancesPage,nearby,tours};
-    $('#main').innerHTML=(pages[route]||guidePage)();
+    const pages={home,gallery,rules:appliancesPage,wifi:wifiPage,guide:guideIndex,airport,transport,checkin:checkinPage,appliances:appliancesPage,nearby,tours};
+    $('#main').innerHTML=pages[route]();
     document.body.dataset.route=route;
-    const pageTitle=facilities.find(([id])=>id===route)?.[1]||
+    const pageTitle=(route==='gallery'&&category?albumTitle(category):null)||
       (route==='airport'&&airportDirection?D.airport.guide.actions[airportDirection]:applianceCard(applianceId)?.title||applianceSpace(applianceSpaceId)?.title);
     document.title=route==='home'?text(L('익스테이 전포 | 부산 전포 최대 10인 프라이빗 숙소','EXTAY JEONPO | Private stay in Busan for up to 10','EXTAY JEONPO | 釜山・全浦の貸切宿 最大10名','EXTAY JEONPO | 釜山田浦整层住宿 最多10人','EXTAY JEONPO | 釜山田浦整層住宿 最多10人')):`${pageTitle?t(pageTitle):tr(route)} · EXTAY JEONPO`;
     compactLists();bindSectionMenu();bindConcierge();
@@ -1119,24 +1109,43 @@
     }
     updateNavigation();bindDeviceCarousels();bindHomePhotoCarousels();bindCoverHeader();if(focus)$('#main').focus({preventScroll:true});if(restore)window.scrollTo({top:scrolls.get(pageKey())||0,behavior:'instant'});
   }
+  function showLinkedSection(){
+    showHomeSection();
+    if(route==='rules'){
+      const rules=$('#rulesContent');
+      rules.focus({preventScroll:true});
+      window.scrollTo({top:scrollY+rules.getBoundingClientRect().top-$('.topbar').offsetHeight-10,behavior:'instant'});
+    }
+  }
+  function returnToChoice(previousPage){
+    let target;
+    if(route==='gallery'&&!category&&previousPage.startsWith('gallery/')){
+      target=document.getElementById('album-'+previousPage.split('/')[1]);
+    }
+    if(route==='appliances'&&!applianceSpaceId&&previousPage.startsWith('appliances/')){
+      target=document.getElementById('facility-'+previousPage.split('/')[1]);
+    }
+    if(!target)return;
+    target.focus({preventScroll:true});
+    const box=target.getBoundingClientRect();
+    if(box.top<$('.topbar').offsetHeight||box.bottom>innerHeight-$('.bottom-nav').offsetHeight)
+      target.scrollIntoView({block:'center',behavior:'instant'});
+  }
   function navigate(){
     const previousPage=pageKey(),next=resolvePage(location.hash.slice(1)||'home');
     clearTimeout(toastTimer);
     $('.toast').classList.remove('visible');
     scrolls.set(previousPage,window.scrollY);
     if(route!==next.route){localCategory='all';query='';selectedCourse=null;}
-    route=next.route;applianceId=next.id;applianceSpaceId=next.space;airportDirection=next.direction||'';
+    applyPage(next);
     $$('dialog[open]').forEach(dialog=>dialog.close());
     render(true,true);
-    showHomeSection();
+    showLinkedSection();
     const currentPage=pageKey();
     if(currentPage==='airport'&&previousPage.startsWith('airport/')){
       document.getElementById('choose-'+previousPage.split('/')[1])?.focus({preventScroll:true});
     }
-    if(route==='appliances'&&!applianceId&&(previousPage.startsWith(currentPage+'/')||facilities.some(([key])=>key===previousPage))){
-      const selected=applianceSelections.get(currentPage);
-      if(selected)document.getElementById(selected)?.focus({preventScroll:true});
-    }
+    returnToChoice(previousPage);
   }
   function showToast(message){clearTimeout(toastTimer);$('.toast').textContent=message;$('.toast').classList.add('visible');toastTimer=setTimeout(()=>$('.toast').classList.remove('visible'),3300);}
   function openPhoto(id){lightboxItems=route==='gallery'?galleryItems().map(x=>x.id):route==='transport'?[36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53]:D.guides[route]?[...new Set([D.guides[route].image,...D.guides[route].cards.flatMap(x=>[x.image,...(x.photos||[])]).filter(x=>x!==null)])]:D.gallery.map(x=>x.id);if(!lightboxItems.includes(id))lightboxItems.push(id);lightboxIndex=lightboxItems.indexOf(id);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);}
@@ -1170,10 +1179,20 @@
       scrolls.delete(airportChoice.hash.slice(1));
       for(const method of D.airport.options)airportOpenGuides.delete(airportChoice.dataset.airportChoice+'-'+method.id);
     }
-    const applianceChoice=e.target.closest('[data-appliance-entry]');
-    if(applianceChoice&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey&&!e.altKey){
-      scrolls.delete(applianceChoice.hash.slice(1));
-      if(applianceChoice.id)applianceSelections.set(pageKey(),applianceChoice.id);
+    const entry=e.target.closest('[data-appliance-entry],[data-room]');
+    if(entry&&!e.ctrlKey&&!e.metaKey&&!e.shiftKey)scrolls.delete(entry.hash.slice(1));
+    const pick=e.target.closest('[data-manual]');
+    if(pick){
+      if(pick.dataset.manual===applianceId)return;
+      const group=applianceSpace(applianceSpaceId);
+      applianceId=pick.dataset.manual;
+      history.replaceState(history.state,'',groupURL(group,applianceId));
+      for(const b of $$('[data-manual]'))b.setAttribute('aria-pressed',String(b===pick));
+      const c=applianceCard(applianceId);
+      $('#manualContent').outerHTML=applianceDeviceGuide(c);
+      document.title=t(c.title)+' · EXTAY JEONPO';
+      bindDeviceCarousels();
+      return;
     }
     if(e.target.closest('.skip-link')){e.preventDefault();$('#main').focus();return;}
     if(route==='home'&&e.target.closest('a[href="#home"]')){
@@ -1191,6 +1210,7 @@
     const device=e.target.closest('[data-device-media]');
     if(device){
       const [id,index]=device.dataset.deviceMedia.split(':'),set=visualSets[id];
+      expandedTrack=device.closest('[data-device-track]');
       lightboxItems=set.slides.map(slide=>({slide,file:slide.photo!==undefined?`assets/images/photo-${String(slide.photo).padStart(2,'0')}.webp`:slide.file,caption:slide.view?.alt||t(slide.title)}));
       lightboxIndex=Number(index);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;
     }
@@ -1202,23 +1222,17 @@
     if(e.target.closest('[data-book]')){if(route==='home')showBooking();else location.hash='booking';return;}
     const close=e.target.closest('[data-close]');if(close){document.getElementById(close.dataset.close).close();return;}
     if(e.target.closest('.menu-button')){$('#menuDialog').showModal();$('.menu-button').setAttribute('aria-expanded','true');return;}
-    const filter=e.target.closest('[data-category],[data-local-category]');
+    const filter=e.target.closest('[data-local-category]');
     if(filter){
-      const galleryFilter=filter.hasAttribute('data-category');
-      const results=$(galleryFilter?'.gallery-grid':'#localResults'), menu=filter.closest('.filter-tabs');
+      const results=$('#localResults'), menu=filter.closest('.filter-tabs');
       const wasReading=results.getBoundingClientRect().top<menu.getBoundingClientRect().bottom-2;
       $$('button',menu).forEach(button=>{
         button.classList.toggle('active',button===filter);
         button.setAttribute('aria-pressed',String(button===filter));
       });
-      if(galleryFilter){
-        category=filter.dataset.category;
-        results.innerHTML=galleryPhotos(galleryItems());
-      }else{
-        localCategory=filter.dataset.localCategory;
-        results.innerHTML=localCards();
-        compactLists();
-      }
+      localCategory=filter.dataset.localCategory;
+      results.innerHTML=localCards();
+      compactLists();
       if(wasReading)showBelowMenu(results,menu,'instant');
       return;
     }
@@ -1257,7 +1271,6 @@
       const shift=card.getBoundingClientRect().top-summaryTop;
       if(shift)window.scrollBy({top:shift,behavior:'instant'});
       airportOpenGuides.add(card.dataset.airportGuide);
-      requestAnimationFrame(()=>$$('[data-device-track]',card).forEach(track=>{syncDeviceCarousel(track);fitDeviceTrack(track);}));
     }else airportOpenGuides.delete(card.dataset.airportGuide);
   },true);
   $('#language').addEventListener('change',e=>{const y=scrollY;language=e.target.value;try{localStorage.setItem('extayjeonpo-language',language)}catch{}render();window.scrollTo({top:y,behavior:'instant'})});
@@ -1289,7 +1302,7 @@
   document.addEventListener('keydown',e=>{if(!$('#lightbox').open)return;if(e.key==='+'||e.key==='='){e.preventDefault();setPhotoZoom(photoZoom+1)}if(e.key==='-'){e.preventDefault();setPhotoZoom(photoZoom-1)}if(e.key==='0'){e.preventDefault();setPhotoZoom(1)}});
   window.addEventListener('hashchange',navigate);
   const initialPage=resolvePage(location.hash.slice(1)||'home');
-  route=initialPage.route;applianceId=initialPage.id;applianceSpaceId=initialPage.space;airportDirection=initialPage.direction||'';
+  applyPage(initialPage);
   render();playBrandIntro();
-  showHomeSection();
+  showLinkedSection();
 })();

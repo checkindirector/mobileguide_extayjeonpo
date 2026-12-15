@@ -182,17 +182,6 @@ body[data-route="home"] .booking-section{padding:42px var(--gutter);background:v
 .booking-section .stay-access{background:var(--gold);color:white;display:flex;justify-content:space-around;align-items:center;gap:12px;padding:14px 10px;font-size:14px;line-height:1.5;font-weight:700;border-radius:4px;text-align:center;word-break:keep-all}
 
 /* Public guide menus */
-.house-rules{list-style:none;margin:0 var(--gutter) 24px;padding:0;border-top:1px solid var(--line)}
-.house-rules li{display:grid;grid-template-columns:44px minmax(0,1fr);gap:15px;align-items:start;padding:20px 0;border-bottom:1px solid var(--line)}
-.house-rules svg{display:block;width:44px;height:44px;color:var(--accent)}
-.house-rules .accent{stroke:var(--gold);stroke-width:2.5}
-.house-rules h2{font-size:18px;line-height:1.45;margin:0 0 6px;font-weight:750;word-break:keep-all}
-.house-rules p{font:var(--guide-copy);color:var(--ink);word-break:keep-all;text-wrap:pretty}
-.waste-link.outline-button{margin:20px 0 8px;width:100%;display:flex;justify-content:space-between;background:var(--soft);border:0}
-@media(max-width:359px){
-  .house-rules li{grid-template-columns:36px 1fr;gap:11px}
-  .house-rules svg{width:36px;height:36px}
-}
 /* Rail labels stay attached to the segment they describe. */
 .journey-diagram{--edge:calc(50% / var(--stations));padding:16px 0 12px;margin:14px 0 20px;background:var(--paper);border-radius:6px;color:var(--ink)}
 .journey-lines{display:flex;margin:0 var(--edge)}
@@ -832,3 +821,303 @@ html.brand-intro-pending{overflow:hidden}
 @keyframes jeonpoIntroGrain{0%{opacity:0}28%{opacity:.48}58%{opacity:.72}82%{opacity:.32}100%{opacity:0}}
 @keyframes jeonpoIntroScan{0%{opacity:0}36%{opacity:.32}64%{opacity:.58}100%{opacity:0}}
 @media(prefers-reduced-motion:reduce){.brand-intro{display:none!important}.brand-intro-pending body>:not(.brand-intro){visibility:visible}html.brand-intro-pending{overflow:visible}}
+
+/* EXTAY room directory, facilities and device sheets */
+.jp-facilities,.gallery-section {
+  --signature:var(--accent);--secondary:var(--muted);--background:var(--sand);--card:#fff;
+  --quick-gold:#e5d3ae;--bg:var(--soft);--bronze-soft:var(--sand);
+  color:var(--signature);
+}
+.jp-facilities.section,.gallery-section.section{background:var(--soft);padding:26px var(--gutter) 34px}
+.jp-facilities .gallery-reference-head {margin-bottom:23px}
+.chevron {display:block;flex:none;width:1em;height:1em}
+.album-heading {display:flex;align-items:center;justify-content:space-between;gap:8px}
+.album-heading>a{min-height:44px;display:flex;align-items:center;gap:4px;color:var(--gold);font-size:14px;font-weight:700}
+.album-heading>a .chevron{font-size:17px}
+#roomDirectory { margin: 14px 0; scroll-margin-top: calc(86px + var(--safe-top)); }
+#roomDirectory h2 { margin:0; color:var(--signature); font-size:20px; line-height:1.4; }
+#roomDirectory .room-choice { text-wrap:pretty; word-break:keep-all; overflow-wrap:anywhere; }
+#roomDirectory .room-choice span { min-width:0; }
+.room-choice { display: grid; grid-template-columns: 36% minmax(0,1fr) 23px; gap: 14px; align-items: center; padding-block: 14px; border-bottom: 1px solid var(--line); text-decoration: none; color: inherit; }
+.room-choice img { width: 100%; height:auto; aspect-ratio: 1.32; object-fit: cover; border-radius: 6px; }
+.room-choice .chevron { color: var(--signature); font-size: 20px; }
+.room-choice strong { font-size: 18px; line-height: 1.25; display: block; margin-bottom: 5px; }
+#roomDirectory .room-grid {
+  display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px 10px; margin-top:8px;
+}
+.room-grid .room-choice {
+  --label-edge:clamp(25px,7.8vw,36px);
+  grid-template-columns:var(--label-edge) minmax(0,1fr) var(--label-edge);
+  grid-template-rows:auto 1fr;
+  border:none; border-radius:10px; overflow:hidden; margin:0; padding:0; gap:0; background:var(--card); color:var(--signature);
+}
+.room-grid .room-choice img { grid-column:1/-1; border-radius:0; height:auto; aspect-ratio:1.38; object-fit:cover; }
+.room-grid .room-mark {
+  width:clamp(19px,5.8vw,25px); height:auto; justify-self:end;
+  fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.65;
+}
+#roomDirectory .room-grid strong {
+  display:grid; align-items:center; text-align:center; margin:0;
+  min-height:52px; padding:10px 1px; line-height:1.4; font-weight:600;
+  font-size:clamp(12px,3.4vw,14px); letter-spacing:-.032em!important; text-wrap:balance;
+}
+#roomDirectory .room-grid strong:lang(ja), #roomDirectory .room-grid strong:lang(zh) { word-break:normal; }
+.room-grid .room-choice .chevron { justify-self:center; color:var(--signature); opacity:.65; font-size:16px; }
+.room-grid .room-choice:active { background:var(--bronze-soft); }
+.room-choice:active, .room-choice:hover { border-color: var(--accent); }
+.room-choice:focus-visible, .room-photo:focus-visible, .room-back:focus-visible { outline:2px solid var(--signature);outline-offset:3px; }
+.room-back { color:var(--signature); min-height:44px; display:inline-flex; align-items:center; gap:4px; font-size:15px; font-weight:750; }
+.room-back .chevron { font-size:20px; }
+.album-hint { display:flex; align-items:center; gap:10px; margin:6px 0 18px; padding:12px 0;
+  color:var(--signature); border-block:1px solid var(--line); font-size:14px; font-weight:600;
+  line-height:1.55; word-break:keep-all; text-wrap:pretty; }
+.gallery-section .room-back {margin-top:-12px}
+.album-hint .guide-swipe-hand{flex:none}
+.gallery-section .gallery-grid.natural-photos{margin-top:0}
+/* Guest facilities and the house rules share the same card and line art. */
+.jp-facilities { --facility-gap: clamp(6px, 2.25vw, 10px); }
+#facilityIndex .device-actions {
+  display:grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--facility-gap);
+  margin: 0;
+}
+.device-action, .rules-unordered li {
+  background: var(--card);
+  border-radius: 10px;
+  color: var(--signature);
+}
+.device-action {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-decoration: none;
+  overflow: hidden;
+}
+.facility-drawing, .rule-drawing {
+  display: block;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.facility-drawing {
+  --drawing-scale: 0.7;
+  --drawing-height: clamp(66px, 21vw, 94px);
+  --drawing-inset: 5px;
+  width: calc(100% - 12px);
+  height: calc(var(--drawing-height) * var(--drawing-scale));
+  padding-top: calc(var(--drawing-inset) * var(--drawing-scale));
+  margin-block: 3px;
+}
+.device-action > span {
+  flex: 1;
+  display: grid;
+  place-items: center;
+  text-align: center;
+  width: calc(100% - 14px);
+  min-height: 36px;
+  padding: 6px 0 7px;
+  border-top: 1px solid var(--background);
+  font-size: clamp(12.5px, 3.6vw, 15px);
+  line-height: 1.28;
+  font-weight: 750;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+.device-action .chevron {
+  position: absolute;
+  top: 4px;
+  right: 3px;
+  font-size: 14px;
+  color: var(--accent);
+}
+.device-action:focus-visible { outline: 2px solid var(--signature); outline-offset: 2px; }
+@media (max-height: 780px) {
+  .facility-drawing { --drawing-height: clamp(60px, 18vw, 78px); --drawing-inset: 3px; }
+}
+@media (hover:hover) {
+  .device-action:hover { background: #F8F5EF; }
+}
+.house-rules {
+  margin-top: 24px;
+  scroll-margin-top: calc(84px + var(--safe-top, 0px));
+  color: var(--signature);
+}
+.rules-heading {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 48px;
+  padding-right: 50px;
+}
+.rules-heading small {
+  display: block;
+  color: var(--secondary);
+  font-size: 11px;
+  font-weight: 750;
+  letter-spacing: .1em;
+  line-height: 1.4;
+}
+.rules-heading h2 { font-size: 22px; line-height: 1.3; font-weight: 800; margin: 1px 0 0; }
+.rule-drawing { width: clamp(36px, 11vw, 48px); height: auto; flex: none; stroke-width: 2.5; }
+.rules-heading .rule-drawing { width: 40px; }
+.rules-body > p { margin: 8px 0 13px; color: var(--secondary); font-size: 14px; line-height: 1.5; }
+.rules-unordered { list-style: none; margin: 0; padding: 0; display: grid; gap: var(--facility-gap); }
+.rules-unordered li {
+  display: flex;
+  align-items: center;
+  padding: 13px 15px;
+  gap: 13px;
+  min-height: 72px;
+}
+.rules-unordered span {
+  display: block;
+  padding-left: 13px;
+  border-left: 1px solid var(--background);
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.55;
+  color: var(--signature);
+}
+.rules-body:lang(ko) { word-break: keep-all; text-wrap: pretty; }
+@media (max-width: 360px) {
+  .rules-heading h2 { font-size: 20px; }
+  .rules-unordered li { gap: 10px; padding: 12px; }
+  .rules-unordered span { padding-left: 10px; font-size: 14px; }
+}
+.facility-controls {
+  display: flex;
+  align-items: center;
+  color: var(--signature);
+  margin: -10px 0 10px;
+}
+.facility-controls a {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 10px;
+}
+.facility-controls a:active { background: var(--soft); }
+.facility-controls a:focus-visible { outline: 2px solid var(--signature); }
+.facility-return { white-space:nowrap; margin-right: auto; gap: 7px; font-size: 15px; font-weight: 700; }
+.facility-return .chevron { font-size: 21px; }
+.facility-count { flex:none; white-space:nowrap; min-width: 42px; text-align: center; font: 600 14px/1.2 'Oxanium', sans-serif; }
+.facility-sheet {
+  padding: 0 clamp(15px, 5vw, 22px);
+  background: var(--card);
+  border-radius: 12px;
+  color: var(--signature);
+  overflow: hidden;
+}
+.facility-sheet header {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 82px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.facility-sheet .facility-drawing { width: 76px; height: 52px; flex: none; padding: 0; margin: 0; }
+.facility-sheet h2 { margin: 0; font-size: 22px; line-height: 1.3; text-wrap: balance; }
+.facility-sheet h2:focus { outline: none; }
+.facility-sheet .steps { padding: 3px 0 6px; }
+.facility-sheet .steps li, .facility-sheet .steps li:last-child {
+  display: grid;
+  grid-template-columns: 25px minmax(0,1fr);
+  gap: 10px;
+  min-height: 0;
+  padding: 14px 0;
+  font-size: 15px;
+  font-weight: 550;
+  line-height: 1.65;
+  overflow-wrap: anywhere;
+  color: #434343;
+}
+.facility-sheet .steps li+li { border-top: 1px solid var(--line); }
+.facility-sheet .steps li:before {
+  content: counter(manual-step, decimal-leading-zero);
+  border: 0;
+  border-radius: 0;
+  width: auto;
+  height: 1.65em;
+  justify-items: start;
+  color: #886438;
+  font: 650 15px/1.65 'Oxanium', sans-serif;
+}
+.facility-sheet .steps li:not(:last-child):after { display: none; }
+@media (prefers-reduced-motion: no-preference) {
+  .facility-sheet { animation: facility-in .22s ease-out; }
+  @keyframes facility-in { from { opacity: 0; transform: translateY(4px); } }
+}
+.facility-controls .chevron{font-size:23px}
+#facilityDetail .guide-figure{margin:0 0 18px}
+.facility-sheet .steps{counter-reset:manual-step;list-style:none;margin:0}
+.facility-sheet .steps li{counter-increment:manual-step;margin:0;align-items:start;word-break:keep-all}
+.facility-sheet .steps li:before{position:static;display:block;min-width:0;padding:0;background:none;box-shadow:none;transform:none}
+.facility-sheet .manual-landing{margin:14px 0 6px;color:var(--ink);font:var(--guide-copy);word-break:keep-all;text-wrap:pretty}
+.facility-sheet .manual-content :is(.device-tip,.device-caution){padding:14px;background:var(--soft);margin:16px 0 0;border:0;border-radius:8px;word-break:keep-all}
+.facility-sheet .manual-content :is(.device-tip,.device-caution) p{color:var(--ink);font-size:14px;line-height:1.65;margin:4px 0 0}
+.facility-sheet :is(.device-tip h3,.device-caution strong){font-size:15px;font-weight:750;color:var(--ink)}
+.facility-sheet .appliance-model{font-size:13px;line-height:1.55;color:var(--muted);margin-top:14px}
+.jp-facilities .device-support{margin-top:20px;line-height:1.6}
+/* Device tabs and photo guides shared with the Chungmuro layout. */
+.manual-picks { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:7px; margin:14px 0; }
+.manual-picks button {
+  padding:9px 5px; min-height:46px; border-radius:8px; background:var(--bg); color:var(--secondary);
+  border:1px solid var(--line); font-size:15px; font-weight:750; line-height:1.3; overflow-wrap:anywhere;
+}
+.manual-picks button[aria-pressed=true] { background:var(--quick-gold); color:var(--ink); border-color:var(--quick-gold); }
+.manual-content { margin:14px 0; }
+.manual-gallery { border:1px solid var(--line); border-radius:12px; overflow:hidden; background:#fff; }
+.manual-track { display:flex; overflow-x:auto; scroll-snap-type:x mandatory; scrollbar-width:none; overscroll-behavior-x:contain; }
+.manual-track::-webkit-scrollbar { display:none; }
+.manual-track .manual-image {
+  display:grid; place-items:center; position:relative; isolation:isolate; overflow:hidden;
+  flex:0 0 100%; width:100%; min-width:0; aspect-ratio:1.44; scroll-snap-align:start; scroll-snap-stop:always;
+  border:0; padding:0; background:#fff; cursor:zoom-in; color:var(--secondary);
+}
+.manual-track .manual-image>.guide-image{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;user-select:none;pointer-events:none;padding:4px}
+.manual-track.supports-drag{touch-action:pan-y pinch-zoom;user-select:none}
+.manual-track.is-dragging{scroll-snap-type:none}
+.manual-track.is-dragging button{cursor:grabbing}
+.manual-gallery.device-visual{margin:0;padding:0;background:#fff}
+.facility-sheet .steps li:first-child{border-top:0}
+.manual-image .manual-zoom { display:grid; place-items:center; position:absolute; right:7px; bottom:7px; width:30px; height:30px; background:rgba(255,255,255,.94); border-radius:50%; font-size:20px; box-shadow:0 1px 5px #0002; }
+.manual-switch { display:grid; grid-template-columns:44px 1fr 44px; align-items:center; padding:5px 2px; background:var(--bg); color:var(--secondary); text-align:center; }
+.manual-switch button { width:44px; height:44px; display:grid; place-items:center; color:inherit; border:0; background:transparent; border-radius:50%; }
+.manual-switch button:active { background:var(--line); }
+.manual-switch .chevron { font-size:24px; }
+.manual-switch strong,.manual-switch div span { display:block; line-height:1.4; }
+.manual-switch div span { font-size:12px; font-weight:700; line-height:1.6; color:var(--secondary); font-variant-numeric:tabular-nums; }
+.manual-switch strong { font-size:14px; word-break:keep-all; overflow-wrap:anywhere; }
+.manual-hint { color:#62605e; text-align:center; margin:9px auto 3px; font-size:13px; line-height:1.5; }
+.manual-content button:focus-visible,.manual-picks button:focus-visible {outline:2px solid var(--quick-gold);outline-offset:-3px}
+.manual-picks:has(> :nth-child(3)) { grid-template-columns:repeat(3,minmax(0,1fr)); }
+.manual-picks:has(> :nth-child(3)) button { font-size:clamp(12px,3.55vw,15px); padding-inline:2px; word-break:keep-all; }
+.manual-content, .manual-gallery { min-width:0; }
+.manual-switch>div:only-child{grid-column:1/-1;padding:7px}
+.manual-picks:has(button:nth-child(4):last-child){grid-template-columns:repeat(2,minmax(0,1fr))}
+.manual-picks:has(button:nth-child(5)){grid-template-columns:repeat(6,minmax(0,1fr))}
+.manual-picks:has(button:nth-child(5)) button{grid-column:span 2}
+.manual-picks:has(button:nth-child(5)) button:nth-child(n+4){grid-column:span 3}
+.facility-sheet .manual-picks button{word-break:normal;cursor:pointer}
+.facility-sheet .manual-picks button:lang(ko){word-break:keep-all}
+.wifi-content.section {padding-top:0;font:var(--guide-copy);color:var(--ink);word-break:keep-all}
+.wifi-content .wifi-network-grid{margin:18px 0 20px}
+.wifi-content .wifi-network{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 6px;padding:16px}
+.wifi-content .wifi-network small,.wifi-content .wifi-network code{grid-column:1;margin:0}
+.wifi-content .wifi-network .copy-button{grid-column:2;grid-row:1/3;display:inline-flex;align-items:center;align-self:center;margin:0;gap:6px;width:auto}
+.wifi-content .wifi-network code{font-size:clamp(17px,5.2vw,21px);overflow-wrap:anywhere}
+.jp-facilities :is(.rules-unordered li,.manual-content,.device-action):lang(ko){word-break:keep-all;text-wrap:pretty}
+.jp-facilities .facility-sheet .steps li{word-break:normal}
+.jp-facilities .facility-sheet .steps li:lang(ko){word-break:keep-all}
+.rules-unordered span:lang(ko){word-break:keep-all;overflow-wrap:break-word}
+@media (max-width:359px){.wifi-content .wifi-network{padding:13px}.wifi-content .wifi-network .copy-button{padding-inline:9px}}
+.wifi-content .wifi-help{font-size:14px;line-height:1.7;color:var(--muted)}
+.wifi-content .wifi-help strong{color:var(--accent);font-weight:700;display:block;margin-bottom:4px}
