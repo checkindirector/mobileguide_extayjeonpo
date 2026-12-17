@@ -395,11 +395,19 @@
   function bindConcierge(){
     const hub=$('#concierge');
     if(!hub)return;
-    const topics=stayTopics(),form=$('form',hub),input=$('input',form),result=$('#concierge-answer');
+    const form=$('form',hub),input=$('input',form),result=$('#concierge-answer');
     const buttons=$$('[data-topic]',hub);
     function reset(){
       result.replaceChildren();
       buttons.forEach(button=>button.setAttribute('aria-expanded','false'));
+    }
+    function topicsNow(){
+      const topics=stayTopics(),events=window.extayEvents?.schedule()||[];
+      if(events.length)topics.push({
+        key:'events',to:'localEvents',title:eventTitle,answer:events.map(e=>t(e.title)).join(' · '),
+        terms:'행사 축제 이벤트 마켓 공연 festival events 祭り イベント 活动 活動 '+events.map(e=>normalizeTerm(t(e.title))).join(' ')
+      });
+      return topics;
     }
     function answer(topic){
       reset();
@@ -407,7 +415,7 @@
       buttons.find(button=>button.dataset.topic===topic?.key)?.setAttribute('aria-expanded','true');
       const title=topic?.title||L('다른 단어로 검색해 보세요.','Try a different keyword.','別の言葉で検索してください。','请尝试其他关键词。','請嘗試其他關鍵字。');
       const destination=topic?.to||'guide';
-      const label=destination==='waste'?text(applianceSpace('waste').title):destination==='booking'?tr('book'):destination.startsWith('appliances/')?text(L('사용법 보기','How to use','使い方を見る','查看用法','查看用法')):tr(destination);
+      const label=destination==='localEvents'?text(eventTitle):destination==='waste'?text(applianceSpace('waste').title):destination==='booking'?tr('book'):destination.startsWith('appliances/')?text(L('사용법 보기','How to use','使い方を見る','查看用法','查看用法')):tr(destination);
       result.innerHTML=`<div class="concierge-result">
         <h3>${text(title)}</h3><button type="button" aria-label="${tr('close')}">×</button>
         ${topic?.answer?`<p>${lines(topic.answer)}</p>`:''}
@@ -422,20 +430,169 @@
       }
     }
     input.oninput=reset;
-    form.onsubmit=e=>{e.preventDefault();answer(matchTopic(topics,input.value));};
+    form.onsubmit=e=>{e.preventDefault();answer(matchTopic(topicsNow(),input.value));};
     buttons.forEach(button=>button.onclick=()=>{
       input.value='';
       if(button.getAttribute('aria-expanded')==='true')reset();
-      else answer(topics.find(topic=>topic.key===button.dataset.topic));
+      else answer(topicsNow().find(topic=>topic.key===button.dataset.topic));
     });
   }
-  function showBooking(id='booking'){
+  function showHomePanel(id){
     const panel=document.getElementById(id);
     panel.focus({preventScroll:true});
     window.scrollTo({top:window.scrollY+panel.getBoundingClientRect().top-$('.topbar').offsetHeight,behavior:'instant'});
   }
+  const eventTitle=L('지금 부산에서','What’s on in Busan','釜山のイベント','釜山热门活动','釜山熱門活動');
+  const eventSketches={
+    haeundae:`<circle cx="104" cy="24" r="18" fill="#ffe0c8" stroke="none"/>
+      <path d="M9 53h121M14 53V29h12v24M16 29l4-12 4 12M28 53V20l5-8 5 8v33m3 0V32h9v21M19 36v9m14-24v20M107 53l4-26h8l4 26M108 27h14v-6h-14zM106 21l9-7 9 7M111 34h8m-9 6h10" fill="#fff8ef"/>
+      <path d="M53 42h51l-12 12H64Z" fill="#ffc29a"/>
+      <path d="M77 8v34m-3-28L57 38h17Zm6 1 20 23H80Z" fill="#fff8ef"/>
+      <path d="m77 8 11 3-11 3z" fill="#d94b00"/>
+      <path d="M5 59q10-5 20 0t20 0 20 0 20 0 20 0 20 0h11M17 67h21m9 3h40m6-4h24m6 5h7M50 10v10m-5-5h10M131 30v10m-5-5h10"/> `,
+    gwangbok:`<circle cx="78" cy="29" r="21" fill="#ffe0c8" stroke="none"/>
+      <path d="M6 66h130M17 71h36m28 0h46M10 66V33h30v33m60 0V32h31v34M9 33l7-10h20l6 10m56-1 5-10h23l7 10M15 66V51h11v15m80-15h18v10h-18zM18 39v6m7-6v6m7-6v6m77-6v6m7-6v6m7-6v6"/>
+      <path d="M6 6Q26 33 62 12M80 12q29 19 56-6M15 14v5m23-1v5m60-6v5m26-8v5"/>
+      <path d="M68 57h7v9h-7zM71 12 56 32h7L46 46h10L40 59h62L87 46h9L79 32h7Z" fill="#fff8ef"/>
+      <path d="M71 3l2 5 6 1-5 4 1 5-4-3-5 3 1-5-4-4 6-1Z" fill="#ffc29a"/>
+      <path d="M61 28q11 6 20 0M55 42q16 7 32 0M49 53q25 8 44 0"/>
+      <g fill="#d94b00" stroke="none"><circle cx="65" cy="30" r="2.1"/><circle cx="78" cy="43" r="2.1"/><circle cx="60" cy="56" r="2.1"/><circle cx="85" cy="55" r="2.1"/></g>`,
+    village:`<circle cx="99" cy="27" r="20" fill="#ffe0c8" stroke="none"/>
+      <path d="M5 67h132M20 71h42m14 0h42M13 65V36h46v29M10 36l8-15h36l8 15z" fill="#fff8ef"/>
+      <path d="M10 36v3q4 7 9 0 4 7 9 0 4 7 8 0 4 7 8 0 4 7 9 0 4 7 9 0v-3zM13 54h46v4H13z" fill="#ffc29a"/>
+      <path d="M19 36l5-15m4 15 2-15m6 15V21m8 15-2-15m11 15-5-15M20 44v9m32-9v9m-27 11v-6m11 6v-6m11 6v-6M29 54v-6h7v6m4 0v-8h5v8M9 8q27 14 59 1"/>
+      <path d="M17 12v5m10-2v4m10-3v3m10-4v4m10-6v4M89 66v-8h6v8"/>
+      <path d="M92 15 77 34h8L70 47h9L63 60h58l-16-13h9L99 34h8z" fill="#fff8ef"/>
+      <path d="M92 4l2 5 6 .5-5 4 1 6-4-3-5 3 1-6-5-4 7-.5z" fill="#ffc29a"/>
+      <path d="M81 29q7 4 20 0M76 42q17 7 32 0M72 53q24 8 41-1M123 17v10m-5-5h10m-2 14v6m-3-3h6"/>
+      <g fill="#d94b00" stroke="none"><circle cx="91" cy="31" r="2.4"/><circle cx="82" cy="44" r="2.4"/><circle cx="100" cy="45" r="2.4"/><circle cx="93" cy="56" r="2.4"/></g>`,
+    oncheon:`<circle cx="101" cy="24" r="18" fill="#ffe0c8" stroke="none"/>
+      <path d="M7 49h130M14 48v-8h111v8m-99-8V25h7v15m71 0V25h7v15M11 29q35-24 60-4t61 0M20 24v9m17-16v8m14-8v11m16-6v9m19 2v5m14-3v4m21-7v6"/>
+      <path d="M10 54q11-3 22 0t22 0 22 0 22 0 22 0 17-1M22 60h21m58 1h13m-43 8h13M53 52V41a16 16 0 0 1 32 0v11M47 50V40a22 22 0 0 1 44 0v10" fill="#fff8ef"/>
+      <path d="M67 47c3 8 9 11 14 9 2-4 6-4 9-3-2 2-1 5 0 8-4 0-8 0-9-2-10 6-24 6-27-3-2-6 5-11 13-9Z" fill="#ffc29a"/>
+      <path d="M62 43q0-7-6-6m7 6q0-8 6-7m42-24h11m-5-6v12M13 11h9m-5-4v8"/><circle cx="60" cy="53" r="1.2" fill="currentColor"/>`,
+    yongdusan:`<circle cx="93" cy="26" r="21" fill="#ffe0c8" stroke="none"/>
+      <path d="M9 67h124M22 71h92M38 67V31h7v36m51 0V31h7v36M24 32q10 1 20-17h53q9 15 21 17Q69 38 24 32Z" fill="#fff8ef"/>
+      <path d="M31 20q19-3 25-10h29q11 8 24 10-39 5-78 0Z" fill="#ffc29a"/>
+      <path d="M70 4v6M46 39h49M71 39v4m-25-16h50M61 48q1-6 10-6t10 6l4 13H57z" fill="#ffc29a"/>
+      <path d="M60 52h22m-23 5h24M15 14v12m-6-6h12M116 4v12m-6-6h12m4 28v14m-7-7h14M18 48v9m-5-5h10"/> `
+  };
+  function localEventsSection(){
+    return `<section class="local-events" id="localEvents" aria-labelledby="localEventsTitle" tabindex="-1" hidden>
+      <header class="events-heading">
+        <div><p class="eyebrow" lang="en">WHAT’S ON</p><h2 id="localEventsTitle">${text(eventTitle)}</h2></div>
+        <div class="events-nav">
+          <button type="button" data-event-step="-1">${chevron(true)}</button>
+          <span class="events-count" aria-live="polite" aria-atomic="true"></span>
+          <button type="button" data-event-step="1">${chevron()}</button>
+        </div>
+      </header>
+      <div class="events-deck"></div>
+    </section>`;
+  }
+  let lastEventId;
+  function renderLocalEvents(){
+    const section=$('#localEvents');
+    if(!section)return;
+    const cards=window.extayEvents?.schedule()||[];
+    const version=language+cards.map(e=>e.id+e.date+'/'+e.offset+'/'+e.sessions[0].open).join(',');
+    if(section.dataset.version===version)return;
+    section.dataset.version=version;
+    const deck=$('.events-deck',section);
+    section.hidden=!cards.length;
+    if(!cards.length){
+      deck.replaceChildren();
+      lastEventId=null;
+      return;
+    }
+    const phrase=(...words)=>words[languages.indexOf(language)];
+    const nav = $('.events-nav',section);
+    nav.hidden = cards.length < 2;
+    const [prev, next] = $$('button',nav);
+    prev.setAttribute('aria-label',phrase('이전 행사','Previous event','前のイベント','上一个活动','上一個活動'));
+    next.setAttribute('aria-label',phrase('다음 행사','Next event','次のイベント','下一个活动','下一個活動'));
+    const directions = phrase('숙소에서 길찾기','Directions from EXTAY','宿からのルート','从住宿出发','從住宿出發');
+    const details = phrase('공식 안내','Event details','公式案内','官方详情','官方詳情');
+    const free = phrase('무료','Free','無料','免费','免費');
+    const localDate = (date, year) => new Intl.DateTimeFormat(
+      {ko:'ko-KR',en:'en-GB',ja:'ja-JP',zh:'zh-CN',tw:'zh-TW'}[language],
+      {timeZone:'UTC',year:year?'numeric':undefined,month:language==='en'?'short':'numeric',day:'numeric'}
+    ).format(new Date(date+'T00:00Z'));
+
+    deck.innerHTML = cards.map(event => {
+      const {id, title, category, venue, note, date, offset, sessions, start, end, url} = event;
+      const when = offset === 0 ? phrase('오늘','Today','本日','今天','今天')
+        : offset === 1 ? phrase('내일','Tomorrow','明日','明天','明天')
+        : phrase('진행 중','Now open','開催中','进行中','進行中');
+      const nextDay = phrase('다음 날','next day','翌日','次日','翌日');
+      const times = sessions.map(({open,close,closeDate,note:show},index) => {
+        const closing = '<time datetime="' + closeDate + 'T' + close + '+09:00">' + close + '</time>';
+        if (offset < 0) {
+          const until = phrase('{time}까지','until {time}','{time}まで','至 {time}','至 {time}');
+          return when + ' · ' + until.replace('{time}',closing);
+        }
+        const label = index ? esc(t(show)) : when;
+        const overnight = closeDate !== date ? nextDay + ' ' : '';
+        return label + ' <time datetime="' + date + 'T' + open + '+09:00">' + open + '</time>–' + overnight + closing;
+      }).join('<br>');
+      const route=naverDirections(stayPoint(),`${event.coordinates},${encodeURIComponent(event.destination)},,`);
+      const name = esc(t(title));
+      const yearsDiffer = start.slice(0,4) !== end.slice(0,4);
+      return `<article class="event-card" data-event="${id}" aria-labelledby="event-${id}">
+        <header>
+          <svg class="event-art" viewBox="0 0 142 76" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${eventSketches[id]}</svg>
+          <p class="event-type"><span>${event.fee ? esc(t(event.fee)) : free}</span> ${esc(t(category))}</p>
+          <h3 id="event-${id}">${name}</h3>
+        </header>
+        <p class="event-venue">${esc(t(venue))} · ${esc(t(note))}</p>
+        <div class="event-hours">
+          <p>${icon('book')}<span><time datetime="${start}">${localDate(start,yearsDiffer || language!=='en')}</time> – <time datetime="${end}">${localDate(end,yearsDiffer || language==='en')}</time></span></p>
+          <p><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 6v6l4 2"/></svg><span>${times}</span></p>
+        </div>
+        <div class="event-links">
+          <a href="${esc(route)}" target="_blank" rel="noopener noreferrer" aria-label="${directions} · ${name}">${icon('nearby')}${directions}</a>
+          <a href="${esc(url)}" target="_blank" rel="noopener noreferrer" aria-label="${details} · ${name}">${details}<span aria-hidden="true">↗</span></a>
+        </div>
+      </article>`;
+    }).join('');
+
+    const items = Array.from(deck.children);
+    let current = -1;
+    function select(index) {
+      if (index === current || !items[index]) return;
+      current = index;
+      $('.events-count',nav).textContent = (index+1)+' / '+items.length;
+      items.forEach((item, i) => {
+        item.setAttribute('aria-current',String(i === index));
+        item.inert = i !== index;
+      });
+      lastEventId=cards[index].id;
+    }
+    function go(index) {
+      const target = (index+items.length)%items.length;
+      deck.scrollTo({left:target*deck.clientWidth,behavior:'instant'});
+      select(target);
+    }
+    prev.onclick = () => go(current-1);
+    next.onclick = () => go(current+1);
+    deck.onscroll = () => {
+      if (deck.isConnected && deck.clientWidth) select(Math.round(deck.scrollLeft/deck.clientWidth));
+    };
+    go(Math.max(0, cards.findIndex(card => card.id === lastEventId)));
+  }
+
+  // Recheck the next opening when a guest returns to a tab or leaves it open overnight.
+  window.addEventListener('pageshow',renderLocalEvents);
+  document.addEventListener('visibilitychange',() => {
+    if (!document.hidden) renderLocalEvents();
+  });
+  setInterval(() => {
+    if (!document.hidden) renderLocalEvents();
+  }, 60000);
+
   function showHomeSection(){
-    if(location.hash==='#booking'||location.hash==='#before-booking')showBooking(location.hash.slice(1));
+    if(location.hash==='#localEvents'&&$('#localEvents:not([hidden])'))showHomePanel('localEvents');
+    if(location.hash==='#booking'||location.hash==='#before-booking')showHomePanel(location.hash.slice(1));
   }
 
   function home(){
@@ -449,6 +606,7 @@
       <button type="button" class="cover-scroll" data-cover-scroll aria-label="${text(L('아래 안내 보기','Scroll to the stay guide','下の滞在案内を見る','查看下方入住指南','查看下方入住指南'))}">SCROLL<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.55" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg></button>
     </section>
     ${concierge()}
+    ${localEventsSection()}
     <section class="essentials section" id="stay-essentials"><div class="section-heading"><div><p class="eyebrow">STAY ESSENTIALS</p><h2>${text(L('숙소 정보 한눈에 보기','Your stay at a glance','宿泊情報をひと目で','住宿信息一览','住宿資訊一覽'))}</h2></div></div><div class="essential-grid">${quick.map(([r,k,v])=>`<a href="#${r}">${icon(k==='checkOut'?'checkout':r)}<span>${tr(k)}</span><strong>${v}</strong><i aria-hidden="true">↗</i></a>`).join('')}</div><a href="#transport" class="arrival-note"><strong>${tr('stairs')} · ${tr('noParking')}</strong><span>${text(D.home.floorBody)}</span><span aria-hidden="true">↗</span></a></section>
     <section class="intro section" id="introduction"><p class="eyebrow">THE JEONPO STAY</p><h2>${lines(L('부산 전포의 풍경을,\n우리만의 속도로.','A view of Jeonpo.\nA pace of your own.','釜山・全浦の風景を、\n自分たちのペースで。','以自己的节奏，\n看釜山田浦的风景。','以自己的節奏，\n看釜山田浦的風景。'))}</h2><div class="intro-copy"><p>${text(D.home.introBody)}</p></div></section>
     <section class="atelier-spaces section"><div class="section-heading"><div><p class="eyebrow">ROOMS & LITTLE DETAILS</p><h2>${text(L('거실부터 테라스까지.','From living room to terrace.','リビングからテラスまで。','从客厅到露台。','從客廳到露台。'))}</h2></div></div>${roomPhoto(3,1,true)}<div class="atelier-room-pair">${roomPhoto(6,2)}${roomPhoto(25,3)}</div>${roomPhoto(22,4,true)}<div class="atelier-room-pair">${roomPhoto(16,5)}${roomPhoto(29,6)}</div>${link('gallery',tr('viewAll'),'outline-button atelier-view-all')}</section>
@@ -1116,6 +1274,7 @@
     document.title=route==='home'?text(L('익스테이 전포 | 부산 전포 최대 10인 프라이빗 숙소','EXTAY JEONPO | Private stay in Busan for up to 10','EXTAY JEONPO | 釜山・全浦の貸切宿 最大10名','EXTAY JEONPO | 釜山田浦整层住宿 最多10人','EXTAY JEONPO | 釜山田浦整層住宿 最多10人')):`${pageTitle?t(pageTitle):tr(route)} · EXTAY JEONPO`;
     compactLists();bindSectionMenu();bindConcierge();
     if(route==='home'){
+      renderLocalEvents();
       const schema=document.createElement('script');
       schema.type='application/ld+json';schema.textContent=JSON.stringify(D.bookingSchema(language));
       $('#before-booking').append(schema);
@@ -1232,7 +1391,7 @@
     if(courseChoice){chooseCourse(courseChoice.hasAttribute('data-course')?courseChoice:null);return;}
     const localPhoto=e.target.closest('[data-local-photo]');if(localPhoto){const id=localPhoto.dataset.localPhoto,places=(route==='nearby'?D.dining:D.sights).filter(place=>D.localPhotos[place.id]);lightboxItems=places.map(place=>({credit:D.localPhotos[place.id],file:D.localPhotos[place.id].file,caption:t(place.title)}));lightboxIndex=places.findIndex(place=>place.id===id);updatePhoto();$('#lightbox').showModal();requestAnimationFrame(fitPhoto);return;}
     const photo=e.target.closest('[data-photo]');if(photo){openPhoto(Number(photo.dataset.photo));return;}
-    if(e.target.closest('[data-book]')){if(route==='home')showBooking();else location.hash='booking';return;}
+    if(e.target.closest('[data-book]')){if(route==='home')showHomePanel('booking');else location.hash='booking';return;}
     const close=e.target.closest('[data-close]');if(close){document.getElementById(close.dataset.close).close();return;}
     if(e.target.closest('.menu-button')){$('#menuDialog').showModal();$('.menu-button').setAttribute('aria-expanded','true');return;}
     const filter=e.target.closest('[data-local-category]');
